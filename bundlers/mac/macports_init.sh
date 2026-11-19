@@ -15,15 +15,6 @@ fi
 
 # set MACOS_NAME
 case $MACOS_VERSION in
-    10.14)
-	MACOS_NAME=Mojave
-	;;
-    10.15)
-	MACOS_NAME=Catalina
-	;;
-    11)
-	MACOS_NAME=BigSur
-	;;
     12)
 	MACOS_NAME=Monterey
 	;;
@@ -32,6 +23,12 @@ case $MACOS_VERSION in
 	;;
     14)
 	MACOS_NAME=Sonoma
+	;;
+    15)
+        MACOS_NAME=Sequoia
+	;;
+    26)
+        MACOS_NAME=Tahoe
 	;;
     *)
 	echo "Unknown MACOSX version $MACOS_VERSION"
@@ -51,7 +48,7 @@ MACPORTS_INSTALLER_URL=https://github.com/macports/macports-base/releases/downlo
 # download installer
 curl -LO ${MACPORTS_INSTALLER_URL}
 # install MacPorts
-sudo installer -store -pkg ${MACPORTS_INSTALLER} -target /
+sudo installer -pkg ${MACPORTS_INSTALLER} -target /
 # synchronize port trees if needed
 export PATH=/opt/local/bin:$PATH
 sudo port sync
