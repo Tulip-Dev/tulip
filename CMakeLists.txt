@@ -1,4 +1,4 @@
-CMAKE_MINIMUM_REQUIRED(VERSION 3.25...4.3)
+CMAKE_MINIMUM_REQUIRED(VERSION 3.30...4.3)
 
 #Setting project name and version (W.X.Y.Z if necessary)
 PROJECT(Tulip
