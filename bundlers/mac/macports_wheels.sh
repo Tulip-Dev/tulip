@@ -16,7 +16,7 @@ do
   # download installer
   curl -LO https://www.python.org/ftp/python/${version}/python-${version}-macos11.pkg
   # standard installation
-  sudo installer -store -pkg python-${version%.*}.*.pkg -target /
+  sudo installer -pkg python-${version%.*}.*.pkg -target /
   # cleanup
   rm python-*.pkg
 done
