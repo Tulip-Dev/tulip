@@ -12,7 +12,7 @@ description = "@Tulip_DESCRIPTION@"
 readme = "README.rst"
 requires-python = ">=3.11"
 keywords=["graph", "algorithms", "visualization", "network"]
-license = "GPL-3.0-or-later"
+license = "GPL-3.0-or-later OR LGPL-3.0-or-later"
 classifiers = [
 'Development Status :: 5 - Production/Stable',
 
@@ -41,7 +41,7 @@ classifiers = [
 
 [project.urls]
 Homepage = "@PROJECT_HOMEPAGE_URL@"
-Issues = "https://sourceforge.net/p/auber/bugs/"
+Issues = "https://github.com/Tulip-Dev/tulip/issues"
 Documentation = "@PROJECT_HOMEPAGE_URL@/Documentation/current/tulip-python/html/index.html"
 
 [tool.setuptools]
