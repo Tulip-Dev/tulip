@@ -15,19 +15,15 @@ import sys
 from docutils.nodes import emphasis
 from docutils.parsers.rst.roles import set_classes
 
-sphinxVersionStr = sphinx.__version__
-sphinxVersion = float(sphinxVersionStr[:sphinxVersionStr.rfind('.')])
-
 # Add any Sphinx extension module names here, as strings. They can be
 # extensions coming with Sphinx (named 'sphinx.ext.*') or your custom ones.
-extensions = ['sphinx.ext.autodoc', 'sphinx.ext.coverage']
-if sphinxVersion < 1.4:
-    extensions.append('sphinx.ext.pngmath')
-else:
-    extensions.append('sphinx.ext.imgmath')
+extensions = ['sphinx.ext.autodoc', 'sphinx.ext.coverage', 'sphinx.ext.imgmath']
 
 # Add any paths that contain templates here, relative to this directory.
 templates_path = ['@CMAKE_CURRENT_SOURCE_DIR@/../common/_templates']
+
+#use the old autodoc engine because (buggy in Sphinx 9)
+autodoc_use_legacy_class_based = True
 
 # The suffix of source filenames.
 source_suffix = '.rst'
