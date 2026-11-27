@@ -97,7 +97,7 @@ depending on your system configuration.
 
 The following dependencies are required to build Tulip:
 
-  * [CMake](https://cmake.org) >= 3.25
+  * [CMake](https://cmake.org) >= 3.30
   * A [C++17](https://en.wikipedia.org/wiki/C%2B%2B11) compiler : [GCC](https://gcc.gnu.org/) >= 9.0,
   [Clang](https://clang.llvm.org/) >= 9.0
   * [FreeType](https://www.freetype.org) 
