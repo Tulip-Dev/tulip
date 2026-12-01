@@ -2,6 +2,11 @@
 
 Release notes and API changes
 =============================
+Tulip-Python 6.1.0
+------------------
+  * Supported versions of Python are from 3.11 to 3.15.
+  * Upgrade to OGDF 2025.10
+  * Bug fixes and stability improvements
 
 Tulip-Python 6.0.0
 ------------------
