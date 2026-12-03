@@ -88,7 +88,7 @@ Up to version 6.0.1, Tulip offers precompiled binaries for Linux (using [AppImag
 MacOS (dmg bundles) or Windows ([NSIS](http://nsis.sourceforge.net/Main_Page) based installers).
 You can download those binaries from [SourceForge](https://sourceforge.net/projects/auber/files/tulip/).
 
-**We are not providing binaries anymore**
+**We are not providing binaries anymore except Python wheels on Pypi**
 
 ### Compiling from scratch
 
