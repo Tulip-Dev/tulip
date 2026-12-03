@@ -24,8 +24,8 @@ depending on your system configuration.
 The following dependencies are required to build Tulip:
 
 * `CMake <https://cmake.org>`_ >= 3.30
-* A `C++17 <https://en.wikipedia.org/wiki/C%2B%2B17>`_ compiler : `GCC <https://gcc.gnu.org/>`_ > 8.0 or
-  `Clang <https://clang.llvm.org/>`_ > 5.0
+* A `C++17 <https://en.wikipedia.org/wiki/C%2B%2B17>`_ compiler : `GCC <https://gcc.gnu.org/>`_ > 9.0 or
+  `Clang <https://clang.llvm.org/>`_ > 9.0
 * `FreeType <https://www.freetype.org>`_ 
 * `zlib <https://zlib.net>`_
 * `libzip <https://libzip.org/>`_
@@ -41,7 +41,7 @@ The following dependencies are required to build Tulip:
 In order to generate the documentation, the following tools must be installed:
 
 * `Sphinx <https://www.sphinx-doc.org/en/master/>`_ to build the `User Manual <https://tulip.labri.fr/Documentation/current/tulip-user/html/index.html>`_, `Developer Handbook <https://tulip.labri.fr/Documentation/current/tulip-dev/html/index.html>`_ and `Python bindings documentation <https://tulip.labri.fr/Documentation/current/tulip-python/html/index.html>`_
-* `Doxygen <https://www.doxygen.nl/>`_ to build the `C++ API documentation <https://tulip.labri.fr/Documentation/current/doxygen/html/index.html>`_
+* `Doxygen <https://www.doxygen.nl/>`_ >= 1.8.13 to build the `C++ API documentation <https://tulip.labri.fr/Documentation/current/doxygen/html/index.html>`_
 
 If you are a **Linux** developer, all these dependencies can be installed with the package manager of your distribution. The old continuous integration setup file `.travis.yml <https://github.com/Tulip-Dev/tulip/blob/master/travis.yml>`_ can give you some hints for Tulip build on **Linux** platforms.
 

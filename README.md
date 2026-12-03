@@ -107,7 +107,7 @@ The following dependencies are required to build Tulip:
   * [GLEW](https://glew.sourceforge.net/) >= 1.4
   * [Python](https://www.python.org) >= 3.11 up to 3.15
   * [Pip](https://pypi.org/project/pip/)
-  * [SIP](https://github.com/Python-SIP/sip) >= 6.10 (to be installed via pip or on Debian/Ubuntu packages sipbuild)
+  * [SIP](https://github.com/Python-SIP/sip) >= 6.10 (to be installed via pip or with Debian/Ubuntu package sipbuild)
   * [libzip](https://libzip.org)
   * [Qhull](http://www.qhull.org/)
   * [yajl](https://lloyd.github.io/yajl/) >= 2.0  
@@ -115,7 +115,7 @@ The following dependencies are required to build Tulip:
 In order to generate the documentation, the following tools must be installed:
 
   * [Sphinx](https://www.sphinx-doc.org/en/master/) to build the [User Manual](https://tulip.labri.fr/Documentation/current/tulip-user/html/index.html), [Developer Handbook](https://tulip.labri.fr/Documentation/current/tulip-dev/html/index.html) and [Python bindings documentation](https://tulip.labri.fr/Documentation/current/tulip-python/html/index.html)
-  * [Doxygen](https://www.doxygen.nl/) to build the [C++ API documentation](https://tulip.labri.fr/Documentation/current/doxygen/html/index.html)
+  * [Doxygen](https://www.doxygen.nl/) >= 1.8.13 to build the [C++ API documentation](https://tulip.labri.fr/Documentation/current/doxygen/html/index.html)
 
 If you are a Linux user, all these dependencies can be installed with the package manager of your distribution. The old continuous integration setup file [.travis.yml](travis.yml) can give you some hints for Tulip build on Linux platforms.
 
