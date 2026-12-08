@@ -76,6 +76,7 @@ INSTALL(FILES
   tulip/TulipViewSettings.h
   tulip/UniqueIterator.h
   tulip/unordered_dense.h
+  tulip/stl.h
   tulip/Vector.h
   tulip/WithDependency.h
   tulip/WithParameter.h
