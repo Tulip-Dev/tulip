@@ -829,7 +829,7 @@ void GraphUpdatesRecorder::doUpdates(GraphImpl *g, bool undo) {
   }
 
   // loop on attribute values to restore
-  tlp_hash_map<Graph *, DataSet> &attValues = undo ? oldAttributeValues : newAttributeValues;
+  std::unordered_map<Graph *, DataSet> &attValues = undo ? oldAttributeValues : newAttributeValues;
 
   for (const auto &itav : attValues) {
     Graph *g = itav.first;

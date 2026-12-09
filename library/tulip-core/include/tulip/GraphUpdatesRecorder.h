@@ -24,6 +24,7 @@
 #include <string>
 #include <set>
 #include <unordered_set>
+#include <unordered_map>
 #include <vector>
 
 #include <tulip/Graph.h>
@@ -97,9 +98,9 @@ class GraphUpdatesRecorder : public Observable {
   // one set of deleted properties per graph
   tlp_hash_map<Graph *, std::set<PropertyInterface *>> deletedProperties;
   // one set of old attribute values per graph
-  tlp_hash_map<Graph *, DataSet> oldAttributeValues;
+  std::unordered_map<Graph *, DataSet> oldAttributeValues;
   // one set of new attribute values per graph
-  tlp_hash_map<Graph *, DataSet> newAttributeValues;
+  std::unordered_map<Graph *, DataSet> newAttributeValues;
 
   // one set of updated addNodes per property
   tlp_hash_map<PropertyInterface *, std::set<node>> updatedPropsAddedNodes;
