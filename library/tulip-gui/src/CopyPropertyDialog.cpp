@@ -50,7 +50,7 @@ CopyPropertyDialog::CopyPropertyDialog(QWidget *parent)
   ui->errorIconLabel->setPixmap(
       QApplication::style()->standardIcon(QStyle::SP_MessageBoxWarning).pixmap(16, 16));
   connect(ui->newPropertyNameLineEdit, SIGNAL(textChanged(QString)), this, SLOT(checkValidity()));
-  connect(ui->buttonGroup, SIGNAL(buttonClicked(int)), this, SLOT(checkValidity()));
+  connect(ui->buttonGroup, SIGNAL(buttonClicked(QAbstractButton *)), this, SLOT(checkValidity()));
   checkValidity();
 }
 
