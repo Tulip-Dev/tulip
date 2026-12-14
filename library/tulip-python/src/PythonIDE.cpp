@@ -164,8 +164,7 @@ def main(graph):
   }
 
   scriptCode += R"(
-    for n in graph.getNodes():
-        print(n)
+    [print(n) for n in graph.nodes()]
   )";
 
   return scriptCode.arg(pythonVersion);
