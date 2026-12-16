@@ -79,7 +79,7 @@ private:
 
 private slots:
   void showPropertyCreationDialog();
-  void typeCBChanged(const QString &index);
+  void typeCBChanged(const QString &type);
   void addException();
 
   void delCurrentException();

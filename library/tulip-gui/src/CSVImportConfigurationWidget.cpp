@@ -182,7 +182,7 @@ void PropertyConfigurationWidget::showPropertyCreationDialog() {
   ui->nameCB->addItem(tlpStringToQString(_name));
   ui->nameCB->setCurrentIndex(0);
   typeCBChanged(ui->typeCB->currentText());
-  connect(ui->typeCB, SIGNAL(currentIndexChanged(QString)), this, SLOT(typeCBChanged(QString)));
+  connect(ui->typeCB, SIGNAL(currentTextChanged(QString)), this, SLOT(typeCBChanged(QString)));
 
   if (_valueSeparator) {
     index = ui->separatorCB->findText(QString(QChar(_valueSeparator)));
