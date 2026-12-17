@@ -595,38 +595,21 @@ void convertLikeFilter(QString &filter) {
   }
 }
 
-bool checkInternetAccess(unsigned int time) {
-  QTcpSocket checkInternetSocket;
-  // initiate a connection to google on https port (443)
-  checkInternetSocket.connectToHost("google.com", 443);
-  unsigned int steps = time / 100;
-  if (time % 100)
-    ++steps;
-  bool error = false;
-  // error detection
-  QObject::connect(&checkInternetSocket, &QTcpSocket::errorOccurred, [&error]() { error = true; });
-  while (steps) {
-    --steps;
-    time = 100;
-    // wait for time elapsed
-    QTimer::singleShot(100, [&time]() { time = 0; });
-    while (time) {
-      QApplication::processEvents();
-      if (error) {
-        switch (checkInternetSocket.error()) {
-        case QAbstractSocket::HostNotFoundError:
-        case QAbstractSocket::NetworkError:
-        case QAbstractSocket::SocketAccessError:
-          return false;
-        default:
-          break;
-        }
-      }
-      if (checkInternetSocket.state() == QAbstractSocket::ConnectedState)
-        return true;
-    }
-  }
-  return checkInternetSocket.state() == QTcpSocket::ConnectedState;
+bool checkInternetAccess(int time) {
+  QTcpSocket socket;
+  QEventLoop loop;
+  QTimer timer;
+
+  timer.setSingleShot(true);
+  QObject::connect(&timer, &QTimer::timeout, &loop, &QEventLoop::quit);
+  QObject::connect(&socket, &QTcpSocket::connected, &loop, &QEventLoop::quit);
+  QObject::connect(&socket, &QTcpSocket::errorOccurred, &loop, &QEventLoop::quit);
+
+  socket.connectToHost("tulip.labri.fr", 443);
+  timer.start(time);
+  loop.exec(QEventLoop::ExcludeUserInputEvents);
+
+  return socket.state() == QAbstractSocket::ConnectedState;
 }
 
 #ifdef _LINUX

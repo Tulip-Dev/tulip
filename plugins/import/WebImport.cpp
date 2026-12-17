@@ -118,8 +118,10 @@ void HttpContext::finished() {
   processed = true;
 
   // set status of the request
-  if ((status = (reply->error() == QNetworkReply::NoError)))
-    data = reply->readAll().data();
+  if ((status = (reply->error() == QNetworkReply::NoError))){
+    QByteArray bytes = reply->readAll();
+    data.assign(bytes.constData(), bytes.size());
+  }
 
   reply->close();
   reply->deleteLater();
@@ -179,7 +181,8 @@ void HttpContext::timeout() {
 }
 
 void HttpContext::setTimer(QTimer *timer) {
-  connect(timer, SIGNAL(timeout()), SLOT(timeout()));
+  if(timer)
+    connect(timer, SIGNAL(timeout()), SLOT(timeout()));
 }
 
 UrlElement::UrlElement() : http_prefix(HTTP_PREFIX), data(""), context(nullptr) {}
@@ -251,16 +254,18 @@ bool UrlElement::siteconnect(const std::string &server, const std::string &path,
   string thePath("/");
 
   // prefix the path with / if it doesn't start with it..
-  if (path.c_str()[0] != '/')
-    thePath += url;
-  else
-    thePath = url;
+  if (!path.empty()) {
+    if (path[0] != '/')
+      thePath += path;
+    else
+      thePath = path;
+  }
 
-  string url(HTTP_PREFIX);
-  url += server.c_str() + thePath;
+  std::string fullUrl = (http_prefix.empty() ? std::string(HTTP_PREFIX) : http_prefix) + server + thePath;
+
 
   // start the request
-  context->request(url, headonly);
+  context->request(fullUrl, headonly);
 
   // block until the request is finished
   // or there is timeout
@@ -274,6 +279,7 @@ bool UrlElement::siteconnect(const std::string &server, const std::string &path,
   }
 
   timer.stop();
+  context->setTimer(nullptr);
   return context->status && context->code < 400;
 } /* end, siteconnect */
 
