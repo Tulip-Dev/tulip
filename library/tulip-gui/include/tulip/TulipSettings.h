@@ -41,7 +41,6 @@ namespace tlp {
  */
 class TLP_QT_SCOPE TulipSettings : public QSettings, GlDefaultSelectionColorManager, Observable {
   Q_OBJECT
-  Q_ENUMS(DisplayProperty)
 
 public:
   static TulipSettings &instance();

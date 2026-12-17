@@ -78,10 +78,10 @@ protected:
 
 class TLP_QT_SCOPE GlSimpleEntityItemModel : public QAbstractItemModel {
   Q_OBJECT
-  Q_ENUMS(SimpleEntityRole)
 
 public:
   enum class SimpleEntityRole { SimpleEntityRole = Qt::UserRole + 1 };
+  Q_ENUM(SimpleEntityRole)
 
   GlSimpleEntityItemModel(GlSimpleEntityItemEditor *itemEditor, QObject *parent = nullptr);
   ~GlSimpleEntityItemModel() override;

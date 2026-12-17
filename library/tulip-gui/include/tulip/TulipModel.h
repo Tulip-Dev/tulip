@@ -29,7 +29,6 @@ namespace tlp {
 
 class TLP_QT_SCOPE TulipModel : public QAbstractItemModel {
   Q_OBJECT
-  Q_ENUMS(TulipRole)
 
 public:
   enum TulipRole {
@@ -40,6 +39,7 @@ public:
     MandatoryRole = Qt::UserRole + 5,
     ElementIdRole = Qt::UserRole + 6
   };
+  Q_ENUM(TulipRole)
 
   explicit TulipModel(QObject *parent = nullptr);
   ~TulipModel() override;

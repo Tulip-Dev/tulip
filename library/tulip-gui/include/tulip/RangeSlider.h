@@ -41,7 +41,6 @@ class TLP_QT_SCOPE RangeSlider : public QSlider {
   Q_PROPERTY(int upperValue READ upperValue WRITE setUpperValue)
   Q_PROPERTY(
       HandleMovementMode handleMovementMode READ handleMovementMode WRITE setHandleMovementMode)
-  Q_ENUMS(HandleMovementMode)
 
 public:
   explicit RangeSlider(QWidget *parent = nullptr);
@@ -49,6 +48,7 @@ public:
   ~RangeSlider() override {}
 
   enum HandleMovementMode { FreeMovement, NoCrossing, NoOverlapping };
+  Q_ENUM(HandleMovementMode)
 
   HandleMovementMode handleMovementMode() const;
   void setHandleMovementMode(HandleMovementMode mode);
