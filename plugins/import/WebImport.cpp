@@ -55,12 +55,18 @@ private:
   void fill(std::string &result);
   bool siteconnect(const std::string &server, const std::string &url, bool headonly);
 
-private:
   HttpContext *context;
 
 public:
   bool isValid() {
     return !server.empty();
+  }
+
+  bool operator<(const UrlElement &rhs) const {
+    if (server != rhs.server) {
+      return server < rhs.server;
+    }
+    return getUrl() < rhs.getUrl();
   }
 
   bool isRedirected() {
@@ -75,20 +81,6 @@ public:
   }
 };
 
-namespace std {
-template <>
-struct less<UrlElement> {
-  bool operator()(const UrlElement &lhs, const UrlElement &rhs) const {
-    if (lhs.server.compare(rhs.server) < 0)
-      return true;
-
-    if (lhs.server.compare(rhs.server) > 0)
-      return false;
-
-    return lhs.getUrl().compare(rhs.getUrl()) < 0;
-  }
-};
-} // namespace std
 
 HttpContext::HttpContext()
     : status(false), code(-1), reply(nullptr), processed(false), redirected(false), isHtml(false) {}
