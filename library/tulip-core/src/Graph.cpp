@@ -88,29 +88,30 @@ ostream &operator<<(ostream &os, const Graph *graph) {
 }
 
 //=========================================================
-static std::set<ImportGraphObserver *> importGraphObservers;
-static std::mutex importGraphObserversMtx;
+static auto *importGraphObservers = new std::set<ImportGraphObserver *>();
+static auto *importGraphObserversMtx = new std::mutex();
 
 ImportGraphObserver::ImportGraphObserver() {
-  importGraphObserversMtx.lock();
-  importGraphObservers.insert(this);
-  importGraphObserversMtx.unlock();
+  importGraphObserversMtx->lock();
+  importGraphObservers->insert(this);
+  importGraphObserversMtx->unlock();
 }
 
 ImportGraphObserver::~ImportGraphObserver() {
-  importGraphObserversMtx.lock();
-  importGraphObservers.erase(this);
-  importGraphObserversMtx.unlock();
+//pointers mandatory to avoid a crash on windows (importGraphObserversMtx probably deleted too early when closing Tulip)
+  importGraphObserversMtx->lock();
+  importGraphObservers->erase(this);
+  importGraphObserversMtx->unlock();
 }
 
 //=========================================================
 Graph *tlp::newGraph() {
   auto g = GraphImpl::newGraph();
 
-  importGraphObserversMtx.lock();
-  for (auto ngo : importGraphObservers)
+  importGraphObserversMtx->lock();
+  for (auto ngo : *importGraphObservers)
     ngo->graphImported(g);
-  importGraphObserversMtx.unlock();
+  importGraphObserversMtx->unlock();
 
   return g;
 }
@@ -246,10 +247,10 @@ Graph *tlp::importGraph(const std::string &format, DataSet &dataSet, PluginProgr
     if (!progress->getError().empty())
       tlp::error() << progress->getError() << std::endl;
   } else if (newGraphP) {
-    importGraphObserversMtx.lock();
-    for (auto ngo : importGraphObservers)
+    importGraphObserversMtx->lock();
+    for (auto ngo : *importGraphObservers)
       ngo->graphImported(graph);
-    importGraphObserversMtx.unlock();
+    importGraphObserversMtx->unlock();
   }
 
   if (deletePluginProgress)
