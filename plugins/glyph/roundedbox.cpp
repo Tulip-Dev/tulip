@@ -26,6 +26,7 @@
 #include <tulip/GlTools.h>
 #include <tulip/TulipViewSettings.h>
 #include <tulip/ParallelTools.h>
+#include <tulip/OpenGlConfigManager.h>
 
 using namespace tlp;
 using namespace std;
@@ -35,126 +36,129 @@ namespace tlp {
 // clang-format off
 
 const string roundedBoxFragmentShaderSrc =
-  "uniform float boxWidth;"
-  "uniform float boxHeight;"
+    "#version 150 compatibility\n"
+    "uniform float boxWidth;\n"
+    "uniform float boxHeight;\n"
 
-  "uniform bool textureActivated;"
-  "uniform sampler2D texture;"
+    "uniform bool textureActivated;\n"
+    "uniform sampler2D texture;\n"
 
-  "void main() {"
-  "	float radius = min(boxWidth / 4.0, boxHeight / 4.0);"
-  "	float sRadius = radius / boxWidth;"
-  "	float tRadius = radius / boxHeight;"
-  "	if (gl_TexCoord[0].s < sRadius && gl_TexCoord[0].t < tRadius) {"
-  "		float dist = distance(vec2(sRadius*boxWidth, tRadius*boxHeight), gl_TexCoord[0].st * vec2(boxWidth, boxHeight));"
-  "		if (dist > radius)"
-  "			discard;"
-  "	}"
-  "	if (gl_TexCoord[0].s > (1.0 - sRadius) && gl_TexCoord[0].t > (1.0 - tRadius)) {"
-  "		float dist = distance(vec2((1.0 - sRadius)*boxWidth, (1.0 - tRadius)*boxHeight), gl_TexCoord[0].st * vec2(boxWidth, boxHeight));"
-  "		if (dist > radius)"
-  "			discard;"
-  "	}"
-  "	if (gl_TexCoord[0].s < sRadius && gl_TexCoord[0].t > (1.0 - tRadius)) {"
-  "		float dist = distance(vec2(sRadius*boxWidth, (1.0 - tRadius)*boxHeight), gl_TexCoord[0].st * vec2(boxWidth, boxHeight));"
-  "		if (dist > radius)"
-  "			discard;"
-  "	}"
-  "	if (gl_TexCoord[0].s > (1.0 - sRadius) && gl_TexCoord[0].t < tRadius) {"
-  "		float dist = distance(vec2((1.0 - sRadius)*boxWidth, tRadius*boxHeight), gl_TexCoord[0].st * vec2(boxWidth, boxHeight));"
-  "		if (dist > radius)"
-  "			discard;"
-  "	} "
-  "	gl_FragColor = gl_Color;"
-  "	if (textureActivated)"
-  "		gl_FragColor *= texture2D(texture, gl_TexCoord[0].st);"
-  "}"
-  ;
+    "void main() {\n"
+    "	float radius = min(boxWidth / 4.0, boxHeight / 4.0);\n"
+    "	float sRadius = radius / boxWidth;\n"
+    "	float tRadius = radius / boxHeight;\n"
+    "	if (gl_TexCoord[0].s < sRadius && gl_TexCoord[0].t < tRadius) {\n"
+    "		float dist = distance(vec2(sRadius * boxWidth, tRadius * boxHeight), gl_TexCoord[0].st * vec2(boxWidth, boxHeight));\n"
+    "		if (dist > radius)\n"
+    "			discard;\n"
+    "	}\n"
+    "	if (gl_TexCoord[0].s > (1.0 - sRadius) && gl_TexCoord[0].t > (1.0 - tRadius)) {\n"
+    "		float dist = distance(vec2((1.0 - sRadius) * boxWidth, (1.0 - tRadius) * boxHeight), gl_TexCoord[0].st * vec2(boxWidth, boxHeight));\n"
+    "		if (dist > radius)\n"
+    "			discard;\n"
+    "	}\n"
+    "	if (gl_TexCoord[0].s < sRadius && gl_TexCoord[0].t > (1.0 - tRadius)) {\n"
+    "		float dist = distance(vec2(sRadius * boxWidth, (1.0 - tRadius) * boxHeight), gl_TexCoord[0].st * vec2(boxWidth, boxHeight));\n"
+    "		if (dist > radius)\n"
+    "			discard;\n"
+    "	}\n"
+    "	if (gl_TexCoord[0].s > (1.0 - sRadius) && gl_TexCoord[0].t < tRadius) {\n"
+    "		float dist = distance(vec2((1.0 - sRadius) * boxWidth, tRadius * boxHeight), gl_TexCoord[0].st * vec2(boxWidth, boxHeight));\n"
+    "		if (dist > radius)\n"
+    "			discard;\n"
+    "	}\n"
+    "	gl_FragColor = gl_Color;\n"
+    "	if (textureActivated)\n"
+    "		gl_FragColor *= texture2D(texture, gl_TexCoord[0].st);\n"
+    "}\n";
+
 
 const string roundedBoxOutlineVertexShaderSrc =
-  "#version 120\n"
-  "void main() {"
-  "	gl_Position = gl_Vertex;"
-  "	gl_FrontColor = gl_Color;"
-  "}"
-  ;
+  "#version 150 compatibility\n"
+ "void main() {\n"
+  "	gl_Position = gl_Vertex;\n"
+  "	gl_FrontColor = gl_Color;\n"
+  "}\n";
 
 const string roundedBoxOutlineGeometryShaderSrc =
-  "#version 120\n"
-  "#extension GL_EXT_geometry_shader4 : enable\n"
+  "#version 150 compatibility\n"
   "#define M_PI 3.141592653589793238462643\n"
 
-  "uniform float boxWidth;"
-  "uniform float boxHeight;"
+  "layout(lines_adjacency) in;\n"
+  "layout(line_strip, max_vertices = 81) out;\n"
 
-  "const int steps = 20;"
-  "const float delta = (M_PI/2.0) / float(steps);"
+  "uniform float boxWidth;\n"
+  "uniform float boxHeight;\n"
 
-  "void main() {"
-  "	float radius = min(boxWidth / 4.0, boxHeight / 4.0);"
-  "	float radiusL = radius / boxWidth;"
-  "	float radiusH = radius / boxHeight;"
-  "	float wi = 1.0 - 2*radiusL;"
-  "	float hi = 1.0 - 2*radiusH;"
-  "	vec3 P1 = gl_PositionIn[0].xyz + vec3(radiusL, -radiusH, 0.0);"
-  "	vec3 P2 = P1 + vec3(wi, 0.0, 0.0);"
-  "	vec3 P3 = P2 + vec3(0.0, -hi, 0.0);"
-  "	vec3 P4 = P1 + vec3(0.0, -hi, 0.0);"
+  "const int steps = 20;\n"
+  "const float delta = (M_PI / 2.0) / float(steps);\n"
 
-  "	float w = 0.0;"
-  "	float x = 0.0;"
-  "	float y = 0.0;"
-  "	vec3 p = vec3(0.0);"
+  "void main() {\n"
+  "	float radius = min(boxWidth / 4.0, boxHeight / 4.0);\n"
+  "	float radiusL = radius / boxWidth;\n"
+  "	float radiusH = radius / boxHeight;\n"
+  "	float wi = 1.0 - 2.0 * radiusL;\n"
+  "	float hi = 1.0 - 2.0 * radiusH;\n"
+  "	vec3 P1 = gl_in[0].gl_Position.xyz + vec3(radiusL, -radiusH, 0.0);\n"
+  "	vec3 P2 = P1 + vec3(wi, 0.0, 0.0);\n"
+  "	vec3 P3 = P2 + vec3(0.0, -hi, 0.0);\n"
+  "	vec3 P4 = P1 + vec3(0.0, -hi, 0.0);\n"
 
-  "	gl_FrontColor = gl_FrontColorIn[0];"
-  "	for (int i = 0 ; i < steps; ++i ) {"
-  "		w = delta + float(i) * delta;"
-  "		x = -cos(w);"
-  "		y = sin(w);"
-  "		p = P1 + vec3(x, y, 0.0) * vec3(radiusL, radiusH, 0.0);"
-  "		gl_Position = gl_ModelViewProjectionMatrix * vec4(p, 1.0);"
-  "		EmitVertex();"
-  "	}"
+  "	float w = 0.0;\n"
+  "	float x = 0.0;\n"
+  "	float y = 0.0;\n"
+  "	vec3 p = vec3(0.0);\n"
 
-  "	gl_FrontColor = gl_FrontColorIn[1];"
-  "	for (int i = 0 ; i < steps; ++i ) {"
-  "		w = delta + float(steps - i - 1) * delta;"
-  "		x = cos(w);"
-  "		y = sin(w);"
-  "		p = P2 + vec3(x, y, 0.0) * vec3(radiusL, radiusH, 0.0);"
-  "		gl_Position = gl_ModelViewProjectionMatrix * vec4(p, 1.0);"
-  "		EmitVertex();"
-  "	}"
+  "	gl_FrontColor = gl_in[0].gl_FrontColor;\n"
+  "	for (int i = 0 ; i < steps; ++i ) {\n"
+  "		w = delta + float(i) * delta;\n"
+  "		x = -cos(w);\n"
+  "		y = sin(w);\n"
+  "		p = P1 + vec3(x, y, 0.0) * vec3(radiusL, radiusH, 0.0);\n"
+  "		gl_Position = gl_ModelViewProjectionMatrix * vec4(p, 1.0);\n"
+  "		EmitVertex();\n"
+  "	}\n"
 
-  "	gl_FrontColor = gl_FrontColorIn[2];"
-  "	for (int i = 0 ; i < steps; ++i ) {"
-  "		w = delta + float(i) * delta;"
-  "		x = cos(w);"
-  "		y = -sin(w);"
-  "		p = P3 + vec3(x, y, 0.0) * vec3(radiusL, radiusH, 0.0);"
-  "		gl_Position = gl_ModelViewProjectionMatrix * vec4(p, 1.0);"
-  "		EmitVertex();"
-  "	}"
+  "	gl_FrontColor = gl_in[1].gl_FrontColor;\n"
+  "	for (int i = 0 ; i < steps; ++i ) {\n"
+  "		w = delta + float(steps - i - 1) * delta;\n"
+  "		x = cos(w);\n"
+  "		y = sin(w);\n"
+  "		p = P2 + vec3(x, y, 0.0) * vec3(radiusL, radiusH, 0.0);\n"
+  "		gl_Position = gl_ModelViewProjectionMatrix * vec4(p, 1.0);\n"
+  "		EmitVertex();\n"
+  "	}\n"
 
-  "	gl_FrontColor = gl_FrontColorIn[3];"
-  "	for (int i = 0 ; i < steps; ++i ) {"
-  "		float w = delta + float(steps - i - 1) * delta;"
-  "		float x = -cos(w);"
-  "		float y = -sin(w);"
-  "		p = P4 + vec3(x, y, 0.0) * vec3(radiusL, radiusH, 0.0);"
-  "		gl_Position = gl_ModelViewProjectionMatrix * vec4(p, 1.0);"
-  "		EmitVertex();"
-  "	}"
+  "	gl_FrontColor = gl_in[2].gl_FrontColor;\n"
+  "	for (int i = 0 ; i < steps; ++i ) {\n"
+  "		w = delta + float(i) * delta;\n"
+  "		x = cos(w);\n"
+  "		y = -sin(w);\n"
+  "		p = P3 + vec3(x, y, 0.0) * vec3(radiusL, radiusH, 0.0);\n"
+  "		gl_Position = gl_ModelViewProjectionMatrix * vec4(p, 1.0);\n"
+  "		EmitVertex();\n"
+  "	}\n"
 
-  "	w = delta;"
-  "	x = -cos(w);"
-  "	y = sin(w);"
+  "	gl_FrontColor = gl_in[3].gl_FrontColor;\n"
+  "	for (int i = 0 ; i < steps; ++i ) {\n"
+  "		float w = delta + float(steps - i - 1) * delta;\n"
+  "		float x = -cos(w);\n"
+  "		float y = -sin(w);\n"
+  "		p = P4 + vec3(x, y, 0.0) * vec3(radiusL, radiusH, 0.0);\n"
+  "		gl_Position = gl_ModelViewProjectionMatrix * vec4(p, 1.0);\n"
+  "		EmitVertex();\n"
+  "	}\n"
 
-  "	p = P1 + vec3(x, y, 0.0) * vec3(radiusL, radiusH, 0.0);"
-  "	gl_Position = gl_ModelViewProjectionMatrix * vec4(p, 1.0);"
-  "	EmitVertex();"
-  "}"
-  ;
+  "	w = delta;\n"
+  "	x = -cos(w);\n"
+  "	y = sin(w);\n"
+
+  "	p = P1 + vec3(x, y, 0.0) * vec3(radiusL, radiusH, 0.0);\n"
+  "	gl_Position = gl_ModelViewProjectionMatrix * vec4(p, 1.0);\n"
+  "	EmitVertex();\n"
+  "	EndPrimitive();\n"
+  "}\n";
+
 
 // clang-format on
 
@@ -297,14 +301,9 @@ void RoundedBox::draw(node n, float lod) {
   static GlShaderProgram *roundedBoxShader = nullptr;
   static GlShaderProgram *roundedBoxOutlineShader = nullptr;
 
-// don't use geometry shader rendering on MacOS as that feature does seem stable on that platform
-#ifndef __APPLE__
-  static string glVendor((reinterpret_cast<const char *>(glGetString(GL_VENDOR))));
-  static bool glVendorOk =
-      (glVendor.find("NVIDIA") != string::npos) || (glVendor.find("ATI") != string::npos);
-
-  if (roundedBoxShader == nullptr && glVendorOk && GlShaderProgram::shaderProgramsSupported() &&
+  if (roundedBoxShader == nullptr && GlShaderProgram::shaderProgramsSupported() &&
       GlShaderProgram::geometryShaderSupported()) {
+
     roundedBoxShader = new GlShaderProgram();
     roundedBoxShader->addShaderFromSourceCode(Fragment, roundedBoxFragmentShaderSrc);
     roundedBoxShader->link();
@@ -313,21 +312,21 @@ void RoundedBox::draw(node n, float lod) {
     roundedBoxOutlineShader = new GlShaderProgram();
     roundedBoxOutlineShader->addShaderFromSourceCode(Vertex, roundedBoxOutlineVertexShaderSrc);
     roundedBoxOutlineShader->addGeometryShaderFromSourceCode(roundedBoxOutlineGeometryShaderSrc,
-                                                             GL_LINES_ADJACENCY_EXT, GL_LINE_STRIP);
+                                                             GL_LINES_ADJACENCY, GL_LINE_STRIP);
     roundedBoxOutlineShader->link();
     roundedBoxOutlineShader->printInfoLog();
   }
 
-#endif
-
   const Size &size = glGraphInputData->getElementSize()->getNodeValue(n);
-
   float outlineWidth = glGraphInputData->getElementBorderWidth()->getNodeValue(n);
-
   const string &texture = glGraphInputData->getElementTexture()->getNodeValue(n);
 
-  if (roundedBoxShader == nullptr || !roundedBoxShader->isLinked() ||
-      !roundedBoxOutlineShader->isLinked() || GlShaderProgram::getCurrentActiveShader()) {
+  GLint renderMode = GL_RENDER;
+  glGetIntegerv(GL_RENDER_MODE, &renderMode);
+
+  if (renderMode != GL_RENDER || roundedBoxShader == nullptr || !roundedBoxShader->isLinked() ||
+      roundedBoxOutlineShader == nullptr || !roundedBoxOutlineShader->isLinked() ||
+      GlShaderProgram::getCurrentActiveShader()) {
     if (roundedSquare == nullptr)
       initRoundedSquare();
 
@@ -392,12 +391,13 @@ void RoundedBox::draw(node n, float lod) {
     roundedBoxOutlineShader->activate();
     roundedBoxOutlineShader->setUniformFloat("boxWidth", size[0]);
     roundedBoxOutlineShader->setUniformFloat("boxHeight", size[1]);
-    glDrawArrays(GL_LINE_STRIP_ADJACENCY_EXT, 0, 4);
+    glDrawArrays(GL_LINES_ADJACENCY, 0, 4);
     roundedBoxOutlineShader->deactivate();
 
     glDisableClientState(GL_VERTEX_ARRAY);
   }
 }
+
 
 Coord RoundedBox::getAnchor(const Coord &vector) const {
   Coord v(vector);

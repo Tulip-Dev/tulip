@@ -33,41 +33,39 @@ namespace tlp {
 // clang-format off
 
 static string fisheyeDistortionVertexShaderSrc =
-  "#version 120\n"
+  "uniform vec4 center;\n"
+  "uniform float radius;\n"
+  "uniform float height;\n"
+  "uniform int fisheyeType;\n"
 
-  "uniform vec4 center;"
-  "uniform float radius;"
-  "uniform float height;"
-  "uniform int fisheyeType;"
-
-  "vec4 fisheyeDistortion(vec3 glScenePoint) {"
-  "		vec4 position = gl_ModelViewMatrix * vec4(glScenePoint, 1.0);"
-  "		float dist = distance(center, position);"
-  "		if (fisheyeType == 1) {"
-  "			if (dist < radius) {"
-  "				float coeff = (height + 1.) * dist / (height * dist/ radius + 1.);"
-  "				vec4 dir = normalize(position - center) * coeff;"
-  "				return gl_ProjectionMatrix * (center + dir);"
-  "			} else {"
-  "				return gl_ProjectionMatrix * position;"
-  "			}"
-  "		} else if (fisheyeType == 2) {"
-  "			float coeff = dist+dist*radius/(dist*dist+1.0+radius/height);"
-  "			vec4 dir = normalize(position - center) * coeff;"
-  "			return gl_ProjectionMatrix * (center + dir);"
-  "		} else {"
-  "			if (dist < radius) {"
-  "				return gl_ProjectionMatrix * (center + height * (position - center));"
-  "			} else {"
-  "				return gl_ProjectionMatrix * (center + (1. + radius * (height - 1.) / dist) * (position - center));"
-  "			}"
-  "		}"
-  "}";
+  "vec4 fisheyeDistortion(vec3 glScenePoint) {\n"
+  "	vec4 position = gl_ModelViewMatrix * vec4(glScenePoint, 1.0);\n"
+  "	float dist = distance(center, position);\n"
+  "	if (fisheyeType == 1) {\n"
+  "		if (dist < radius) {\n"
+  "			float coeff = (height + 1.0) * dist / (height * dist / radius + 1.0);\n"
+  "			vec4 dir = normalize(position - center) * coeff;\n"
+  "			return gl_ProjectionMatrix * (center + dir);\n"
+  "		} else {\n"
+  "			return gl_ProjectionMatrix * position;\n"
+  "		}\n"
+  "	} else if (fisheyeType == 2) {\n"
+  "		float coeff = dist + dist * radius / (dist * dist + 1.0 + radius / height);\n"
+  "		vec4 dir = normalize(position - center) * coeff;\n"
+  "		return gl_ProjectionMatrix * (center + dir);\n"
+  "	} else {\n"
+  "		if (dist < radius) {\n"
+  "			return gl_ProjectionMatrix * (center + height * (position - center));\n"
+  "		} else {\n"
+  "			return gl_ProjectionMatrix * (center + (1.0 + radius * (height - 1.0) / dist) * (position - center));\n"
+  "		}\n"
+  "	}\n"
+  "}\n";
 
 static string genCommonUniformVariables() {
   ostringstream oss;
 
-  oss << "#version 120" << endl;
+  oss << OpenGlConfigManager::getGlslVersionHeader() << endl;
   oss << "uniform sampler1D controlPoints;" << endl;
   oss << "uniform int nbControlPoints;" << endl;
   oss << "const int controlPointsTexSize = 1024;" << endl;
@@ -79,393 +77,381 @@ static string genCommonUniformVariables() {
 }
 
 static string curveVertexShaderNormalMainSrc =
-  "#version 120\n"
-  "uniform int nbCurvePoints;"
-  "uniform float startSize;"
-  "uniform float endSize;"
-  "uniform vec4 startColor;"
-  "uniform vec4 endColor;"
-  "uniform float step;"
-  "uniform float texCoordFactor;"
-  "uniform bool fisheye;"
+  "uniform int nbCurvePoints;\n"
+  "uniform float startSize;\n"
+  "uniform float endSize;\n"
+  "uniform vec4 startColor;\n"
+  "uniform vec4 endColor;\n"
+  "uniform float step;\n"
+  "uniform float texCoordFactor;\n"
+  "uniform bool fisheye;\n"
 
-  "vec4 fisheyeDistortion(vec3 glScenePoint);"
+  "vec4 fisheyeDistortion(vec3 glScenePoint);\n"
 
-  "vec3 computeCurvePoint(float t);"
+  "vec3 computeCurvePoint(float t);\n"
 
-  "void main () {"
-  "	float t = gl_Vertex.x;"
-  "	float size = mix(startSize, endSize, t);"
-  "	vec3 curvePoint = computeCurvePoint(t);"
-  "	if (gl_Vertex.y != 0.0) {"
-  "		vec3 tangent = vec3(0.0);"
-  "		if (t != 1.0) {"
-  "			vec3 nextCurvePoint = computeCurvePoint(t + step);"
-  "			tangent = normalize(nextCurvePoint - curvePoint);"
-  "		} else {"
-  "			vec3 prevCurvePoint = computeCurvePoint(t - step);"
-  "			tangent = normalize(curvePoint - prevCurvePoint);"
-  "		}"
-  "		vec3 normal = tangent;"
-  "		normal.x = -tangent.y;"
-  "		normal.y = tangent.x;"
-  "		curvePoint += normal * (gl_Vertex.y * size);"
-  "	}"
-  "	if (!fisheye) {"
-  "		gl_Position = gl_ModelViewProjectionMatrix * vec4(curvePoint, 1.0);"
-  "	} else {"
-  "		gl_Position = fisheyeDistortion(curvePoint);"
-  "	}"
-  "	gl_FrontColor =  mix(startColor, endColor, t);"
-  "	if (gl_Vertex.y > 0.0) {"
-  "		gl_TexCoord[0].st = vec2(t * float(nbCurvePoints - 1) * texCoordFactor, 1.0);"
-  "	} else {"
-  "		gl_TexCoord[0].st = vec2(t * float(nbCurvePoints - 1) * texCoordFactor, 0.0);"
-  "	}"
-  "}"
-  ;
+  "void main() {\n"
+  "	float t = gl_Vertex.x;\n"
+  "	float size = mix(startSize, endSize, t);\n"
+  "	vec3 curvePoint = computeCurvePoint(t);\n"
+  "	if (gl_Vertex.y != 0.0) {\n"
+  "		vec3 tangent = vec3(0.0);\n"
+  "		if (t != 1.0) {\n"
+  "			vec3 nextCurvePoint = computeCurvePoint(t + step);\n"
+  "			tangent = normalize(nextCurvePoint - curvePoint);\n"
+  "		} else {\n"
+  "			vec3 prevCurvePoint = computeCurvePoint(t - step);\n"
+  "			tangent = normalize(curvePoint - prevCurvePoint);\n"
+  "		}\n"
+  "		vec3 normal = tangent;\n"
+  "		normal.x = -tangent.y;\n"
+  "		normal.y = tangent.x;\n"
+  "		curvePoint += normal * (gl_Vertex.y * size);\n"
+  "	}\n"
+  "	if (!fisheye) {\n"
+  "		gl_Position = gl_ModelViewProjectionMatrix * vec4(curvePoint, 1.0);\n"
+  "	} else {\n"
+  "		gl_Position = fisheyeDistortion(curvePoint);\n"
+  "	}\n"
+  "	gl_FrontColor = mix(startColor, endColor, t);\n"
+  "	if (gl_Vertex.y > 0.0) {\n"
+  "		gl_TexCoord[0].st = vec2(t * float(nbCurvePoints - 1) * texCoordFactor, 1.0);\n"
+  "	} else {\n"
+  "		gl_TexCoord[0].st = vec2(t * float(nbCurvePoints - 1) * texCoordFactor, 0.0);\n"
+  "	}\n"
+  "}\n";
 
 static string curveVertexShaderGeometryNormalMainSrc =
-  "#version 120\n"
-  "uniform float startSize;"
-  "uniform float endSize;"
-  "uniform vec4 startColor;"
-  "uniform vec4 endColor;"
+  "uniform float startSize;\n"
+  "uniform float endSize;\n"
+  "uniform vec4 startColor;\n"
+  "uniform vec4 endColor;\n"
 
-  "vec3 computeCurvePoint(float t);"
+  "vec3 computeCurvePoint(float t);\n"
 
-  "void main () {"
-  "	float t = gl_Vertex.x;"
-  "	gl_BackColor.r = mix(startSize, endSize, t);"
-  "	gl_Position = vec4(computeCurvePoint(t), t);"
-  "	gl_FrontColor =  mix(startColor, endColor, t);"
-  "}"
-  ;
+  "void main() {\n"
+  "	float t = gl_Vertex.x;\n"
+  "	gl_BackColor.r = mix(startSize, endSize, t);\n"
+  "	gl_Position = vec4(computeCurvePoint(t), t);\n"
+  "	gl_FrontColor = mix(startColor, endColor, t);\n"
+  "}\n";
+
+
+static const string geomHeaderTriangleStrip =
+  "#version 150 compatibility\n"
+  "layout(lines_adjacency) in;\n"
+  "layout(triangle_strip, max_vertices = 8) out;\n";
+
+static const string geomHeaderLineStrip =
+  "#version 150 compatibility\n"
+  "layout(lines_adjacency) in;\n"
+  "layout(line_strip, max_vertices = 8) out;\n";
 
 static const string curveExtrusionGeometryShaderSrc =
-  "#version 120\n"
-  "#extension GL_EXT_geometry_shader4 : enable\n"
+  "const float M_PI = 3.141592653589793238462643;\n"
 
-  "const float M_PI = 3.141592653589793238462643;"
+  "uniform bool topOutline;\n"
+  "uniform bool bottomOutline;\n"
 
-  "uniform bool topOutline;"
-  "uniform bool bottomOutline;"
+  "uniform int nbCurvePoints;\n"
+  "uniform float texCoordFactor;\n"
+  "uniform bool fisheye;\n"
 
-  "uniform int nbCurvePoints;"
-  "uniform float texCoordFactor;"
-  "uniform bool fisheye;"
+  "uniform vec4 center;\n"
+  "uniform float radius;\n"
+  "uniform float height;\n"
+  "uniform int fisheyeType;\n"
 
-  "uniform vec4 center;"
-  "uniform float radius;"
-  "uniform float height;"
-  "uniform int fisheyeType;"
+  "vec4 fisheyeDistortion(vec3 glScenePoint) {\n"
+  "	vec4 position = gl_ModelViewMatrix * vec4(glScenePoint, 1.0);\n"
+  "	float dist = distance(center, position);\n"
+  "	if (fisheyeType == 1) {\n"
+  "		if (dist < radius) {\n"
+  "			float coeff = (height + 1.0) * dist / (height * dist / radius + 1.0);\n"
+  "			vec4 dir = normalize(position - center) * coeff;\n"
+  "			return gl_ProjectionMatrix * (center + dir);\n"
+  "		} else {\n"
+  "			return gl_ProjectionMatrix * position;\n"
+  "		}\n"
+  "	} else if (fisheyeType == 2) {\n"
+  "		float coeff = dist + dist * radius / (dist * dist + 1.0 + radius / height);\n"
+  "		vec4 dir = normalize(position - center) * coeff;\n"
+  "		return gl_ProjectionMatrix * (center + dir);\n"
+  "	} else {\n"
+  "		if (dist < radius) {\n"
+  "			return gl_ProjectionMatrix * (center + height * (position - center));\n"
+  "		} else {\n"
+  "			return gl_ProjectionMatrix * (center + (1.0 + radius * (height - 1.0) / dist) * (position - center));\n"
+  "		}\n"
+  "	}\n"
+  "}\n"
 
-  "vec4 fisheyeDistortion(vec3 glScenePoint) {"
-  "		vec4 position = gl_ModelViewMatrix * vec4(glScenePoint, 1.0);"
-  "		float dist = distance(center, position);"
-  "		if (fisheyeType == 1) {"
-  "			if (dist < radius) {"
-  "				float coeff = (height + 1.) * dist / (height * dist/ radius + 1.);"
-  "				vec4 dir = normalize(position - center) * coeff;"
-  "				return gl_ProjectionMatrix * (center + dir);"
-  "			} else {"
-  "				return gl_ProjectionMatrix * position;"
-  "			}"
-  "		} else if (fisheyeType == 2) {"
-  "			float coeff = dist+dist*radius/(dist*dist+1.0+radius/height);"
-  "			vec4 dir = normalize(position - center) * coeff;"
-  "			return gl_ProjectionMatrix * (center + dir);"
-  "		} else {"
-  "			if (dist < radius) {"
-  "				return gl_ProjectionMatrix * (center + height * (position - center));"
-  "			} else {"
-  "				return gl_ProjectionMatrix * (center + (1. + radius * (height - 1.) / dist) * (position - center));"
-  "			}"
-  "		}"
-  "}"
+  "void computeExtrusionAndEmitVertices(vec3 pBefore, vec3 pCurrent, vec3 pAfter, float size, float t) {\n"
+  "	vec3 u = pBefore - pCurrent;\n"
+  "	vec3 v = pAfter - pCurrent;\n"
+  "	vec3 xu = normalize(u);\n"
+  "	vec3 xv = normalize(v);\n"
+  "	vec3 bi_xu_xv = normalize(xu + xv);\n"
+  "	float angle = M_PI - acos(dot(u, v) / (length(u) * length(v)));\n"
 
-  "void computeExtrusionAndEmitVertices(vec3 pBefore, vec3 pCurrent, vec3 pAfter, float size, float t) {"
-  "	vec3 u = pBefore - pCurrent;"
-  "	vec3 v = pAfter - pCurrent;"
-  "	vec3 xu = normalize(u);"
-  "	vec3 xv = normalize(v);"
-  "	vec3 bi_xu_xv = normalize(xu+xv);"
-  "	float angle = M_PI - acos(dot(u,v)/(length(u)*length(v)));"
+  " if (isnan(angle)) angle = 0.0; "
 
+  "	float newSize = size;\n"
+  "	float cosA = cos(angle / 2.0);\n"
+  "	bool parallel = false;\n"
 
-  //Nan check
-  "	if(angle != angle) {"
-  "		angle = 0.0;"
-  "	}"
+  "	if (cosA > 1e-1) {\n"
+  "		newSize = size / cosA;\n"
+  "	}\n"
 
-  "	float newSize = size;"
+  "	if (cosA < 1e-1 || angle < 1e-3) {\n"
+  "		vec3 tmp = normalize(pAfter - pCurrent);\n"
+  "		bi_xu_xv = tmp;\n"
+  "		bi_xu_xv.x = -tmp.y;\n"
+  "		bi_xu_xv.y = tmp.x;\n"
+  "		parallel = true;\n"
+  "		angle = 0.0;\n"
+  "	}\n"
 
-  "	float cosA = cos(angle / 2.0);"
+  "	gl_TexCoord[0] = vec4(1.0);\n"
 
-  "	bool parallel = false;"
+  "	if (parallel || cross(xu, xv)[2] < 0.0) {\n"
+  "		if (topOutline) {\n"
+  "			gl_TexCoord[0].st = vec2(t * float(nbCurvePoints - 1) * texCoordFactor, 1.0);\n"
+  "			if (!fisheye)\n"
+  "				gl_Position = gl_ModelViewProjectionMatrix * vec4(pCurrent + bi_xu_xv * newSize, 1.0);\n"
+  "			else\n"
+  "				gl_Position = fisheyeDistortion(pCurrent + bi_xu_xv * newSize);\n"
+  "			EmitVertex();\n"
+  "		}\n"
 
-  "	if (cosA > 1e-1) {"
-  "		newSize = size / cosA;"
-  "	}"
+  "		if (bottomOutline) {\n"
+  "			gl_TexCoord[0].st = vec2(t * float(nbCurvePoints - 1) * texCoordFactor, 0.0);\n"
+  "			if (!fisheye)\n"
+  "				gl_Position = gl_ModelViewProjectionMatrix * vec4(pCurrent - bi_xu_xv * newSize, 1.0);\n"
+  "			else\n"
+  "				gl_Position = fisheyeDistortion(pCurrent - bi_xu_xv * newSize);\n"
+  "			EmitVertex();\n"
+  "		}\n"
+  "	} else {\n"
+  "		if (topOutline) {\n"
+  "			gl_TexCoord[0].st = vec2(t * float(nbCurvePoints - 1) * texCoordFactor, 1.0);\n"
+  "			if (!fisheye)\n"
+  "				gl_Position = gl_ModelViewProjectionMatrix * vec4(pCurrent - bi_xu_xv * newSize, 1.0);\n"
+  "			else\n"
+  "				gl_Position = fisheyeDistortion(pCurrent - bi_xu_xv * newSize);\n"
+  "			EmitVertex();\n"
+  "		}\n"
 
-  "	if (cosA < 1e-1 || angle < 1e-3) {"
-  "		vec3 tmp = vec3(0.0);"
-  "		tmp = normalize(pAfter - pCurrent);"
-  "		bi_xu_xv = tmp;"
-  "		bi_xu_xv.x = -tmp.y;"
-  "		bi_xu_xv.y = tmp.x;"
-  "		parallel = true;"
-  "		angle = 0.0;"
-  "	} "
+  "		if (bottomOutline) {\n"
+  "			gl_TexCoord[0].st = vec2(t * float(nbCurvePoints - 1) * texCoordFactor, 0.0);\n"
+  "			if (!fisheye)\n"
+  "				gl_Position = gl_ModelViewProjectionMatrix * vec4(pCurrent + bi_xu_xv * newSize, 1.0);\n"
+  "			else\n"
+  "				gl_Position = fisheyeDistortion(pCurrent + bi_xu_xv * newSize);\n"
+  "			EmitVertex();\n"
+  "		}\n"
+  "	}\n"
+  "}\n"
 
-  "	gl_TexCoord[0] = vec4(1.0);"
+  "void main() {\n"
+  "	if (gl_in[0].gl_Position.w == 0.0) {\n"
+  "		gl_FrontColor = gl_in[0].gl_FrontColor;\n"
+  "		computeExtrusionAndEmitVertices(gl_in[0].gl_Position.xyz - (gl_in[1].gl_Position.xyz - gl_in[0].gl_Position.xyz), gl_in[0].gl_Position.xyz, gl_in[1].gl_Position.xyz, gl_in[0].gl_BackColor.r, gl_in[0].gl_Position.w);\n"
+  "	}\n"
 
-  "	if (parallel || cross(xu, xv)[2] < 0) {"
-  "		if (topOutline) {"
-  "			gl_TexCoord[0].st = vec2(t * float(nbCurvePoints - 1) * texCoordFactor, 1.0);"
-  "			if (!fisheye)"
-  "				gl_Position = gl_ModelViewProjectionMatrix * vec4(pCurrent + bi_xu_xv * newSize, 1.0);"
-  "			else"
-  "				gl_Position = fisheyeDistortion(pCurrent + bi_xu_xv * newSize);"
-  "			EmitVertex();"
-  "		}"
+  "	gl_FrontColor = gl_in[1].gl_FrontColor;\n"
+  "	computeExtrusionAndEmitVertices(gl_in[0].gl_Position.xyz, gl_in[1].gl_Position.xyz, gl_in[2].gl_Position.xyz, gl_in[1].gl_BackColor.r, gl_in[1].gl_Position.w);\n"
+  "	gl_FrontColor = gl_in[2].gl_FrontColor;\n"
+  "	computeExtrusionAndEmitVertices(gl_in[1].gl_Position.xyz, gl_in[2].gl_Position.xyz, gl_in[3].gl_Position.xyz, gl_in[2].gl_BackColor.r, gl_in[2].gl_Position.w);\n"
 
-  "		if (bottomOutline) {"
-  "			gl_TexCoord[0].st = vec2(t * float(nbCurvePoints - 1) * texCoordFactor, 0.0);"
-  "			if (!fisheye)"
-  "				gl_Position = gl_ModelViewProjectionMatrix * vec4(pCurrent - bi_xu_xv * newSize, 1.0);"
-  "			else"
-  "				gl_Position = fisheyeDistortion(pCurrent - bi_xu_xv * newSize);"
-  "			EmitVertex();"
-  "		}"
-
-  "	} else {"
-  "		if (topOutline) {"
-  "			gl_TexCoord[0].st = vec2(t * float(nbCurvePoints - 1) * texCoordFactor, 1.0);"
-  "			if (!fisheye)"
-  "				gl_Position = gl_ModelViewProjectionMatrix * vec4(pCurrent - bi_xu_xv * newSize, 1.0);"
-  "			else"
-  "				gl_Position = fisheyeDistortion(pCurrent - bi_xu_xv * newSize);"
-  "			EmitVertex();"
-  "		}"
-
-  "		if (bottomOutline) {"
-  "			gl_TexCoord[0].st = vec2(t * float(nbCurvePoints - 1) * texCoordFactor, 0.0);"
-  "			if (!fisheye)"
-  "				gl_Position = gl_ModelViewProjectionMatrix * vec4(pCurrent + bi_xu_xv * newSize, 1.0);"
-  "			else"
-  "				gl_Position = fisheyeDistortion(pCurrent + bi_xu_xv * newSize);"
-  "			EmitVertex();"
-  "		}"
-  "	}"
-  "}"
-
-  "void main() {"
-
-  "	if (gl_PositionIn[0].w == 0.0) {"
-  "		gl_FrontColor = gl_FrontColorIn[0];"
-  "		computeExtrusionAndEmitVertices(gl_PositionIn[0].xyz - (gl_PositionIn[1].xyz - gl_PositionIn[0].xyz), gl_PositionIn[0].xyz, gl_PositionIn[1].xyz, gl_BackColorIn[0].r, gl_PositionIn[0].w);"
-  "	}"
-
-  "	gl_FrontColor = gl_FrontColorIn[1];"
-  "	computeExtrusionAndEmitVertices(gl_PositionIn[0].xyz, gl_PositionIn[1].xyz, gl_PositionIn[2].xyz, gl_BackColorIn[1].r, gl_PositionIn[1].w);"
-  "	gl_FrontColor = gl_FrontColorIn[2];"
-  "	computeExtrusionAndEmitVertices(gl_PositionIn[1].xyz, gl_PositionIn[2].xyz, gl_PositionIn[3].xyz, gl_BackColorIn[2].r, gl_PositionIn[2].w);"
-
-  "	if (gl_PositionIn[3].w == 1.0) {"
-  "		gl_FrontColor = gl_FrontColorIn[3];"
-  "		computeExtrusionAndEmitVertices(gl_PositionIn[2].xyz, gl_PositionIn[3].xyz, gl_PositionIn[3].xyz + (gl_PositionIn[3].xyz - gl_PositionIn[2].xyz), gl_BackColorIn[3].r, gl_PositionIn[3].w);"
-  "	}"
-  "}"
-  ;
+  "	if (gl_in[3].gl_Position.w == 1.0) {\n"
+  "		gl_FrontColor = gl_in[3].gl_FrontColor;\n"
+  "		computeExtrusionAndEmitVertices(gl_in[2].gl_Position.xyz, gl_in[3].gl_Position.xyz, gl_in[3].gl_Position.xyz + (gl_in[3].gl_Position.xyz - gl_in[2].gl_Position.xyz), gl_in[3].gl_BackColor.r, gl_in[3].gl_Position.w);\n"
+  "	}\n"
+  "	EndPrimitive();\n"
+  "}\n";
 
 static const string curveExtrusionBillboardGeometryShaderSrc =
-  "#version 120\n"
-  "#extension GL_EXT_geometry_shader4 : enable\n"
+  "const float M_PI = 3.141592653589793238462643;\n"
 
-  "const float M_PI = 3.141592653589793238462643;"
+  "uniform bool topOutline;\n"
+  "uniform bool bottomOutline;\n"
 
-  "uniform bool topOutline;"
-  "uniform bool bottomOutline;"
+  "uniform int nbCurvePoints;\n"
+  "uniform float texCoordFactor;\n"
+  "uniform bool fisheye;\n"
+  "uniform vec3 lookDir;\n"
 
-  "uniform int nbCurvePoints;"
-  "uniform float texCoordFactor;"
-  "uniform bool fisheye;"
-  "uniform vec3 lookDir;"
+  "uniform vec4 center;\n"
+  "uniform float radius;\n"
+  "uniform float height;\n"
+  "uniform int fisheyeType;\n"
 
-  "uniform vec4 center;"
-  "uniform float radius;"
-  "uniform float height;"
-  "uniform int fisheyeType;"
+  "vec4 fisheyeDistortion(vec3 glScenePoint) {\n"
+  "	vec4 position = gl_ModelViewMatrix * vec4(glScenePoint, 1.0);\n"
+  "	float dist = distance(center, position);\n"
+  "	if (fisheyeType == 1) {\n"
+  "		if (dist < radius) {\n"
+  "			float coeff = (height + 1.0) * dist / (height * dist / radius + 1.0);\n"
+  "			vec4 dir = normalize(position - center) * coeff;\n"
+  "			return gl_ProjectionMatrix * (center + dir);\n"
+  "		} else {\n"
+  "			return gl_ProjectionMatrix * position;\n"
+  "		}\n"
+  "	} else if (fisheyeType == 2) {\n"
+  "		float coeff = dist + dist * radius / (dist * dist + 1.0 + radius / height);\n"
+  "		vec4 dir = normalize(position - center) * coeff;\n"
+  "		return gl_ProjectionMatrix * (center + dir);\n"
+  "	} else {\n"
+  "		if (dist < radius) {\n"
+  "			return gl_ProjectionMatrix * (center + height * (position - center));\n"
+  "		} else {\n"
+  "			return gl_ProjectionMatrix * (center + (1.0 + radius * (height - 1.0) / dist) * (position - center));\n"
+  "		}\n"
+  "	}\n"
+  "}\n"
 
-  "vec4 fisheyeDistortion(vec3 glScenePoint) {"
-  "		vec4 position = gl_ModelViewMatrix * vec4(glScenePoint, 1.0);"
-  "		float dist = distance(center, position);"
-  "		if (fisheyeType == 1) {"
-  "			if (dist < radius) {"
-  "				float coeff = (height + 1.) * dist / (height * dist/ radius + 1.);"
-  "				vec4 dir = normalize(position - center) * coeff;"
-  "				return gl_ProjectionMatrix * (center + dir);"
-  "			} else {"
-  "				return gl_ProjectionMatrix * position;"
-  "			}"
-  "		} else if (fisheyeType == 2) {"
-  "			float coeff = dist+dist*radius/(dist*dist+1.0+radius/height);"
-  "			vec4 dir = normalize(position - center) * coeff;"
-  "			return gl_ProjectionMatrix * (center + dir);"
-  "		} else {"
-  "			if (dist < radius) {"
-  "				return gl_ProjectionMatrix * (center + height * (position - center));"
-  "			} else {"
-  "				return gl_ProjectionMatrix * (center + (1. + radius * (height - 1.) / dist) * (position - center));"
-  "			}"
-  "		}"
-  "}"
+  "void computeExtrusionAndEmitVertices(vec3 pBefore, vec3 pCurrent, vec3 pAfter, float size, float t) {\n"
+  "	vec3 dir = vec3(0.0);\n"
+  "	float angle = 0.0;\n"
+  "	if (t == 0.0) {\n"
+  "		vec3 xu = normalize(pCurrent - pAfter);\n"
+  "		dir = normalize(cross(xu, lookDir));\n"
+  "	} else if (t == 1.0) {\n"
+  "		vec3 xu = normalize(pBefore - pCurrent);\n"
+  "		dir = normalize(cross(xu, lookDir));\n"
+  "	} else {\n"
+  "		vec3 u = normalize(pBefore - pCurrent);\n"
+  "		vec3 v = normalize(pAfter - pCurrent);\n"
+  "		vec3 xu = cross(u, lookDir);\n"
+  "		vec3 xv = cross(v, -lookDir);\n"
+  "		dir = normalize(xu + xv);\n"
+  "		angle = M_PI - acos(dot(u, v));\n"
+  " if (isnan(angle)) angle = 0.0; "
+  "	}\n"
 
-  "void computeExtrusionAndEmitVertices(vec3 pBefore, vec3 pCurrent, vec3 pAfter, float size, float t) {"
-  "	vec3 dir = vec3(0.0);"
-  "	float angle = 0.0;"
-  "	if (t == 0.0) {"
-  "		vec3 xu = normalize(pCurrent - pAfter);"
-  "		dir = normalize(cross(xu, lookDir));"
-  "	} else if (t == 1.0) {"
-  "		vec3 xu = normalize(pBefore - pCurrent);"
-  "		dir = normalize(cross(xu, lookDir));"
-  "	} else {"
-  "		vec3 u = normalize(pBefore - pCurrent);"
-  "		vec3 v = normalize(pAfter - pCurrent);"
-  "		vec3 xu = cross(u, lookDir);"
-  "		vec3 xv = cross(v,-lookDir);"
-  "		dir = normalize(xu+xv);"
-  " 		float angle = M_PI - acos(dot(u,v));"
-  //  Check to see if angle == NaN (GLSL Spec NaN != NaN) because the isnan builtin function is available since version 130 of GLSL
-  "		if (angle != angle) angle = 0;"
-  "	}"
+  "	gl_TexCoord[0] = vec4(1.0);\n"
+  "	gl_TexCoord[1] = vec4(1.0);\n"
 
-  "	gl_TexCoord[0] = vec4(1.0);"
-  "	gl_TexCoord[1] = vec4(1.0);"
+  "	float newSize = size / cos(angle / 2.0);\n"
 
-  "	float newSize = size/cos(angle/2.0);"
+  "	if (topOutline) {\n"
+  "		gl_TexCoord[0].st = vec2(t * float(nbCurvePoints - 1) * texCoordFactor, 1.0);\n"
+  "		gl_TexCoord[1].st = vec2(t * float(nbCurvePoints - 1) * texCoordFactor, 1.0);\n"
+  "		if (!fisheye)\n"
+  "			gl_Position = gl_ModelViewProjectionMatrix * vec4(pCurrent + dir * newSize, 1.0);\n"
+  "		else\n"
+  "			gl_Position = fisheyeDistortion(pCurrent + dir * newSize);\n"
+  "		EmitVertex();\n"
+  "	}\n"
 
-  "	if (topOutline) {"
-  "		gl_TexCoord[0].st = vec2(t * float(nbCurvePoints - 1) * texCoordFactor, 1.0);"
-  "		gl_TexCoord[1].st = vec2(t * float(nbCurvePoints - 1) * texCoordFactor, 1.0);"
-  "		if (!fisheye)"
-  "			gl_Position = gl_ModelViewProjectionMatrix * vec4(pCurrent + dir * newSize, 1.0);"
-  "		else"
-  "			gl_Position = fisheyeDistortion(pCurrent + dir * newSize);"
-  "		EmitVertex();"
-  "	}"
+  "	if (bottomOutline) {\n"
+  "		gl_TexCoord[0].st = vec2(t * float(nbCurvePoints - 1) * texCoordFactor, 0.0);\n"
+  "		gl_TexCoord[1].st = vec2(t * float(nbCurvePoints - 1) * texCoordFactor, 0.0);\n"
+  "		if (!fisheye)\n"
+  "			gl_Position = gl_ModelViewProjectionMatrix * vec4(pCurrent - dir * newSize, 1.0);\n"
+  "		else\n"
+  "			gl_Position = fisheyeDistortion(pCurrent - dir * newSize);\n"
+  "		EmitVertex();\n"
+  "	}\n"
+  "}\n"
 
-  "	if (bottomOutline) {"
-  "		gl_TexCoord[0].st = vec2(t * float(nbCurvePoints - 1) * texCoordFactor, 0.0);"
-  "		gl_TexCoord[1].st = vec2(t * float(nbCurvePoints - 1) * texCoordFactor, 0.0);"
-  "		if (!fisheye)"
-  "			gl_Position = gl_ModelViewProjectionMatrix * vec4(pCurrent - dir * newSize, 1.0);"
-  "		else"
-  "			gl_Position = fisheyeDistortion(pCurrent - dir * newSize);"
-  "		EmitVertex();"
-  "	}"
-  "}"
+  "void main() {\n"
+  "	if (gl_in[0].gl_Position.w == 0.0) {\n"
+  "		gl_FrontColor = gl_in[0].gl_FrontColor;\n"
+  "		computeExtrusionAndEmitVertices(gl_in[0].gl_Position.xyz - (gl_in[1].gl_Position.xyz - gl_in[0].gl_Position.xyz), gl_in[0].gl_Position.xyz, gl_in[1].gl_Position.xyz, gl_in[0].gl_BackColor.r, gl_in[0].gl_Position.w);\n"
+  "	}\n"
 
-  "void main() {"
+  "	gl_FrontColor = gl_in[1].gl_FrontColor;\n"
+  "	computeExtrusionAndEmitVertices(gl_in[0].gl_Position.xyz, gl_in[1].gl_Position.xyz, gl_in[2].gl_Position.xyz, gl_in[1].gl_BackColor.r, gl_in[1].gl_Position.w);\n"
+  "	gl_FrontColor = gl_in[2].gl_FrontColor;\n"
+  "	computeExtrusionAndEmitVertices(gl_in[1].gl_Position.xyz, gl_in[2].gl_Position.xyz, gl_in[3].gl_Position.xyz, gl_in[2].gl_BackColor.r, gl_in[2].gl_Position.w);\n"
 
-  "	if (gl_PositionIn[0].w == 0.0) {"
-  "		gl_FrontColor = gl_FrontColorIn[0];"
-  "		computeExtrusionAndEmitVertices(gl_PositionIn[0].xyz - (gl_PositionIn[1].xyz - gl_PositionIn[0].xyz), gl_PositionIn[0].xyz, gl_PositionIn[1].xyz, gl_BackColorIn[0].r, gl_PositionIn[0].w);"
-  "	}"
-
-  "	gl_FrontColor = gl_FrontColorIn[1];"
-  "	computeExtrusionAndEmitVertices(gl_PositionIn[0].xyz, gl_PositionIn[1].xyz, gl_PositionIn[2].xyz, gl_BackColorIn[1].r, gl_PositionIn[1].w);"
-  "	gl_FrontColor = gl_FrontColorIn[2];"
-  "	computeExtrusionAndEmitVertices(gl_PositionIn[1].xyz, gl_PositionIn[2].xyz, gl_PositionIn[3].xyz, gl_BackColorIn[2].r, gl_PositionIn[2].w);"
-
-  "	if (gl_PositionIn[3].w == 1.0) {"
-  "		gl_FrontColor = gl_FrontColorIn[3];"
-  "		computeExtrusionAndEmitVertices(gl_PositionIn[2].xyz, gl_PositionIn[3].xyz, gl_PositionIn[3].xyz + (gl_PositionIn[3].xyz - gl_PositionIn[2].xyz), gl_BackColorIn[3].r, gl_PositionIn[3].w);"
-  "	}"
-  "}"
-
-  ;
+  "	if (gl_in[3].gl_Position.w == 1.0) {\n"
+  "		gl_FrontColor = gl_in[3].gl_FrontColor;\n"
+  "		computeExtrusionAndEmitVertices(gl_in[2].gl_Position.xyz, gl_in[3].gl_Position.xyz, gl_in[3].gl_Position.xyz + (gl_in[3].gl_Position.xyz - gl_in[2].gl_Position.xyz), gl_in[3].gl_BackColor.r, gl_in[3].gl_Position.w);\n"
+  "	}\n"
+  "	EndPrimitive();\n"
+  "}\n";
 
 static string curveVertexShaderBillboardMainSrc =
-  "#version 120\n"
-  "uniform int nbCurvePoints;"
-  "uniform float startSize;"
-  "uniform float endSize;"
-  "uniform vec4 startColor;"
-  "uniform vec4 endColor;"
-  "uniform float step;"
-  "uniform float texCoordFactor;"
-  "uniform vec3 lookDir;"
-  "uniform bool fisheye;"
+  "uniform int nbCurvePoints;\n"
+  "uniform float startSize;\n"
+  "uniform float endSize;\n"
+  "uniform vec4 startColor;\n"
+  "uniform vec4 endColor;\n"
+  "uniform float step;\n"
+  "uniform float texCoordFactor;\n"
+  "uniform vec3 lookDir;\n"
+  "uniform bool fisheye;\n"
 
-  "const float PI = 3.141592653589793238462643;"
+  "const float PI = 3.141592653589793238462643;\n"
 
-  "vec4 fisheyeDistortion(vec3 glScenePoint);"
+  "vec4 fisheyeDistortion(vec3 glScenePoint);\n"
 
-  "vec3 computeCurvePoint(float t);"
+  "vec3 computeCurvePoint(float t);\n"
 
-  "void main () {"
-  "	float t = gl_Vertex.x;"
-  "	float size = mix(startSize, endSize, t);"
-  "	vec3 curvePoint = computeCurvePoint(t);"
-  "	vec3 nextCurvePoint = computeCurvePoint(clamp(t+step, 0.0, 1.0));"
-  "	vec3 prevCurvePoint = computeCurvePoint(clamp(t-step, 0.0, 1.0));"
-  "	vec3 dir = vec3(0.0);"
-  "	if (t == 0.0) {"
-  "		vec3 xu = normalize(curvePoint - nextCurvePoint);"
-  "		dir = normalize(cross(xu, lookDir));"
-  "	} else if (t == 1.0) {"
-  "		vec3 xu = normalize(prevCurvePoint - curvePoint);"
-  "		dir = normalize(cross(xu, lookDir));"
-  "	} else {"
-  "		vec3 u = normalize(prevCurvePoint - curvePoint);"
-  "		vec3 v = normalize(nextCurvePoint - curvePoint);"
-  "		vec3 xu = cross(u, lookDir);"
-  "		vec3 xv = cross(v,-lookDir);"
-  "		dir = normalize(xu+xv);"
-  " 		float angle = PI - acos(dot(u,v));"
-  //  Check to see if angle == NaN (GLSL Spec NaN != NaN) because the isnan builtin function is available since version 130 of GLSL
-  "		if (angle != angle) angle = 0;"
-  "		size = size/cos(angle/2.0);"
-  "	}"
-  "	curvePoint += dir * (gl_Vertex.y * size);"
-  "	if (!fisheye) {"
-  "		gl_Position = gl_ModelViewProjectionMatrix * vec4(curvePoint, 1.0);"
-  "	} else {"
-  "		gl_Position = fisheyeDistortion(curvePoint);"
-  "	}"
-  "	gl_FrontColor =  mix(startColor, endColor, t);"
-  "	if (gl_Vertex.y > 0.0) {"
-  "		gl_TexCoord[0].st = vec2(t * float(nbCurvePoints - 1) * texCoordFactor, 0.0);"
-  "		gl_TexCoord[1].st = vec2(t * float(nbCurvePoints - 1) * texCoordFactor, 0.0);"
-  "	} else {"
-  "		gl_TexCoord[0].st = vec2(t * float(nbCurvePoints - 1) * texCoordFactor, 1.0);"
-  "		gl_TexCoord[1].st = vec2(t * float(nbCurvePoints - 1) * texCoordFactor, 1.0);"
-  "	}"
-  "}"
-  ;
+  "void main() {\n"
+  "	float t = gl_Vertex.x;\n"
+  "	float size = mix(startSize, endSize, t);\n"
+  "	vec3 curvePoint = computeCurvePoint(t);\n"
+  "	vec3 nextCurvePoint = computeCurvePoint(clamp(t + step, 0.0, 1.0));\n"
+  "	vec3 prevCurvePoint = computeCurvePoint(clamp(t - step, 0.0, 1.0));\n"
+  "	vec3 dir = vec3(0.0);\n"
+  "	if (t == 0.0) {\n"
+  "		vec3 xu = normalize(curvePoint - nextCurvePoint);\n"
+  "		dir = normalize(cross(xu, lookDir));\n"
+  "	} else if (t == 1.0) {\n"
+  "		vec3 xu = normalize(prevCurvePoint - curvePoint);\n"
+  "		dir = normalize(cross(xu, lookDir));\n"
+  "	} else {\n"
+  "		vec3 u = normalize(prevCurvePoint - curvePoint);\n"
+  "		vec3 v = normalize(nextCurvePoint - curvePoint);\n"
+  "		vec3 xu = cross(u, lookDir);\n"
+  "		vec3 xv = cross(v, -lookDir);\n"
+  "		dir = normalize(xu + xv);\n"
+  "		float angle = PI - acos(dot(u, v));\n"
+  "#if __VERSION__ >= 130\n"
+  "		if (isnan(angle)) angle = 0.0;\n"
+  "#else\n"
+  "		if (angle != angle) angle = 0.0;\n"
+  "#endif\n"
+  "		size = size / cos(angle / 2.0);\n"
+  "	}\n"
+  "	curvePoint += dir * (gl_Vertex.y * size);\n"
+  "	if (!fisheye) {\n"
+  "		gl_Position = gl_ModelViewProjectionMatrix * vec4(curvePoint, 1.0);\n"
+  "	} else {\n"
+  "		gl_Position = fisheyeDistortion(curvePoint);\n"
+  "	}\n"
+  "	gl_FrontColor = mix(startColor, endColor, t);\n"
+  "	if (gl_Vertex.y > 0.0) {\n"
+  "		gl_TexCoord[0].st = vec2(t * float(nbCurvePoints - 1) * texCoordFactor, 0.0);\n"
+  "		gl_TexCoord[1].st = vec2(t * float(nbCurvePoints - 1) * texCoordFactor, 0.0);\n"
+  "	} else {\n"
+  "		gl_TexCoord[0].st = vec2(t * float(nbCurvePoints - 1) * texCoordFactor, 1.0);\n"
+  "		gl_TexCoord[1].st = vec2(t * float(nbCurvePoints - 1) * texCoordFactor, 1.0);\n"
+  "	}\n"
+  "}\n";
 
 static string curveFragmentShaderSrc =
-  "#version 120\n"
+  "uniform sampler2D texture;\n"
+  "uniform sampler2D texture3d;\n"
 
-  "uniform sampler2D texture;"
-  "uniform sampler2D texture3d;"
+  "uniform bool useTexture;\n"
+  "uniform bool billboard;\n"
 
-  "uniform bool useTexture;"
-  "uniform bool billboard;"
+  "void main() {\n"
+  "  gl_FragColor = gl_Color;\n"
+  "  if (useTexture) {\n"
+  "    gl_FragColor *= texture2D(texture, gl_TexCoord[0].st);\n"
+  "  }\n"
+  "  if (billboard) {\n"
+  "    gl_FragColor *= texture2D(texture3d, gl_TexCoord[0].st);\n"
+  "  }\n"
+  "}\n";
 
-  "void main() {"
-  "  gl_FragColor = gl_Color;"
-  "  if (useTexture) {"
-  "    gl_FragColor *= texture2D(texture, gl_TexCoord[0].st);"
-  "  }"
-  "  if (billboard) {"
-  "    gl_FragColor *= texture2D(texture3d, gl_TexCoord[0].st);"
-  "  }"
-  "}"
-  ;
 
 // clang-format on
 
@@ -569,39 +555,31 @@ void AbstractGlCurve::draw(float, Camera *) {
 
 void AbstractGlCurve::initShader(const std::string &shaderProgramName,
                                  const std::string &curveSpecificShaderCode) {
-  // restrict shaders compilation on compatible hardware, crashes can happen
-  // when using a software implementation of OpenGL
-  static string glVendor = OpenGlConfigManager::getOpenGLVendor();
-  static bool glVendorOk = (glVendor.find("NVIDIA") != string::npos) ||
-                           (glVendor.find("ATI") != string::npos) ||
-                           (glVendor.find("Intel") != string::npos);
-
-  if (glVendorOk && GlShaderProgram::shaderProgramsSupported()) {
+  if (GlShaderProgram::shaderProgramsSupported()) {
 
     if (curveVertexShaderNormalMain == nullptr) {
       curveVertexShaderNormalMain = new GlShader(Vertex);
-      curveVertexShaderNormalMain->compileFromSourceCode(curveVertexShaderNormalMainSrc);
+      curveVertexShaderNormalMain->compileFromSourceCode(OpenGlConfigManager::getGlslVersionHeader()+curveVertexShaderNormalMainSrc);
     }
 
     if (curveVertexShaderBillboardMain == nullptr) {
       curveVertexShaderBillboardMain = new GlShader(Vertex);
-      curveVertexShaderBillboardMain->compileFromSourceCode(curveVertexShaderBillboardMainSrc);
+      curveVertexShaderBillboardMain->compileFromSourceCode(OpenGlConfigManager::getGlslVersionHeader()+curveVertexShaderBillboardMainSrc);
     }
 
     if (fisheyeDistortionVertexShader == nullptr) {
       fisheyeDistortionVertexShader = new GlShader(Vertex);
-      fisheyeDistortionVertexShader->compileFromSourceCode(fisheyeDistortionVertexShaderSrc);
+      fisheyeDistortionVertexShader->compileFromSourceCode(OpenGlConfigManager::getGlslVersionHeader()+fisheyeDistortionVertexShaderSrc);
     }
 
     if (curveVertexGeometryShaderNormalMain == nullptr) {
       curveVertexGeometryShaderNormalMain = new GlShader(Vertex);
-      curveVertexGeometryShaderNormalMain->compileFromSourceCode(
-          curveVertexShaderGeometryNormalMainSrc);
+      curveVertexGeometryShaderNormalMain->compileFromSourceCode(OpenGlConfigManager::getGlslVersionHeader()+curveVertexShaderGeometryNormalMainSrc);
     }
 
     if (curveFragmentShader == nullptr) {
       curveFragmentShader = new GlShader(Fragment);
-      curveFragmentShader->compileFromSourceCode(curveFragmentShaderSrc);
+      curveFragmentShader->compileFromSourceCode(OpenGlConfigManager::getGlslVersionHeader()+curveFragmentShaderSrc);
     }
 
     if (curvesShadersMap.find(shaderProgramName) == curvesShadersMap.end()) {
@@ -621,9 +599,8 @@ void AbstractGlCurve::initShader(const std::string &shaderProgramName,
       polygonShader->addShaderFromSourceCode(Vertex,
                                              genCommonUniformVariables() + curveSpecificShaderCode);
       polygonShader->addShader(curveVertexGeometryShaderNormalMain);
-      polygonShader->addGeometryShaderFromSourceCode(curveExtrusionGeometryShaderSrc,
-                                                     GL_LINES_ADJACENCY_EXT, GL_TRIANGLE_STRIP);
-      polygonShader->setMaxGeometryShaderOutputVertices(6);
+      polygonShader->addGeometryShaderFromSourceCode(geomHeaderTriangleStrip+curveExtrusionGeometryShaderSrc,
+                                                     GL_LINES_ADJACENCY, GL_TRIANGLE_STRIP);
       polygonShader->addShader(curveFragmentShader);
       polygonShader->link();
       polygonShader->printInfoLog();
@@ -637,9 +614,8 @@ void AbstractGlCurve::initShader(const std::string &shaderProgramName,
       lineShader->addShaderFromSourceCode(Vertex,
                                           genCommonUniformVariables() + curveSpecificShaderCode);
       lineShader->addShader(curveVertexGeometryShaderNormalMain);
-      lineShader->addGeometryShaderFromSourceCode(curveExtrusionGeometryShaderSrc,
-                                                  GL_LINES_ADJACENCY_EXT, GL_LINE_STRIP);
-      lineShader->setMaxGeometryShaderOutputVertices(6);
+      lineShader->addGeometryShaderFromSourceCode(geomHeaderLineStrip+curveExtrusionGeometryShaderSrc,
+                                                  GL_LINES_ADJACENCY, GL_LINE_STRIP);
       lineShader->addShader(curveFragmentShader);
       lineShader->link();
       lineShader->printInfoLog();
@@ -670,9 +646,9 @@ void AbstractGlCurve::initShader(const std::string &shaderProgramName,
       polygonShader->addShaderFromSourceCode(Vertex,
                                              genCommonUniformVariables() + curveSpecificShaderCode);
       polygonShader->addShader(curveVertexGeometryShaderNormalMain);
-      polygonShader->addGeometryShaderFromSourceCode(curveExtrusionBillboardGeometryShaderSrc,
-                                                     GL_LINES_ADJACENCY_EXT, GL_TRIANGLE_STRIP);
-      polygonShader->setMaxGeometryShaderOutputVertices(6);
+      polygonShader->addGeometryShaderFromSourceCode(geomHeaderTriangleStrip+curveExtrusionBillboardGeometryShaderSrc,
+                                                     GL_LINES_ADJACENCY, GL_TRIANGLE_STRIP);
+      // polygonShader->setMaxGeometryShaderOutputVertices(6);
       polygonShader->addShader(curveFragmentShader);
       polygonShader->link();
       polygonShader->printInfoLog();
@@ -686,9 +662,9 @@ void AbstractGlCurve::initShader(const std::string &shaderProgramName,
       lineShader->addShaderFromSourceCode(Vertex,
                                           genCommonUniformVariables() + curveSpecificShaderCode);
       lineShader->addShader(curveVertexGeometryShaderNormalMain);
-      lineShader->addGeometryShaderFromSourceCode(curveExtrusionBillboardGeometryShaderSrc,
-                                                  GL_LINES_ADJACENCY_EXT, GL_LINE_STRIP);
-      lineShader->setMaxGeometryShaderOutputVertices(6);
+      lineShader->addGeometryShaderFromSourceCode(geomHeaderLineStrip+curveExtrusionBillboardGeometryShaderSrc,
+                                                  GL_LINES_ADJACENCY, GL_LINE_STRIP);
+      // lineShader->setMaxGeometryShaderOutputVertices(6);
       lineShader->addShader(curveFragmentShader);
       lineShader->link();
       lineShader->printInfoLog();
@@ -738,8 +714,7 @@ void AbstractGlCurve::drawCurve(std::vector<Coord> &controlPoints, const Color &
     curveShaderProgram = curveShaderProgramNormal;
   }
 
-  static bool canUseFloatTextures =
-      OpenGlConfigManager::isExtensionSupported("GL_ARB_texture_float");
+  static bool canUseFloatTextures = OpenGlConfigManager::isExtensionSupported("GL_ARB_texture_float");
 
   if (curveShaderProgram != nullptr && canUseFloatTextures && renderMode != GL_SELECT) {
 
@@ -788,7 +763,7 @@ void AbstractGlCurve::drawCurve(std::vector<Coord> &controlPoints, const Color &
     glTexParameteri(GL_TEXTURE_1D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     glTexParameteri(GL_TEXTURE_1D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
     glTexParameteri(GL_TEXTURE_1D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-    glTexImage1D(GL_TEXTURE_1D, 0, GL_RGB32F_ARB, controlPoints.size(), 0, GL_RGB, GL_FLOAT,
+    glTexImage1D(GL_TEXTURE_1D, 0, GL_RGB32F, controlPoints.size(), 0, GL_RGB, GL_FLOAT,
                  &controlPoints[0][0]);
     glBindTexture(GL_TEXTURE_1D, 0);
     glDisable(GL_TEXTURE_1D);
@@ -882,14 +857,14 @@ void AbstractGlCurve::drawCurve(std::vector<Coord> &controlPoints, const Color &
       if (vboOk) {
         if (geometryShaderActivated) {
           glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, vbo[3]);
-          glDrawElements(GL_LINE_STRIP_ADJACENCY_EXT, nbCurvePoints, GL_UNSIGNED_SHORT, nullptr);
+          glDrawElements(GL_LINE_STRIP_ADJACENCY, nbCurvePoints, GL_UNSIGNED_SHORT, nullptr);
         } else {
           glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, vbo[1]);
           glDrawElements(GL_TRIANGLE_STRIP, nbCurvePoints * 2, GL_UNSIGNED_SHORT, nullptr);
         }
       } else {
         if (geometryShaderActivated) {
-          glDrawElements(GL_LINE_STRIP_ADJACENCY_EXT, nbCurvePoints, GL_UNSIGNED_SHORT,
+          glDrawElements(GL_LINE_STRIP_ADJACENCY, nbCurvePoints, GL_UNSIGNED_SHORT,
                          curveVertexBuffersIndices[nbCurvePoints][1]);
         } else {
           glDrawElements(GL_TRIANGLE_STRIP, nbCurvePoints * 2, GL_UNSIGNED_SHORT,
@@ -959,13 +934,13 @@ void AbstractGlCurve::drawCurve(std::vector<Coord> &controlPoints, const Color &
           glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, vbo[3]);
 
           if (geometryShaderActivated) {
-            glDrawElements(GL_LINE_STRIP_ADJACENCY_EXT, nbCurvePoints, GL_UNSIGNED_SHORT, nullptr);
+            glDrawElements(GL_LINE_STRIP_ADJACENCY, nbCurvePoints, GL_UNSIGNED_SHORT, nullptr);
           } else {
             glDrawElements(GL_LINE_STRIP, nbCurvePoints, GL_UNSIGNED_SHORT, nullptr);
           }
         } else {
           if (geometryShaderActivated) {
-            glDrawElements(GL_LINE_STRIP_ADJACENCY_EXT, nbCurvePoints, GL_UNSIGNED_SHORT,
+            glDrawElements(GL_LINE_STRIP_ADJACENCY, nbCurvePoints, GL_UNSIGNED_SHORT,
                            curveVertexBuffersIndices[nbCurvePoints][2]);
           } else {
             glDrawElements(GL_LINE_STRIP, nbCurvePoints, GL_UNSIGNED_SHORT,
@@ -982,13 +957,13 @@ void AbstractGlCurve::drawCurve(std::vector<Coord> &controlPoints, const Color &
           glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, vbo[4]);
 
           if (geometryShaderActivated) {
-            glDrawElements(GL_LINE_STRIP_ADJACENCY_EXT, nbCurvePoints, GL_UNSIGNED_SHORT, nullptr);
+            glDrawElements(GL_LINE_STRIP_ADJACENCY, nbCurvePoints, GL_UNSIGNED_SHORT, nullptr);
           } else {
             glDrawElements(GL_LINE_STRIP, nbCurvePoints, GL_UNSIGNED_SHORT, nullptr);
           }
         } else {
           if (geometryShaderActivated) {
-            glDrawElements(GL_LINE_STRIP_ADJACENCY_EXT, nbCurvePoints, GL_UNSIGNED_SHORT,
+            glDrawElements(GL_LINE_STRIP_ADJACENCY, nbCurvePoints, GL_UNSIGNED_SHORT,
                            curveVertexBuffersIndices[nbCurvePoints][3]);
           } else {
             glDrawElements(GL_LINE_STRIP, nbCurvePoints, GL_UNSIGNED_SHORT,

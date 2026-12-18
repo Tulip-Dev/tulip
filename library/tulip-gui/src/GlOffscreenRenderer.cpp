@@ -224,10 +224,8 @@ QImage GlOffscreenRenderer::getImage(bool alpha) {
 GLuint GlOffscreenRenderer::getGLTexture(const bool generateMipMaps) {
 
   makeOpenGLContextCurrent();
-
   bool canUseMipmaps = OpenGlConfigManager::isExtensionSupported("GL_ARB_framebuffer_object") ||
                        OpenGlConfigManager::isExtensionSupported("GL_EXT_framebuffer_object");
-
   GLuint textureId = 0;
   glGenTextures(1, &textureId);
   glEnable(GL_TEXTURE_2D);

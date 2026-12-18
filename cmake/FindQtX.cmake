@@ -31,7 +31,11 @@ UNSET(${QT}PrintSupport_DIR CACHE)
 UNSET(${QT}DBus_DIR CACHE)
 
 #new way of detecting Qt6
+IF(APPLE)
+find_package(Qt6 REQUIRED COMPONENTS Widgets Network OpenGLWidgets PrintSupport DBus)
+ELSE(APPLE)
 find_package(Qt6 REQUIRED COMPONENTS Widgets Network OpenGLWidgets )
+ENDIF(APPLE)
 #old way of detecting Qt6
 # FIND_PACKAGE(${QT}Widgets ${QT_MIN} REQUIRED)
 # FIND_PACKAGE(${QT}Network ${QT_MIN} REQUIRED)
@@ -95,15 +99,15 @@ GET_FILENAME_COMPONENT(QT_CMAKE_DIR "${${QT}Core_DIR}" DIRECTORY)
 # However, those modules are not necessarily present when using Qt5 from
 # Homebrew or MacPorts, so handle those special cases here.
 IF(APPLE)
-  SET(QT_DBUS_CMAKE_DIR "${QT_CMAKE_DIR}/${QT}DBus")
-  SET(QT_PRINTSUPPORT_CMAKE_DIR "${QT_CMAKE_DIR}/${QT}PrintSupport")
-  IF(EXISTS ${QT_DBUS_CMAKE_DIR} AND EXISTS ${QT_PRINTSUPPORT_CMAKE_DIR})
-    FIND_PACKAGE(${QT}DBus ${QT_MIN})
-    FIND_PACKAGE(${QT}PrintSupport ${QT_MIN})
+  # SET(QT_DBUS_CMAKE_DIR "${QT_CMAKE_DIR}/${QT}DBus")
+  # SET(QT_PRINTSUPPORT_CMAKE_DIR "${QT_CMAKE_DIR}/${QT}PrintSupport")
+  # IF(EXISTS ${QT_DBUS_CMAKE_DIR} AND EXISTS ${QT_PRINTSUPPORT_CMAKE_DIR})
+    # FIND_PACKAGE(${QT}DBus ${QT_MIN})
+    # FIND_PACKAGE(${QT}PrintSupport ${QT_MIN})
     IF(${${QT}DBus_FOUND} AND ${${QT}PrintSupport_FOUND})
       SET(QT_LIBRARIES ${QT_LIBRARIES} ${${QT}PrintSupport_LIBRARIES} ${${QT}DBus_LIBRARIES})
     ENDIF()
-  ENDIF()
+  # ENDIF()
 ENDIF(APPLE)
 
 MACRO(QTX_SET_INCLUDES_AND_DEFINITIONS)

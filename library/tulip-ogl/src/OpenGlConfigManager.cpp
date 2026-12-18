@@ -21,6 +21,8 @@
 
 #include <tulip/OpenGlConfigManager.h>
 #include <tulip/ParallelTools.h>
+#include <locale>
+#include <sstream>
 
 //====================================================
 
@@ -31,27 +33,38 @@ namespace tlp {
 bool OpenGlConfigManager::_glewIsInit = false;
 bool OpenGlConfigManager::_antialiased = true;
 tlp_hash_map<std::string, bool> OpenGlConfigManager::_checkedExtensions;
+double OpenGlConfigManager::_openglVersion = 0.0;
 
 void OpenGlConfigManager::initExtensions() {
   if (!_glewIsInit) {
-    glewExperimental = true;
-    _glewIsInit = (glewInit() == GLEW_OK);
+    glewExperimental = GL_TRUE;
+    GLenum err = glewInit();
+    if (err != GLEW_OK) {
+      tlp::error() << "Error when initialising GLEW : "
+                << reinterpret_cast<const char*>(glewGetErrorString(err))
+                << " (Code : " << err << ")" << std::endl;
+    }
+    else {
+      _glewIsInit = true;
+      //get opengl version once and for all
+      auto glstring = reinterpret_cast<const char *>(glGetString(GL_VERSION));
+      if (glstring) {
+        std::istringstream iss(glstring);
+        iss.imbue(std::locale::classic());
+        iss >> _openglVersion;
+      }
+    }
   }
 }
 
-string OpenGlConfigManager::getOpenGLVersionString() {
-  auto glstring = reinterpret_cast<const char *>(glGetString(GL_VERSION));
-  return glstring ? glstring : "??.??";
-}
-
 double OpenGlConfigManager::getOpenGLVersion() {
-  auto glstring = reinterpret_cast<const char *>(glGetString(GL_VERSION));
-  return glstring ? std::stod(glstring) : 0.0;
+  return _openglVersion;
 }
 
-string OpenGlConfigManager::getOpenGLVendor() {
-  auto glstring = reinterpret_cast<const char *>(glGetString(GL_VENDOR));
-  return glstring ? glstring : "unknown GL vendor";
+string OpenGlConfigManager::getGlslVersionHeader() {
+  if (_openglVersion>3.2)
+    return "#version 150 compatibility\n";
+  return "#version 120\n";
 }
 
 bool OpenGlConfigManager::isExtensionSupported(const string &extensionName) {

@@ -30,14 +30,12 @@
 #include <tulip/TulipRelease.h>
 #include <tulip/OpenGlConfigManager.h>
 #include <tulip/PythonIDEInterface.h>
-#include <tulip/GlOffscreenRenderer.h>
 #include <tulip/TulipFontAwesome.h>
 #include <tulip/TulipMaterialDesignIcons.h>
 
 #include "ui_AboutTulipPage.h"
 
 #include <QFile>
-#include <QOpenGLContext>
 
 using namespace tlp;
 
@@ -58,11 +56,6 @@ AboutTulipPage::AboutTulipPage(QWidget *parent)
       "  </body>"
       "</html>");
 
-  bool openGL_OK = GlOffscreenRenderer::getInstance()->isValid();
-
-  if (openGL_OK)
-    GlOffscreenRenderer::getInstance()->makeOpenGLContextCurrent();
-
   QString tulipDependenciesInfo =
       "<p style=\"font-size:12pt\">"
       "This open source software is powered by:"
@@ -70,8 +63,7 @@ AboutTulipPage::AboutTulipPage(QWidget *parent)
       "  <li> <b> Qt </b> " +
       tlpStringToQString(qVersion()) +
       ": <a href=\"https://www.qt.io\" style=\"color:" HTML_LINK_COLOR ";\">www.qt.io</a></li>"
-      "  <li> <b> OpenGL </b> " +
-      (openGL_OK ? QString::number(OpenGlConfigManager::getOpenGLVersion()) : QString("?.?")) +
+      "  <li> <b> OpenGL </b> " + QString::number(OpenGlConfigManager::getOpenGLVersion()) +
       ": <a href=\"https://www.opengl.org\" style=\"color:" HTML_LINK_COLOR
       ";\">www.opengl.org</a> </li>"
       "<li><b>OGDF</b> v" +
@@ -99,9 +91,6 @@ AboutTulipPage::AboutTulipPage(QWidget *parent)
       ";\">colorbrewer2.org</a></li>"
       "</ul>"
       "</p>";
-
-  if (openGL_OK)
-    GlOffscreenRenderer::getInstance()->doneOpenGLContextCurrent();
 
   _ui->dependenciesInfo->setText(tulipDependenciesInfo);
   connect(_ui->aboutQt, SIGNAL(clicked()), qApp, SLOT(aboutQt()));

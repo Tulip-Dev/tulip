@@ -32,6 +32,7 @@
 #include <tulip/GlShaderProgram.h>
 #include <tulip/GlMainWidget.h>
 #include <tulip/NodeLinkDiagramComponent.h>
+#include <tulip/OpenGlConfigManager.h>
 
 using namespace std;
 using namespace tlp;
@@ -39,39 +40,38 @@ using namespace tlp;
 // clang-format off
 
 string fisheyeVertexProgram =
-  "#version 120\n"
-  "uniform vec4 center;"
-  "uniform float radius;"
-  "uniform float height;"
-  "uniform int fisheyeType;"
-  ""
-  "void main() {"
-  "gl_Position = gl_ModelViewMatrix * gl_Vertex;"
-  "float dist = distance(center, gl_Position);"
-  ""
-  "if (fisheyeType == 1) {"
-  "	if (dist < radius) {"
-  "		float coeff = (height + 1.) * dist / (height * dist/ radius + 1.);"
-  "		vec4 dir = normalize(gl_Position - center) * coeff;"
-  "		gl_Position = gl_ProjectionMatrix * (center + dir);"
-  "	} else {"
-  "		gl_Position = ftransform();"
-  "	}"
-  "} else if (fisheyeType == 2) {"
-  "	float coeff = dist+dist*radius/(dist*dist+1.+radius/height);"
-  "	vec4 dir = normalize(gl_Position - center) * coeff;"
-  "	gl_Position = gl_ProjectionMatrix * (center + dir);"
-  "} else {"
-  "	if (dist < radius) {"
-  "		gl_Position = gl_ProjectionMatrix * (center + height * (gl_Position - center));"
-  "	} else {"
-  "		gl_Position = gl_ProjectionMatrix * (center + (1. + radius * (height - 1.) / dist) * (gl_Position - center));"
-  "	}"
-  "}"
-  ""
-  "gl_FrontColor =  gl_Color;"
-  "gl_TexCoord[0] = gl_MultiTexCoord0;"
-  "}";
+    "uniform vec4 center;\n"
+    "uniform float radius;\n"
+    "uniform float height;\n"
+    "uniform int fisheyeType;\n"
+
+    "void main() {\n"
+    "	gl_Position = gl_ModelViewMatrix * gl_Vertex;\n"
+    "	float dist = distance(center, gl_Position);\n"
+
+    "	if (fisheyeType == 1) {\n"
+    "		if (dist < radius) {\n"
+    "			float coeff = (height + 1.0) * dist / (height * dist / radius + 1.0);\n"
+    "			vec4 dir = normalize(gl_Position - center) * coeff;\n"
+    "			gl_Position = gl_ProjectionMatrix * (center + dir);\n"
+    "		} else {\n"
+    "			gl_Position = gl_ProjectionMatrix * gl_Position;\n"
+    "		}\n"
+    "	} else if (fisheyeType == 2) {\n"
+    "		float coeff = dist + dist * radius / (dist * dist + 1.0 + radius / height);\n"
+    "		vec4 dir = normalize(gl_Position - center) * coeff;\n"
+    "		gl_Position = gl_ProjectionMatrix * (center + dir);\n"
+    "	} else {\n"
+    "		if (dist < radius) {\n"
+    "			gl_Position = gl_ProjectionMatrix * (center + height * (gl_Position - center));\n"
+    "		} else {\n"
+    "			gl_Position = gl_ProjectionMatrix * (center + (1.0 + radius * (height - 1.0) / dist) * (gl_Position - center));\n"
+    "		}\n"
+    "	}\n"
+
+    "	gl_FrontColor = gl_Color;\n"
+    "	gl_TexCoord[0] = gl_MultiTexCoord0;\n"
+    "}\n";
 
 // clang-format on
 
@@ -133,7 +133,7 @@ void FishEyeInteractorComponent::viewChanged(View *view) {
   }
 
   if (configWidget->getFishEyeRadius() == 0.) {
-    configWidget->setFishEyeRadius(glWidget->getScene()->getGraphCamera().getSceneRadius() / 4.);
+    configWidget->setFishEyeRadius(glWidget->getScene()->getGraphCamera().getSceneRadius() / 16.);
     configWidget->setFishEyeHeight(4.);
   }
 }
@@ -192,7 +192,7 @@ bool FishEyeInteractorComponent::draw(GlMainWidget *glWidget) {
 
   if (GlShaderProgram::shaderProgramsSupported() && !fisheyeShader) {
     fisheyeShader = new GlShaderProgram("fisheye");
-    fisheyeShader->addShaderFromSourceCode(Vertex, fisheyeVertexProgram);
+    fisheyeShader->addShaderFromSourceCode(Vertex, OpenGlConfigManager::getGlslVersionHeader()+fisheyeVertexProgram);
     fisheyeShader->link();
   }
 

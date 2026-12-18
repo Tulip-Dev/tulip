@@ -19,7 +19,6 @@
 
 #include <GL/glew.h>
 
-#include <iostream>
 #include <algorithm>
 
 #include <tulip/GlShaderProgram.h>
@@ -55,26 +54,6 @@ static void getInfoLog(GLuint obj, ObjectType objectType, string &logStr) {
   }
 }
 
-static void readShaderSourceFile(const string &vertexShaderSourceFilePath, char **shader) {
-  istream *ifs = tlp::getInputFileStream(vertexShaderSourceFilePath.c_str());
-
-  if (!ifs->good()) {
-    delete ifs;
-    tlp::warning() << "Error opening file : " << vertexShaderSourceFilePath << endl;
-    return;
-  }
-
-  ifs->seekg(0, ios::end);
-  unsigned int length = uint(ifs->tellg());
-  ifs->seekg(0, ios::beg);
-
-  *shader = new char[length + 1];
-
-  ifs->read(*shader, length);
-  (*shader)[length] = '\0';
-  delete ifs;
-}
-
 namespace tlp {
 
 GlShader::GlShader(ShaderType shaderType)
@@ -89,7 +68,7 @@ GlShader::GlShader(ShaderType shaderType)
 GlShader::GlShader(GLenum inputPrimitiveType, GLenum outputPrimitiveType)
     : shaderType(Geometry), shaderObjectId(0), inputPrimitiveType(inputPrimitiveType),
       outputPrimitiveType(outputPrimitiveType), shaderCompiled(false), anonymousCreation(false) {
-  shaderObjectId = glCreateShader(GL_GEOMETRY_SHADER_EXT);
+  shaderObjectId = glCreateShader(GL_GEOMETRY_SHADER);
 }
 
 GlShader::~GlShader() {
@@ -106,16 +85,6 @@ void GlShader::compileFromSourceCode(const std::string &shaderSrc) {
   compileShaderObject(shaderSrc.c_str());
 }
 
-void GlShader::compileFromSourceFile(const std::string &shaderSrcFilename) {
-  char *shaderSrcCode = nullptr;
-  readShaderSourceFile(shaderSrcFilename, &shaderSrcCode);
-
-  if (shaderSrcCode) {
-    compileShaderObject(shaderSrcCode);
-    delete[] shaderSrcCode;
-  }
-}
-
 void GlShader::compileShaderObject(const char *shaderSrc) {
   glShaderSource(shaderObjectId, 1, &shaderSrc, nullptr);
   glCompileShader(shaderObjectId);
@@ -128,8 +97,7 @@ void GlShader::compileShaderObject(const char *shaderSrc) {
 GlShaderProgram *GlShaderProgram::currentActiveShaderProgram(nullptr);
 
 GlShaderProgram::GlShaderProgram(const std::string &name)
-    : programName(name), programObjectId(0), programLinked(false),
-      maxGeometryShaderOutputVertices(0) {
+    : programName(name), programObjectId(0), programLinked(false) {
   programObjectId = glCreateProgram();
 }
 
@@ -153,14 +121,6 @@ void GlShaderProgram::addShaderFromSourceCode(const ShaderType shaderType,
   addShader(shader);
 }
 
-void GlShaderProgram::addShaderFromSourceFile(const ShaderType shaderType,
-                                              const std::string &shaderSrcFilename) {
-  GlShader *shader = new GlShader(shaderType);
-  shader->setAnonymousCreation(true);
-  shader->compileFromSourceFile(shaderSrcFilename);
-  addShader(shader);
-}
-
 void GlShaderProgram::addGeometryShaderFromSourceCode(const char *geometryShaderSrc,
                                                       GLenum inputPrimitiveType,
                                                       GLenum outputPrimitiveType) {
@@ -176,15 +136,6 @@ void GlShaderProgram::addGeometryShaderFromSourceCode(const std::string &geometr
   GlShader *shader = new GlShader(inputPrimitiveType, outputPrimitiveType);
   shader->setAnonymousCreation(true);
   shader->compileFromSourceCode(geometryShaderSrc);
-  addShader(shader);
-}
-
-void GlShaderProgram::addGeometryShaderFromSourceFile(const std::string &geometryShaderSrcFilename,
-                                                      GLenum inputPrimitiveType,
-                                                      GLenum outputPrimitiveType) {
-  GlShader *shader = new GlShader(inputPrimitiveType, outputPrimitiveType);
-  shader->setAnonymousCreation(true);
-  shader->compileFromSourceFile(geometryShaderSrcFilename);
   addShader(shader);
 }
 
@@ -228,20 +179,6 @@ void GlShaderProgram::link() {
     if (!attachedShaders[i]->isCompiled()) {
       allShaderCompiled = false;
     }
-
-    if (attachedShaders[i]->getShaderType() == Geometry) {
-      glProgramParameteriEXT(programObjectId, GL_GEOMETRY_INPUT_TYPE_EXT,
-                             attachedShaders[i]->getInputPrimitiveType());
-      glProgramParameteriEXT(programObjectId, GL_GEOMETRY_OUTPUT_TYPE_EXT,
-                             attachedShaders[i]->getOutputPrimitiveType());
-
-      GLint maxOutputVertices = maxGeometryShaderOutputVertices;
-
-      if (maxOutputVertices == 0)
-        glGetIntegerv(GL_MAX_GEOMETRY_OUTPUT_VERTICES_EXT, &maxOutputVertices);
-
-      glProgramParameteriEXT(programObjectId, GL_GEOMETRY_VERTICES_OUT_EXT, maxOutputVertices);
-    }
   }
 
   glLinkProgram(programObjectId);
@@ -255,24 +192,36 @@ void GlShaderProgram::link() {
 
 void GlShaderProgram::printInfoLog() {
   for (size_t i = 0; i < attachedShaders.size(); ++i) {
-    string shaderCompilationlog = attachedShaders[i]->getCompilationLog();
+    if (!attachedShaders[i]->isCompiled()) {
+      GLuint shaderId = attachedShaders[i]->getShaderId();
+      GLint sourceLength = 0;
+      glGetShaderiv(shaderId, GL_SHADER_SOURCE_LENGTH, &sourceLength);
 
-    if (!shaderCompilationlog.empty()) {
-      tlp::debug() << shaderCompilationlog << endl;
+      if (sourceLength > 1) {
+        string source(sourceLength, '\0');
+        glGetShaderSource(shaderId, sourceLength, nullptr, &source[0]);
+        tlp::debug() << "Failed shader source (first 100 characters):\n" << source.substr(0, 100) << endl;
+      }
+
+      string shaderCompilationlog = attachedShaders[i]->getCompilationLog();
+
+      if (!shaderCompilationlog.empty()) {
+        tlp::debug() << shaderCompilationlog << endl;
+      }
     }
   }
 
-  if (!programLinkLog.empty()) {
+  if (!programLinked && !programLinkLog.empty()) {
     tlp::debug() << programLinkLog << endl;
   }
 }
+
 
 void GlShaderProgram::activate() {
   if (!programLinked) {
     link();
   }
-
-  if (programLinked) {
+  else {
     glUseProgram(programObjectId);
     currentActiveShaderProgram = this;
   }
@@ -284,17 +233,21 @@ void GlShaderProgram::deactivate() {
 }
 
 bool GlShaderProgram::shaderProgramsSupported() {
-
-  static bool vertexShaderExtOk = OpenGlConfigManager::isExtensionSupported("GL_ARB_vertex_shader");
-  static bool fragmentShaderExtOk =
-      OpenGlConfigManager::isExtensionSupported("GL_ARB_fragment_shader");
-  return (vertexShaderExtOk && fragmentShaderExtOk);
+  return OpenGlConfigManager::isExtensionSupported("GL_ARB_vertex_shader") &&
+          OpenGlConfigManager::isExtensionSupported("GL_ARB_fragment_shader");
 }
 
 bool GlShaderProgram::geometryShaderSupported() {
-  static bool geometryShaderExtOk =
-      OpenGlConfigManager::isExtensionSupported("GL_EXT_geometry_shader4");
-  return geometryShaderExtOk;
+#if defined(__APPLE__)
+  // macOS compatibility profile (OpenGL 2.1) exposes GL_EXT_geometry_shader4
+  // but does not support GLSL 1.50 geometry shaders
+  return false;
+#else
+  // GL_EXT_geometry_shader4 no more present on modern Linux (at least) but integrated in OpenGL>=3.2
+  //so move to GLSL 1.50 geometry shaders
+  return ((OpenGlConfigManager::getOpenGLVersion() >= 3.2) ||
+          (OpenGlConfigManager::isExtensionSupported("GL_EXT_geometry_shader4")));
+#endif
 }
 
 GlShaderProgram *GlShaderProgram::getCurrentActiveShader() {
@@ -882,7 +835,4 @@ void GlShaderProgram::getUniformVec4BoolVariableValue(const std::string &variabl
   }
 }
 
-void GlShaderProgram::setMaxGeometryShaderOutputVertices(const int maxOutputVertices) {
-  maxGeometryShaderOutputVertices = maxOutputVertices;
-}
 } // namespace tlp

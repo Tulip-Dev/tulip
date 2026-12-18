@@ -38,23 +38,13 @@ class TLP_GL_SCOPE OpenGlConfigManager {
 
 public:
   /**
-   * Returns the OpenGL version number supported by the host system as a string.
-   *
-   * \since Tulip 5.0
-   */
-  static std::string getOpenGLVersionString();
-
-  /**
    * Returns the OpenGL version number supported by the host system as a number.
    */
   static double getOpenGLVersion();
 
-  /**
-   * Return the vendor name of the OpenGL driver installed on the host system.
-   */
-  static std::string getOpenGLVendor();
-
   static void initExtensions();
+
+  static std::string getGlslVersionHeader();
 
   /**
    * Checks if an OpenGL extension is supported by the driver installed on the host system.
@@ -105,6 +95,7 @@ public:
 private:
   static bool _glewIsInit;
   static bool _antialiased;
+  static double _openglVersion;
   static tlp_hash_map<std::string, bool> _checkedExtensions;
 };
 } // namespace tlp

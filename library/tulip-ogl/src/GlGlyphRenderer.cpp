@@ -23,57 +23,55 @@
 #include <tulip/Glyph.h>
 #include <tulip/EdgeExtremityGlyph.h>
 #include <tulip/GlBox.h>
+#include <tulip/OpenGlConfigManager.h>
 
 using namespace std;
 
 // clang-format off
 
 static string glyphShaderSrc =
-  "#version 120\n"
+    "uniform vec3 pos;\n"
+    "uniform vec3 size;\n"
+    "uniform vec3 rotVector;\n"
+    "uniform float rotAngle;\n"
 
-  "uniform vec3 pos;"
-  "uniform vec3 size;"
-  "uniform vec3 rotVector;"
-  "uniform float rotAngle;"
+    "mat4 scaleMatrix() {\n"
+    "   mat4 ret = mat4(1.0);\n"
+    "   ret[0][0] = size[0];\n"
+    "   ret[1][1] = size[1];\n"
+    "   ret[2][2] = size[2];\n"
+    "   return ret;\n"
+    "}\n"
 
-  "mat4 scaleMatrix() {"
-  "   mat4 ret = mat4(1.0);"
-  "   ret[0][0] = size[0];"
-  "   ret[1][1] = size[1];"
-  "   ret[2][2] = size[2];"
-  "   return ret;"
-  "}"
+    "mat4 translationMatrix() {\n"
+    "   mat4 ret = mat4(1.0);\n"
+    "   ret[3][0] = pos[0];\n"
+    "   ret[3][1] = pos[1];\n"
+    "   ret[3][2] = pos[2];\n"
+    "   return ret;\n"
+    "}\n"
 
-  "mat4 translationMatrix() {"
-  "   mat4 ret = mat4(1.0);"
-  "   ret[3][0] = pos[0];"
-  "   ret[3][1] = pos[1];"
-  "   ret[3][2] = pos[2];"
-  "   return ret;"
-  "}"
+    "mat4 rotationMatrix() {\n"
+    "   mat4 ret = mat4(1.0);\n"
+    "   float c = cos(rotAngle);\n"
+    "   float s = sin(rotAngle);\n"
+    "   ret[0][0] = rotVector[0] * rotVector[0] * (1.0 - c) + c;\n"
+    "   ret[1][0] = rotVector[0] * rotVector[1] * (1.0 - c) - rotVector[2] * s;\n"
+    "   ret[2][0] = rotVector[0] * rotVector[2] * (1.0 - c) + rotVector[1] * s;\n"
+    "   ret[0][1] = rotVector[1] * rotVector[0] * (1.0 - c) + rotVector[2] * s;\n"
+    "   ret[1][1] = rotVector[1] * rotVector[1] * (1.0 - c) + c;\n"
+    "   ret[2][1] = rotVector[1] * rotVector[2] * (1.0 - c) - rotVector[0] * s;\n"
+    "   ret[0][2] = rotVector[0] * rotVector[2] * (1.0 - c) - rotVector[1] * s;\n"
+    "   ret[1][2] = rotVector[1] * rotVector[2] * (1.0 - c) + rotVector[0] * s;\n"
+    "   ret[2][2] = rotVector[2] * rotVector[2] * (1.0 - c) + c;\n"
+    "   return ret;\n"
+    "}\n"
 
-  "mat4 rotationMatrix() {"
-  "   mat4 ret = mat4(1.0);"
-  "   float c = cos(rotAngle);"
-  "   float s = sin(rotAngle);"
-  "   ret[0][0] = rotVector[0]*rotVector[0]*(1.0 - c) + c;"
-  "   ret[1][0] = rotVector[0]*rotVector[1]*(1.0 - c) - rotVector[2]*s;"
-  "   ret[2][0] = rotVector[0]*rotVector[2]*(1.0 - c) + rotVector[1]*s;"
-  "   ret[0][1] = rotVector[1]*rotVector[0]*(1.0 - c) + rotVector[2]*s;"
-  "   ret[1][1] = rotVector[1]*rotVector[1]*(1.0 - c) + c;"
-  "   ret[2][1] = rotVector[1]*rotVector[2]*(1.0 - c) - rotVector[0]*s;"
-  "   ret[0][2] = rotVector[0]*rotVector[2]*(1.0 - c) - rotVector[1]*s;"
-  "   ret[1][2] = rotVector[1]*rotVector[2]*(1.0 - c) + rotVector[0]*s;"
-  "   ret[2][2] = rotVector[2]*rotVector[2]*(1.0 - c) + c;"
-  "   return ret;"
-  "}"
-
-  "void main() {"
-  "   gl_Position = gl_ModelViewProjectionMatrix * translationMatrix() * rotationMatrix() * scaleMatrix() * gl_Vertex;"
-  "	  gl_FrontColor = gl_Color;"
-  "   gl_TexCoord[0] = gl_MultiTexCoord0;"
-  "}"
-  ;
+    "void main() {\n"
+    "   gl_Position = gl_ModelViewProjectionMatrix * translationMatrix() * rotationMatrix() * scaleMatrix() * gl_Vertex;\n"
+    "   gl_FrontColor = gl_Color;\n"
+    "   gl_TexCoord[0] = gl_MultiTexCoord0;\n"
+    "}\n";
 
 // clang-format on
 
@@ -90,7 +88,7 @@ void GlGlyphRenderer::startRendering() {
 
   if (GlShaderProgram::shaderProgramsSupported() && _glyphShader == nullptr) {
     _glyphShader = new GlShaderProgram();
-    _glyphShader->addShaderFromSourceCode(Vertex, glyphShaderSrc);
+    _glyphShader->addShaderFromSourceCode(Vertex, OpenGlConfigManager::getGlslVersionHeader()+glyphShaderSrc);
     _glyphShader->link();
     _glyphShader->printInfoLog();
   }

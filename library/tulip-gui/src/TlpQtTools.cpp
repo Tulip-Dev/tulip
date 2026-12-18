@@ -373,8 +373,8 @@ void initTulipSoftware(tlp::PluginLoader *loader) {
   // ensure it is initialized before using it
   if (GlOffscreenRenderer::getInstance()->isValid()) {
     GlOffscreenRenderer::getInstance()->makeOpenGLContextCurrent();
-    auto vs = OpenGlConfigManager::getOpenGLVersionString();
-    if (vs.find("Mesa Intel(R) HD Graphics") == 0)
+    auto renderer = reinterpret_cast<const char *>(glGetString(GL_RENDERER));
+    if (renderer && std::string(renderer).find("Mesa Intel(R) HD Graphics") == 0)
       // workaround for GL_SELECT rendering crash (Tulip bugs #813)
       // when using the Mesa crocus driver for legacy Intel GPUs
       qputenv("DRAW_USE_LLVM", "0");

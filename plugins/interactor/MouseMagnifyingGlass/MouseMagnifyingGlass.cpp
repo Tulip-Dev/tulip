@@ -157,7 +157,7 @@ void MouseMagnifyingGlassInteractorComponent::generateMagnifyingGlassTexture(
 
   bool antialiased = false;
 
-  bool canUseMultisampleFbo =
+  bool canUseMultisampleFbo = OpenGlConfigManager::isExtensionSupported("GL_ARB_framebuffer_object") ||
       OpenGlConfigManager::isExtensionSupported("GL_EXT_framebuffer_multisample");
 
   if (QOpenGLFramebufferObject::hasOpenGLFramebufferBlit() && canUseMultisampleFbo) {

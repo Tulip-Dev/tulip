@@ -112,8 +112,8 @@ static const struct glErrorStruct glErrorStructs[] = {
     {GL_STACK_OVERFLOW, "stack overflow"},
     {GL_STACK_UNDERFLOW, "stack underflow"},
     {GL_OUT_OF_MEMORY, "out of memory"},
-#ifdef GL_EXT_framebuffer_object
-    {GL_INVALID_FRAMEBUFFER_OPERATION_EXT, "invalid framebuffer operation"},
+#ifdef GL_EXT_framebuffer
+    {GL_INVALID_FRAMEBUFFER_OPERATION, "invalid framebuffer operation"},
 #endif
     {GL_TABLE_TOO_LARGE, "table too large"},
     {UINT_MAX, "unknown error"} /* end of list indicator */

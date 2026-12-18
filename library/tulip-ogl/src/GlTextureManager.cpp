@@ -324,8 +324,7 @@ static bool generateTexture(const std::string &filename, const TextureInfo &text
       }
     }
 
-    bool canUseNpotTextures =
-        OpenGlConfigManager::isExtensionSupported("GL_ARB_texture_non_power_of_two");
+    bool canUseNpotTextures = OpenGlConfigManager::isExtensionSupported("GL_ARB_texture_non_power_of_two");
 
     if (!canUseNpotTextures) {
       bool formatOk = false;

@@ -21,6 +21,7 @@
 #include <tulip/Node.h>
 #include <tulip/Edge.h>
 #include <tulip/GlyphRenderer.h>
+#include <tulip/OpenGlConfigManager.h>
 #include <tulip/GlyphManager.h>
 #include <tulip/EdgeExtremityGlyphManager.h>
 #include <tulip/GraphImpl.h>

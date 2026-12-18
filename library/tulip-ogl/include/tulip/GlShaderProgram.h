@@ -169,13 +169,6 @@ public:
   void compileFromSourceCode(const std::string &shaderSrc);
 
   /**
-   * Set the shader source code from a file and compile it.
-   *
-   *  \param shaderSrcFilename the absolute path of the file containing the shader source code
-   */
-  void compileFromSourceFile(const std::string &shaderSrcFilename);
-
-  /**
    * Return true if the shader compilation was successful, false otherwise
    */
   bool isCompiled() const {
@@ -311,18 +304,6 @@ public:
   void addShaderFromSourceCode(const ShaderType shaderType, const std::string &shaderSrc);
 
   /**
-   * Convenient method to add a shader object (from type Vertex or Fragment) from a source code
-   * stored in a file
-   * The created shader object will be automatically destroyed when removing all attached shader
-   * objects
-   * or destroying the shader program
-   *
-   * \param shaderType the type of the shader object to add (must be Vertex or Fragment)
-   * \param shaderSrcFilename the absolute path to the file containing the shader object source code
-   */
-  void addShaderFromSourceFile(const ShaderType shaderType, const std::string &shaderSrcFilename);
-
-  /**
    * Convenient method to add a geometry shader object from a source code stored in a C string
    * The created shader object will be automatically destroyed when removing all attached shader
    * objects
@@ -355,25 +336,6 @@ public:
    */
   void addGeometryShaderFromSourceCode(const std::string &geometryShaderSrc,
                                        GLenum inputPrimitiveType, GLenum outputPrimitiveType);
-
-  /**
-   * Convenient method to add a geometry shader object from a source code stored in a file
-   * The created shader object will be automatically destroyed when removing all attached shader
-   * objects
-   * or destroying the shader program
-   *
-   * \param geometryShaderSrcFilename the absolute path to the file containing the geometry shader
-   * object source code
-   * \param inputPrimitiveType the type of graphic primitive the geometry shader takes as input.
-   *        (must be one from the following list : GL_POINTS, GL_LINES, GL_LINES_ADJACENCY_EXT,
-   * GL_TRIANGLES, GL_TRIANGLES_ADJACENCY_EXT)
-   *
-   * \param outputPrimitiveType the type of graphics primitives the geometry shader will output
-   *        (must be one of the following list : GL_POINTS, GL_LINE_STRIP, GL_TRIANGLE_STRIP)
-   */
-  void addGeometryShaderFromSourceFile(const std::string &geometryShaderSrcFilename,
-                                       GLenum inputPrimitiveType, GLenum outputPrimitiveType);
-
   /**
    * Link the shader program.
    */
@@ -574,12 +536,6 @@ public:
   void getUniformVec3BoolVariableValue(const std::string &variableName, bool *value);
   void getUniformVec4BoolVariableValue(const std::string &variableName, bool *value);
 
-  // This method must be called before calling the link method to
-  // set the max number of vertices a geometry shader can output
-  // If not called, the maximum value is set when linking the shader program (not recommended for
-  // performance).
-  void setMaxGeometryShaderOutputVertices(const int maxOutputVertices);
-
 private:
   GLint getUniformVariableLocation(const std::string &variableName);
   GLint getAttributeVariableLocation(const std::string &variableName);
@@ -591,7 +547,6 @@ private:
   bool programLinked;
 
   std::vector<GlShader *> attachedShaders;
-  int maxGeometryShaderOutputVertices;
 
   static GlShaderProgram *currentActiveShaderProgram;
 };
