@@ -11,20 +11,20 @@
    </rect>
   </property>
   <property name="contextMenuPolicy">
-   <enum>Qt::NoContextMenu</enum>
+   <enum>Qt::ContextMenuPolicy::NoContextMenu</enum>
   </property>
   <property name="windowTitle">
    <string/>
   </property>
   <property name="windowIcon">
-   <iconset>
+   <iconset resource="../../../../library/tulip-gui/resources/TulipGUIResource.qrc">
     <normaloff>:/tulip/gui/icons/logo32x32.png</normaloff>:/tulip/gui/icons/logo32x32.png</iconset>
   </property>
   <property name="dockNestingEnabled">
    <bool>true</bool>
   </property>
   <property name="dockOptions">
-   <set>QMainWindow::AllowNestedDocks|QMainWindow::AnimatedDocks</set>
+   <set>QMainWindow::DockOption::AllowNestedDocks|QMainWindow::DockOption::AnimatedDocks</set>
   </property>
   <widget class="QWidget" name="appWidget">
    <layout class="QHBoxLayout" name="horizontalLayout">
@@ -86,10 +86,10 @@ background-color: #D0D0D0;
 </string>
       </property>
       <property name="frameShape">
-       <enum>QFrame::NoFrame</enum>
+       <enum>QFrame::Shape::NoFrame</enum>
       </property>
       <property name="frameShadow">
-       <enum>QFrame::Raised</enum>
+       <enum>QFrame::Shadow::Raised</enum>
       </property>
       <layout class="QVBoxLayout" name="verticalLayout_2">
        <property name="spacing">
@@ -138,7 +138,7 @@ background-color: #D0D0D0;
           <string>Undo</string>
          </property>
          <property name="icon">
-          <iconset>
+          <iconset resource="../resources/GraphPerspective.qrc">
            <normaloff>:/tulip/graphperspective/icons/32/undo.png</normaloff>:/tulip/graphperspective/icons/32/undo.png</iconset>
          </property>
          <property name="iconSize">
@@ -148,7 +148,7 @@ background-color: #D0D0D0;
           </size>
          </property>
          <property name="toolButtonStyle">
-          <enum>Qt::ToolButtonTextUnderIcon</enum>
+          <enum>Qt::ToolButtonStyle::ToolButtonTextUnderIcon</enum>
          </property>
         </widget>
        </item>
@@ -170,7 +170,7 @@ background-color: #D0D0D0;
           <string>Redo</string>
          </property>
          <property name="icon">
-          <iconset>
+          <iconset resource="../resources/GraphPerspective.qrc">
            <normaloff>:/tulip/graphperspective/icons/32/redo.png</normaloff>:/tulip/graphperspective/icons/32/redo.png</iconset>
          </property>
          <property name="iconSize">
@@ -180,21 +180,21 @@ background-color: #D0D0D0;
           </size>
          </property>
          <property name="toolButtonStyle">
-          <enum>Qt::ToolButtonTextUnderIcon</enum>
+          <enum>Qt::ToolButtonStyle::ToolButtonTextUnderIcon</enum>
          </property>
         </widget>
        </item>
        <item>
         <widget class="Line" name="line">
          <property name="orientation">
-          <enum>Qt::Horizontal</enum>
+          <enum>Qt::Orientation::Horizontal</enum>
          </property>
         </widget>
        </item>
        <item>
         <spacer name="verticalSpacer_2">
          <property name="orientation">
-          <enum>Qt::Vertical</enum>
+          <enum>Qt::Orientation::Vertical</enum>
          </property>
          <property name="sizeHint" stdset="0">
           <size>
@@ -222,7 +222,7 @@ background-color: #D0D0D0;
           <string>Panels</string>
          </property>
          <property name="icon">
-          <iconset>
+          <iconset resource="../resources/GraphPerspective.qrc">
            <normaloff>:/tulip/graphperspective/icons/48/desktop.png</normaloff>:/tulip/graphperspective/icons/48/desktop.png</iconset>
          </property>
          <property name="iconSize">
@@ -235,7 +235,7 @@ background-color: #D0D0D0;
           <bool>true</bool>
          </property>
          <property name="toolButtonStyle">
-          <enum>Qt::ToolButtonTextUnderIcon</enum>
+          <enum>Qt::ToolButtonStyle::ToolButtonTextUnderIcon</enum>
          </property>
         </widget>
        </item>
@@ -260,7 +260,7 @@ background-color: #D0D0D0;
           <string>Python</string>
          </property>
          <property name="icon">
-          <iconset>
+          <iconset resource="../../../../library/tulip-gui/resources/TulipGUIResource.qrc">
            <normaloff>:/tulip/gui/icons/python.png</normaloff>:/tulip/gui/icons/python.png</iconset>
          </property>
          <property name="iconSize">
@@ -273,7 +273,7 @@ background-color: #D0D0D0;
           <bool>false</bool>
          </property>
          <property name="toolButtonStyle">
-          <enum>Qt::ToolButtonTextUnderIcon</enum>
+          <enum>Qt::ToolButtonStyle::ToolButtonTextUnderIcon</enum>
          </property>
         </widget>
        </item>
@@ -295,7 +295,7 @@ background-color: #D0D0D0;
           <string>Search</string>
          </property>
          <property name="icon">
-          <iconset>
+          <iconset resource="../resources/GraphPerspective.qrc">
            <normaloff>:/tulip/graphperspective/icons/48/search.png</normaloff>:/tulip/graphperspective/icons/48/search.png</iconset>
          </property>
          <property name="iconSize">
@@ -305,14 +305,14 @@ background-color: #D0D0D0;
           </size>
          </property>
          <property name="toolButtonStyle">
-          <enum>Qt::ToolButtonTextUnderIcon</enum>
+          <enum>Qt::ToolButtonStyle::ToolButtonTextUnderIcon</enum>
          </property>
         </widget>
        </item>
        <item>
         <spacer name="verticalSpacer">
          <property name="orientation">
-          <enum>Qt::Vertical</enum>
+          <enum>Qt::Orientation::Vertical</enum>
          </property>
          <property name="sizeHint" stdset="0">
           <size>
@@ -387,7 +387,7 @@ color: white;
                   </sizepolicy>
                  </property>
                  <property name="alignment">
-                  <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+                  <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignVCenter</set>
                  </property>
                 </widget>
                </item>
@@ -446,7 +446,7 @@ color: white;
                   </sizepolicy>
                  </property>
                  <property name="alignment">
-                  <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+                  <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignVCenter</set>
                  </property>
                 </widget>
                </item>
@@ -509,7 +509,7 @@ color: white;
                   </sizepolicy>
                  </property>
                  <property name="alignment">
-                  <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+                  <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignVCenter</set>
                  </property>
                 </widget>
                </item>
@@ -568,7 +568,7 @@ color: white;
                   </sizepolicy>
                  </property>
                  <property name="alignment">
-                  <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+                  <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignVCenter</set>
                  </property>
                 </widget>
                </item>
@@ -599,7 +599,7 @@ color: white;
        <item>
         <widget class="Line" name="modesSeparator">
          <property name="orientation">
-          <enum>Qt::Horizontal</enum>
+          <enum>Qt::Orientation::Horizontal</enum>
          </property>
         </widget>
        </item>
@@ -627,7 +627,7 @@ color: white;
           </size>
          </property>
          <property name="toolButtonStyle">
-          <enum>Qt::ToolButtonTextUnderIcon</enum>
+          <enum>Qt::ToolButtonStyle::ToolButtonTextUnderIcon</enum>
          </property>
         </widget>
        </item>
@@ -649,7 +649,7 @@ color: white;
           <string>CSV</string>
          </property>
          <property name="icon">
-          <iconset>
+          <iconset resource="../resources/GraphPerspective.qrc">
            <normaloff>:/tulip/graphperspective/icons/32/spreadsheet.png</normaloff>:/tulip/graphperspective/icons/32/spreadsheet.png</iconset>
          </property>
          <property name="iconSize">
@@ -659,7 +659,7 @@ color: white;
           </size>
          </property>
          <property name="toolButtonStyle">
-          <enum>Qt::ToolButtonTextUnderIcon</enum>
+          <enum>Qt::ToolButtonStyle::ToolButtonTextUnderIcon</enum>
          </property>
         </widget>
        </item>
@@ -681,7 +681,7 @@ color: white;
           <string>Import</string>
          </property>
          <property name="icon">
-          <iconset>
+          <iconset resource="../../../../library/tulip-gui/resources/TulipGUIResource.qrc">
            <normaloff>:/tulip/gui/icons/64/document-import.png</normaloff>:/tulip/gui/icons/64/document-import.png</iconset>
          </property>
          <property name="iconSize">
@@ -691,7 +691,7 @@ color: white;
           </size>
          </property>
          <property name="toolButtonStyle">
-          <enum>Qt::ToolButtonTextUnderIcon</enum>
+          <enum>Qt::ToolButtonStyle::ToolButtonTextUnderIcon</enum>
          </property>
         </widget>
        </item>
@@ -705,6 +705,9 @@ color: white;
         <width>500</width>
         <height>0</height>
        </size>
+      </property>
+      <property name="acceptDrops">
+       <bool>true</bool>
       </property>
       <layout class="QVBoxLayout" name="verticalLayout_7">
        <property name="spacing">
@@ -725,7 +728,7 @@ color: white;
        <item>
         <widget class="QSplitter" name="mainSplitter">
          <property name="orientation">
-          <enum>Qt::Horizontal</enum>
+          <enum>Qt::Orientation::Horizontal</enum>
          </property>
          <property name="handleWidth">
           <number>3</number>
@@ -750,7 +753,7 @@ color: white;
            <item>
             <widget class="QSplitter" name="docksSplitter">
              <property name="orientation">
-              <enum>Qt::Vertical</enum>
+              <enum>Qt::Orientation::Vertical</enum>
              </property>
              <property name="handleWidth">
               <number>1</number>
@@ -762,6 +765,9 @@ color: white;
           </layout>
          </widget>
          <widget class="QStackedWidget" name="centralWidget">
+          <property name="acceptDrops">
+           <bool>true</bool>
+          </property>
           <property name="currentIndex">
            <number>0</number>
           </property>
@@ -784,6 +790,9 @@ color: white;
             </property>
             <item>
              <widget class="QFrame" name="workspaceFrame">
+              <property name="acceptDrops">
+               <bool>true</bool>
+              </property>
               <property name="styleSheet">
                <string notr="true">#workspaceFrame {
 border: 0px;
@@ -805,12 +814,16 @@ border: 0px;
                <item>
                 <widget class="QSplitter" name="splitter">
                  <property name="orientation">
-                  <enum>Qt::Vertical</enum>
+                  <enum>Qt::Orientation::Vertical</enum>
                  </property>
                  <property name="handleWidth">
                   <number>1</number>
                  </property>
-                 <widget class="tlp::Workspace" name="workspace" native="true"/>
+                 <widget class="tlp::Workspace" name="workspace" native="true">
+                  <property name="acceptDrops">
+                   <bool>true</bool>
+                  </property>
+                 </widget>
                 </widget>
                </item>
               </layout>
@@ -884,7 +897,7 @@ border: 0px;
                     <string/>
                    </property>
                    <property name="icon">
-                    <iconset>
+                    <iconset resource="../../../../library/tulip-gui/resources/TulipGUIResource.qrc">
                      <normaloff>:/tulip/gui/ui/sidebar.png</normaloff>:/tulip/gui/ui/sidebar.png</iconset>
                    </property>
                    <property name="flat">
@@ -910,7 +923,7 @@ border: 0px;
                     <string/>
                    </property>
                    <property name="icon">
-                    <iconset>
+                    <iconset resource="../../../../library/tulip-gui/resources/TulipGUIResource.qrc">
                      <normaloff>:/tulip/gui/ui/menubar.png</normaloff>:/tulip/gui/ui/menubar.png</iconset>
                    </property>
                    <property name="flat">
@@ -926,14 +939,14 @@ border: 0px;
                   <bool>false</bool>
                  </property>
                  <property name="toolButtonStyle">
-                  <enum>Qt::ToolButtonTextBesideIcon</enum>
+                  <enum>Qt::ToolButtonStyle::ToolButtonTextBesideIcon</enum>
                  </property>
                 </widget>
                </item>
                <item>
                 <widget class="Line" name="line_2">
                  <property name="orientation">
-                  <enum>Qt::Vertical</enum>
+                  <enum>Qt::Orientation::Vertical</enum>
                  </property>
                 </widget>
                </item>
@@ -965,7 +978,7 @@ border: 0px;
                <item>
                 <spacer name="horizontalSpacer">
                  <property name="orientation">
-                  <enum>Qt::Horizontal</enum>
+                  <enum>Qt::Orientation::Horizontal</enum>
                  </property>
                  <property name="sizeHint" stdset="0">
                   <size>
@@ -990,7 +1003,7 @@ border: 0px;
                   </size>
                  </property>
                  <property name="icon">
-                  <iconset>
+                  <iconset resource="../../../../library/tulip-gui/resources/TulipGUIResource.qrc">
                    <normaloff>:/tulip/gui/ui/previous.png</normaloff>:/tulip/gui/ui/previous.png</iconset>
                  </property>
                  <property name="shortcut">
@@ -1019,7 +1032,7 @@ border: 0px;
                   </size>
                  </property>
                  <property name="icon">
-                  <iconset>
+                  <iconset resource="../../../../library/tulip-gui/resources/TulipGUIResource.qrc">
                    <normaloff>:/tulip/gui/ui/next.png</normaloff>:/tulip/gui/ui/next.png</iconset>
                  </property>
                  <property name="shortcut">
@@ -1033,7 +1046,7 @@ border: 0px;
                <item>
                 <spacer name="horizontalSpacer_2">
                  <property name="orientation">
-                  <enum>Qt::Horizontal</enum>
+                  <enum>Qt::Orientation::Horizontal</enum>
                  </property>
                  <property name="sizeHint" stdset="0">
                   <size>
@@ -1058,7 +1071,7 @@ border: 0px;
                   </size>
                  </property>
                  <property name="icon">
-                  <iconset>
+                  <iconset resource="../../../../library/tulip-gui/resources/TulipGUIResource.qrc">
                    <normaloff>:/tulip/gui/ui/full_screen.png</normaloff>:/tulip/gui/ui/full_screen.png</iconset>
                  </property>
                  <property name="flat">
@@ -1081,7 +1094,7 @@ border: 0px;
                   </size>
                  </property>
                  <property name="icon">
-                  <iconset>
+                  <iconset resource="../../../../library/tulip-gui/resources/TulipGUIResource.qrc">
                    <normaloff>:/tulip/gui/ui/split_screen.png</normaloff>:/tulip/gui/ui/split_screen.png</iconset>
                  </property>
                  <property name="flat">
@@ -1104,7 +1117,7 @@ border: 0px;
                   </size>
                  </property>
                  <property name="icon">
-                  <iconset>
+                  <iconset resource="../../../../library/tulip-gui/resources/TulipGUIResource.qrc">
                    <normaloff>:/tulip/gui/ui/split_screen_horizontal.png</normaloff>:/tulip/gui/ui/split_screen_horizontal.png</iconset>
                  </property>
                  <property name="flat">
@@ -1127,7 +1140,7 @@ border: 0px;
                   </size>
                  </property>
                  <property name="icon">
-                  <iconset>
+                  <iconset resource="../../../../library/tulip-gui/resources/TulipGUIResource.qrc">
                    <normaloff>:/tulip/gui/ui/split3_screen.png</normaloff>:/tulip/gui/ui/split3_screen.png</iconset>
                  </property>
                  <property name="flat">
@@ -1150,7 +1163,7 @@ border: 0px;
                   </size>
                  </property>
                  <property name="icon">
-                  <iconset>
+                  <iconset resource="../../../../library/tulip-gui/resources/TulipGUIResource.qrc">
                    <normaloff>:/tulip/gui/ui/split3_2_screen.png</normaloff>:/tulip/gui/ui/split3_2_screen.png</iconset>
                  </property>
                  <property name="flat">
@@ -1173,7 +1186,7 @@ border: 0px;
                   </size>
                  </property>
                  <property name="icon">
-                  <iconset>
+                  <iconset resource="../../../../library/tulip-gui/resources/TulipGUIResource.qrc">
                    <normaloff>:/tulip/gui/ui/split3_3_screen.png</normaloff>:/tulip/gui/ui/split3_3_screen.png</iconset>
                  </property>
                  <property name="flat">
@@ -1196,7 +1209,7 @@ border: 0px;
                   </size>
                  </property>
                  <property name="icon">
-                  <iconset>
+                  <iconset resource="../../../../library/tulip-gui/resources/TulipGUIResource.qrc">
                    <normaloff>:/tulip/gui/ui/grid_screen.png</normaloff>:/tulip/gui/ui/grid_screen.png</iconset>
                  </property>
                  <property name="flat">
@@ -1219,7 +1232,7 @@ border: 0px;
                   </size>
                  </property>
                  <property name="icon">
-                  <iconset>
+                  <iconset resource="../../../../library/tulip-gui/resources/TulipGUIResource.qrc">
                    <normaloff>:/tulip/gui/ui/six_screen.png</normaloff>:/tulip/gui/ui/six_screen.png</iconset>
                  </property>
                  <property name="flat">
@@ -1242,14 +1255,6 @@ border: 0px;
    </layout>
   </widget>
   <widget class="QMenuBar" name="menubar">
-   <property name="geometry">
-    <rect>
-     <x>0</x>
-     <y>0</y>
-     <width>1200</width>
-     <height>22</height>
-    </rect>
-   </property>
    <widget class="QMenu" name="menuEdit">
     <property name="title">
      <string>&amp;Edit</string>
@@ -1259,7 +1264,7 @@ border: 0px;
       <string>&amp;Delete</string>
      </property>
      <property name="icon">
-      <iconset>
+      <iconset resource="../../../../library/tulip-gui/resources/TulipGUIResource.qrc">
        <normaloff>:/tulip/gui/icons/i_del.png</normaloff>:/tulip/gui/icons/i_del.png</iconset>
      </property>
      <addaction name="actionDelete"/>
@@ -1271,7 +1276,7 @@ border: 0px;
       <string>&amp;Select</string>
      </property>
      <property name="icon">
-      <iconset>
+      <iconset resource="../resources/GraphPerspective.qrc">
        <normaloff>:/tulip/graphperspective/icons/16/select-all.png</normaloff>:/tulip/graphperspective/icons/16/select-all.png</iconset>
      </property>
      <addaction name="actionSelect_All"/>
@@ -1294,7 +1299,7 @@ border: 0px;
       <string>&amp;Group elements in a meta-node</string>
      </property>
      <property name="icon">
-      <iconset>
+      <iconset resource="../resources/GraphPerspective.qrc">
        <normaloff>:/tulip/graphperspective/icons/16/group.png</normaloff>:/tulip/graphperspective/icons/16/group.png</iconset>
      </property>
      <addaction name="actionGroup_unique_edge"/>
@@ -1352,7 +1357,7 @@ border: 0px;
       <string>Open &amp;recent</string>
      </property>
      <property name="icon">
-      <iconset>
+      <iconset resource="../../../../library/tulip-gui/resources/TulipGUIResource.qrc">
        <normaloff>:/tulip/gui/icons/16/document-open-recent.png</normaloff>:/tulip/gui/icons/16/document-open-recent.png</iconset>
      </property>
     </widget>
@@ -1375,7 +1380,7 @@ border: 0px;
   </widget>
   <action name="actionNewProject">
    <property name="icon">
-    <iconset>
+    <iconset resource="../resources/GraphPerspective.qrc">
      <normaloff>:/tulip/graphperspective/icons/16/archive-new.png</normaloff>:/tulip/graphperspective/icons/16/archive-new.png</iconset>
    </property>
    <property name="text">
@@ -1387,7 +1392,7 @@ border: 0px;
   </action>
   <action name="actionSave_Project">
    <property name="icon">
-    <iconset>
+    <iconset resource="../../../../library/tulip-gui/resources/TulipGUIResource.qrc">
      <normaloff>:/tulip/gui/icons/16/document-save.png</normaloff>:/tulip/gui/icons/16/document-save.png</iconset>
    </property>
    <property name="text">
@@ -1399,7 +1404,7 @@ border: 0px;
   </action>
   <action name="actionSave_Project_as">
    <property name="icon">
-    <iconset>
+    <iconset resource="../../../../library/tulip-gui/resources/TulipGUIResource.qrc">
      <normaloff>:/tulip/gui/icons/16/document-save-as.png</normaloff>:/tulip/gui/icons/16/document-save-as.png</iconset>
    </property>
    <property name="text">
@@ -1411,7 +1416,7 @@ border: 0px;
   </action>
   <action name="actionImport">
    <property name="icon">
-    <iconset>
+    <iconset resource="../../../../library/tulip-gui/resources/TulipGUIResource.qrc">
      <normaloff>:/tulip/gui/icons/64/document-import.png</normaloff>:/tulip/gui/icons/64/document-import.png</iconset>
    </property>
    <property name="text">
@@ -1423,7 +1428,7 @@ border: 0px;
   </action>
   <action name="actionExit">
    <property name="icon">
-    <iconset>
+    <iconset resource="../resources/GraphPerspective.qrc">
      <normaloff>:/tulip/graphperspective/icons/16/process-stop.png</normaloff>:/tulip/graphperspective/icons/16/process-stop.png</iconset>
    </property>
    <property name="text">
@@ -1438,7 +1443,7 @@ border: 0px;
     <bool>false</bool>
    </property>
    <property name="icon">
-    <iconset>
+    <iconset resource="../resources/GraphPerspective.qrc">
      <normaloff>:/tulip/graphperspective/icons/16/edit-undo.png</normaloff>:/tulip/graphperspective/icons/16/edit-undo.png</iconset>
    </property>
    <property name="text">
@@ -1453,7 +1458,7 @@ border: 0px;
     <bool>false</bool>
    </property>
    <property name="icon">
-    <iconset>
+    <iconset resource="../resources/GraphPerspective.qrc">
      <normaloff>:/tulip/graphperspective/icons/16/edit-redo.png</normaloff>:/tulip/graphperspective/icons/16/edit-redo.png</iconset>
    </property>
    <property name="text">
@@ -1468,7 +1473,7 @@ border: 0px;
     <bool>false</bool>
    </property>
    <property name="icon">
-    <iconset>
+    <iconset resource="../resources/GraphPerspective.qrc">
      <normaloff>:/tulip/graphperspective/icons/16/cut.png</normaloff>:/tulip/graphperspective/icons/16/cut.png</iconset>
    </property>
    <property name="text">
@@ -1483,7 +1488,7 @@ border: 0px;
     <bool>false</bool>
    </property>
    <property name="icon">
-    <iconset>
+    <iconset resource="../resources/GraphPerspective.qrc">
      <normaloff>:/tulip/graphperspective/icons/16/copy.png</normaloff>:/tulip/graphperspective/icons/16/copy.png</iconset>
    </property>
    <property name="text">
@@ -1498,7 +1503,7 @@ border: 0px;
     <bool>false</bool>
    </property>
    <property name="icon">
-    <iconset>
+    <iconset resource="../resources/GraphPerspective.qrc">
      <normaloff>:/tulip/graphperspective/icons/16/paste.png</normaloff>:/tulip/graphperspective/icons/16/paste.png</iconset>
    </property>
    <property name="text">
@@ -1513,7 +1518,7 @@ border: 0px;
     <bool>false</bool>
    </property>
    <property name="icon">
-    <iconset>
+    <iconset resource="../../../../library/tulip-gui/resources/TulipGUIResource.qrc">
      <normaloff>:/tulip/gui/icons/i_del.png</normaloff>:/tulip/gui/icons/i_del.png</iconset>
    </property>
    <property name="text">
@@ -1528,7 +1533,7 @@ border: 0px;
     <bool>false</bool>
    </property>
    <property name="icon">
-    <iconset>
+    <iconset resource="../resources/GraphPerspective.qrc">
      <normaloff>:/tulip/graphperspective/icons/16/select-all.png</normaloff>:/tulip/graphperspective/icons/16/select-all.png</iconset>
    </property>
    <property name="text">
@@ -1543,7 +1548,7 @@ border: 0px;
     <bool>false</bool>
    </property>
    <property name="icon">
-    <iconset>
+    <iconset resource="../resources/GraphPerspective.qrc">
      <normaloff>:/tulip/graphperspective/icons/16/invert-select.png</normaloff>:/tulip/graphperspective/icons/16/invert-select.png</iconset>
    </property>
    <property name="text">
@@ -1558,7 +1563,7 @@ border: 0px;
     <bool>false</bool>
    </property>
    <property name="icon">
-    <iconset>
+    <iconset resource="../resources/GraphPerspective.qrc">
      <normaloff>:/tulip/graphperspective/icons/16/cancel-select.png</normaloff>:/tulip/graphperspective/icons/16/cancel-select.png</iconset>
    </property>
    <property name="text">
@@ -1573,7 +1578,7 @@ border: 0px;
     <bool>false</bool>
    </property>
    <property name="icon">
-    <iconset>
+    <iconset resource="../resources/GraphPerspective.qrc">
      <normaloff>:/tulip/graphperspective/icons/22/hierarchy-select.png</normaloff>:/tulip/graphperspective/icons/22/hierarchy-select.png</iconset>
    </property>
    <property name="text">
@@ -1585,7 +1590,7 @@ border: 0px;
   </action>
   <action name="actionPreferences">
    <property name="icon">
-    <iconset>
+    <iconset resource="../../../../library/tulip-gui/resources/TulipGUIResource.qrc">
      <normaloff>:/tulip/gui/icons/16/settings.png</normaloff>:/tulip/gui/icons/16/settings.png</iconset>
    </property>
    <property name="text">
@@ -1600,7 +1605,7 @@ border: 0px;
     <bool>true</bool>
    </property>
    <property name="icon">
-    <iconset>
+    <iconset resource="../resources/GraphPerspective.qrc">
      <normaloff>:/tulip/graphperspective/icons/16/full-screen.png</normaloff>:/tulip/graphperspective/icons/16/full-screen.png</iconset>
    </property>
    <property name="text">
@@ -1612,7 +1617,7 @@ border: 0px;
   </action>
   <action name="actionShowUserDocumentation">
    <property name="icon">
-    <iconset>
+    <iconset resource="../../../../library/tulip-gui/resources/TulipGUIResource.qrc">
      <normaloff>:/tulip/gui/icons/logo32x32.png</normaloff>:/tulip/gui/icons/logo32x32.png</iconset>
    </property>
    <property name="text">
@@ -1624,7 +1629,7 @@ border: 0px;
   </action>
   <action name="actionShowDevelDocumentation">
    <property name="icon">
-    <iconset>
+    <iconset resource="../resources/GraphPerspective.qrc">
      <normaloff>:/tulip/graphperspective/icons/16/cpp.png</normaloff>:/tulip/graphperspective/icons/16/cpp.png</iconset>
    </property>
    <property name="text">
@@ -1636,7 +1641,7 @@ border: 0px;
   </action>
   <action name="actionShowPythonDocumentation">
    <property name="icon">
-    <iconset>
+    <iconset resource="../../../../library/tulip-gui/resources/TulipGUIResource.qrc">
      <normaloff>:/tulip/gui/icons/16/python.png</normaloff>:/tulip/gui/icons/16/python.png</iconset>
    </property>
    <property name="text">
@@ -1648,7 +1653,7 @@ border: 0px;
   </action>
   <action name="actionAbout_us">
    <property name="icon">
-    <iconset>
+    <iconset resource="../resources/GraphPerspective.qrc">
      <normaloff>:/tulip/graphperspective/icons/16/logger-info.png</normaloff>:/tulip/graphperspective/icons/16/logger-info.png</iconset>
    </property>
    <property name="text">
@@ -1665,7 +1670,7 @@ border: 0px;
   </action>
   <action name="actionImport_CSV">
    <property name="icon">
-    <iconset>
+    <iconset resource="../resources/GraphPerspective.qrc">
      <normaloff>:/tulip/graphperspective/icons/32/spreadsheet.png</normaloff>:/tulip/graphperspective/icons/32/spreadsheet.png</iconset>
    </property>
    <property name="text">
@@ -1674,7 +1679,7 @@ border: 0px;
   </action>
   <action name="actionMessages_log">
    <property name="icon">
-    <iconset>
+    <iconset resource="../resources/GraphPerspective.qrc">
      <normaloff>:/tulip/graphperspective/icons/16/logger-info.png</normaloff>:/tulip/graphperspective/icons/16/logger-info.png</iconset>
    </property>
    <property name="text">
@@ -1686,7 +1691,7 @@ border: 0px;
   </action>
   <action name="actionCreate_panel">
    <property name="icon">
-    <iconset>
+    <iconset resource="../../../../library/tulip-gui/resources/TulipGUIResource.qrc">
      <normaloff>:/tulip/gui/icons/16/list-add.png</normaloff>:/tulip/gui/icons/16/list-add.png</iconset>
    </property>
    <property name="text">
@@ -1698,7 +1703,7 @@ border: 0px;
   </action>
   <action name="actionExport">
    <property name="icon">
-    <iconset>
+    <iconset resource="../../../../library/tulip-gui/resources/TulipGUIResource.qrc">
      <normaloff>:/tulip/gui/icons/64/document-export.png</normaloff>:/tulip/gui/icons/64/document-export.png</iconset>
    </property>
    <property name="text">
@@ -1710,7 +1715,7 @@ border: 0px;
   </action>
   <action name="actionOpen_Project">
    <property name="icon">
-    <iconset>
+    <iconset resource="../../../../library/tulip-gui/resources/TulipGUIResource.qrc">
      <normaloff>:/tulip/gui/icons/16/document-open.png</normaloff>:/tulip/gui/icons/16/document-open.png</iconset>
    </property>
    <property name="text">
@@ -1722,7 +1727,7 @@ border: 0px;
   </action>
   <action name="actionSave_graph_to_file">
    <property name="icon">
-    <iconset>
+    <iconset resource="../../../../library/tulip-gui/resources/TulipGUIResource.qrc">
      <normaloff>:/tulip/gui/icons/16/document-save.png</normaloff>:/tulip/gui/icons/16/document-save.png</iconset>
    </property>
    <property name="text">
@@ -1736,7 +1741,7 @@ border: 0px;
   </action>
   <action name="actionClone_sub_graph">
    <property name="icon">
-    <iconset>
+    <iconset resource="../resources/GraphPerspective.qrc">
      <normaloff>:/tulip/graphperspective/icons/22/hierarchy.png</normaloff>:/tulip/graphperspective/icons/22/hierarchy.png</iconset>
    </property>
    <property name="text">
@@ -1745,7 +1750,7 @@ border: 0px;
   </action>
   <action name="actionNew_graph">
    <property name="icon">
-    <iconset>
+    <iconset resource="../resources/GraphPerspective.qrc">
      <normaloff>:/tulip/graphperspective/icons/16/document-new.png</normaloff>:/tulip/graphperspective/icons/16/document-new.png</iconset>
    </property>
    <property name="text">
@@ -1757,7 +1762,7 @@ border: 0px;
   </action>
   <action name="action_Remove_All">
    <property name="icon">
-    <iconset>
+    <iconset resource="../../../../library/tulip-gui/resources/TulipGUIResource.qrc">
      <normaloff>:/tulip/gui/icons/i_del.png</normaloff>:/tulip/gui/icons/i_del.png</iconset>
    </property>
    <property name="text">
@@ -1766,7 +1771,7 @@ border: 0px;
   </action>
   <action name="actionColor_scales_management">
    <property name="icon">
-    <iconset>
+    <iconset resource="../resources/GraphPerspective.qrc">
      <normaloff>:/tulip/graphperspective/icons/16/color-scale.png</normaloff>:/tulip/graphperspective/icons/16/color-scale.png</iconset>
    </property>
    <property name="text">
@@ -1783,7 +1788,7 @@ border: 0px;
   </action>
   <action name="actionDelete_from_the_root_graph">
    <property name="icon">
-    <iconset>
+    <iconset resource="../../../../library/tulip-gui/resources/TulipGUIResource.qrc">
      <normaloff>:/tulip/gui/icons/i_del.png</normaloff>:/tulip/gui/icons/i_del.png</iconset>
    </property>
    <property name="text">
@@ -1818,7 +1823,7 @@ border: 0px;
   </action>
   <action name="actionPython_IDE">
    <property name="icon">
-    <iconset>
+    <iconset resource="../../../../library/tulip-gui/resources/TulipGUIResource.qrc">
      <normaloff>:/tulip/gui/icons/python.png</normaloff>:/tulip/gui/icons/python.png</iconset>
    </property>
    <property name="text">
@@ -1836,7 +1841,7 @@ border: 0px;
     <bool>false</bool>
    </property>
    <property name="icon">
-    <iconset>
+    <iconset resource="../resources/GraphPerspective.qrc">
      <normaloff>:/tulip/graphperspective/icons/48/desktop.png</normaloff>:/tulip/graphperspective/icons/48/desktop.png</iconset>
    </property>
    <property name="text">
@@ -1851,7 +1856,7 @@ border: 0px;
   </action>
   <action name="actionSearch">
    <property name="icon">
-    <iconset>
+    <iconset resource="../resources/GraphPerspective.qrc">
      <normaloff>:/tulip/graphperspective/icons/48/search.png</normaloff>:/tulip/graphperspective/icons/48/search.png</iconset>
    </property>
    <property name="text">
@@ -1869,7 +1874,7 @@ border: 0px;
   </action>
   <action name="actionShowAPIDocumentation">
    <property name="icon">
-    <iconset>
+    <iconset resource="../resources/GraphPerspective.qrc">
      <normaloff>:/tulip/graphperspective/icons/16/cpp.png</normaloff>:/tulip/graphperspective/icons/16/cpp.png</iconset>
    </property>
    <property name="text">
@@ -1892,7 +1897,7 @@ border: 0px;
   </action>
   <action name="actionGroup_unique_edge">
    <property name="icon">
-    <iconset>
+    <iconset resource="../resources/GraphPerspective.qrc">
      <normaloff>:/tulip/graphperspective/icons/16/group.png</normaloff>:/tulip/graphperspective/icons/16/group.png</iconset>
    </property>
    <property name="text">

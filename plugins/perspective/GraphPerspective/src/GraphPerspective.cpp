@@ -354,11 +354,12 @@ void GraphPerspective::logCleared() {
 }
 
 bool GraphPerspective::eventFilter(QObject *obj, QEvent *ev) {
-  if (ev->type() == QEvent::DragEnter) {
-    QDragEnterEvent *dragEvent = static_cast<QDragEnterEvent *>(ev);
+  if (ev->type() == QEvent::DragEnter || ev->type() == QEvent::DragMove) {
+    auto *dropEvent = static_cast<QDropEvent *>(ev);
 
-    if (dragEvent->mimeData()->hasUrls()) {
-      dragEvent->accept();
+    if (dropEvent->mimeData()->hasUrls()) {
+      dropEvent->acceptProposedAction();
+      return true;
     }
   }
 

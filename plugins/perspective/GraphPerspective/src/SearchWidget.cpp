@@ -598,7 +598,15 @@ void SearchWidget::dragEnterEvent(QDragEnterEvent *dragEv) {
   if (mimeType != nullptr) {
     QColor color = palette().color(QPalette::Highlight);
     setStyleSheet(QString("#SearchWidget {background: %0;}").arg(color.name()));
-    dragEv->accept();
+    dragEv->acceptProposedAction();
+  }
+}
+
+void SearchWidget::dragMoveEvent(QDragMoveEvent *dragEv) {
+  const GraphMimeType *mimeType = dynamic_cast<const GraphMimeType *>(dragEv->mimeData());
+
+  if (mimeType != nullptr) {
+    dragEv->acceptProposedAction();
   }
 }
 

@@ -27,7 +27,6 @@
 
 #include <tulip/tulipconf.h>
 
-class QDragEnterEvent;
 class QGraphicsObject;
 class QPropertyAnimation;
 class QGraphicsProxyWidget;
@@ -103,10 +102,11 @@ protected:
   void resizeEvent(QResizeEvent *) override;
 
   void dragEnterEvent(QDragEnterEvent *) override;
-  void dropEvent(QDropEvent *) override;
+  void dragMoveEvent(QDragMoveEvent *) override;
   void dragLeaveEvent(QDragLeaveEvent *) override;
+  void dropEvent(QDropEvent *) override;
 
-  bool handleDragEnterEvent(QEvent *e, const QMimeData *mimedata);
+  bool handleDragEnterEvent(const QMimeData *mimedata);
   bool handleDropEvent(const QMimeData *mimedata);
   void showEvent(QShowEvent *event) override;
   void closeEvent(QCloseEvent *event) override;

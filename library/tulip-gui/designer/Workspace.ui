@@ -40,6 +40,9 @@ background-color: #A9A9A9;
    </property>
    <item>
     <widget class="QStackedWidget" name="workspaceContents">
+     <property name="acceptDrops">
+      <bool>true</bool>
+     </property>
      <property name="styleSheet">
       <string notr="true">#workspaceContents {
 border: 0px;
@@ -56,9 +59,12 @@ background-color: white;
 }</string>
      </property>
      <property name="currentIndex">
-      <number>5</number>
+      <number>0</number>
      </property>
      <widget class="QWidget" name="startupPage">
+      <property name="acceptDrops">
+       <bool>false</bool>
+      </property>
       <layout class="QVBoxLayout" name="verticalLayout_8">
        <item>
         <widget class="QFrame" name="startupImportFrame">
@@ -67,6 +73,9 @@ background-color: white;
            <horstretch>0</horstretch>
            <verstretch>0</verstretch>
           </sizepolicy>
+         </property>
+         <property name="acceptDrops">
+          <bool>true</bool>
          </property>
          <layout class="QVBoxLayout" name="verticalLayout_9">
           <item>
@@ -80,7 +89,7 @@ background-color: white;
                </sizepolicy>
               </property>
               <property name="icon">
-               <iconset>
+               <iconset resource="../resources/TulipGUIResource.qrc">
                 <normaloff>:/tulip/gui/icons/64/document-import.png</normaloff>:/tulip/gui/icons/64/document-import.png</iconset>
               </property>
               <property name="iconSize">
@@ -102,7 +111,7 @@ background-color: white;
              <string>&lt;p&gt;&lt;b&gt;There is no graph currently loaded into the workspace.&lt;br/&gt;Create a new graph from the Graph import wizard by clicking on the button above&lt;/b&gt;&lt;/p&gt;</string>
             </property>
             <property name="alignment">
-             <set>Qt::AlignCenter</set>
+             <set>Qt::AlignmentFlag::AlignCenter</set>
             </property>
            </widget>
           </item>
@@ -116,6 +125,9 @@ background-color: white;
            <horstretch>0</horstretch>
            <verstretch>0</verstretch>
           </sizepolicy>
+         </property>
+         <property name="acceptDrops">
+          <bool>true</bool>
          </property>
          <layout class="QVBoxLayout" name="startupLayout">
           <property name="spacing">
@@ -143,11 +155,14 @@ background-color: white;
                 <verstretch>0</verstretch>
                </sizepolicy>
               </property>
+              <property name="acceptDrops">
+               <bool>true</bool>
+              </property>
               <property name="text">
                <string/>
               </property>
               <property name="icon">
-               <iconset>
+               <iconset resource="../resources/TulipGUIResource.qrc">
                 <normaloff>:/tulip/gui/icons/64/list-add.png</normaloff>:/tulip/gui/icons/64/list-add.png</iconset>
               </property>
               <property name="iconSize">
@@ -165,11 +180,14 @@ background-color: white;
           </item>
           <item>
            <widget class="QLabel" name="startupMessageLabel">
+            <property name="acceptDrops">
+             <bool>true</bool>
+            </property>
             <property name="text">
              <string>&lt;p&gt;&lt;b&gt;There is no visualization panel currently loaded into the workspace.&lt;br/&gt;Add a new one by clicking on the button above&lt;br/&gt;or using the [+ Add panel] button&lt;/b&gt;&lt;/p&gt;</string>
             </property>
             <property name="alignment">
-             <set>Qt::AlignCenter</set>
+             <set>Qt::AlignmentFlag::AlignCenter</set>
             </property>
            </widget>
           </item>
@@ -198,14 +216,14 @@ background-color: white;
        <item>
         <widget class="QSplitter" name="splitter_4">
          <property name="orientation">
-          <enum>Qt::Horizontal</enum>
+          <enum>Qt::Orientation::Horizontal</enum>
          </property>
          <property name="handleWidth">
           <number>3</number>
          </property>
          <widget class="QSplitter" name="splitter">
           <property name="orientation">
-           <enum>Qt::Vertical</enum>
+           <enum>Qt::Orientation::Vertical</enum>
           </property>
           <property name="handleWidth">
            <number>3</number>
@@ -215,7 +233,7 @@ background-color: white;
          </widget>
          <widget class="QSplitter" name="splitter_2">
           <property name="orientation">
-           <enum>Qt::Vertical</enum>
+           <enum>Qt::Orientation::Vertical</enum>
           </property>
           <property name="handleWidth">
            <number>3</number>
@@ -225,7 +243,7 @@ background-color: white;
          </widget>
          <widget class="QSplitter" name="splitter_3">
           <property name="orientation">
-           <enum>Qt::Vertical</enum>
+           <enum>Qt::Orientation::Vertical</enum>
           </property>
           <property name="handleWidth">
            <number>3</number>
@@ -260,7 +278,7 @@ background-color: white;
           <string notr="true">border: 0px;</string>
          </property>
          <property name="frameShape">
-          <enum>QFrame::NoFrame</enum>
+          <enum>QFrame::Shape::NoFrame</enum>
          </property>
         </widget>
        </item>
@@ -287,7 +305,7 @@ background-color: white;
        <item>
         <widget class="QSplitter" name="splitPageSplitter">
          <property name="orientation">
-          <enum>Qt::Horizontal</enum>
+          <enum>Qt::Orientation::Horizontal</enum>
          </property>
          <property name="handleWidth">
           <number>3</number>
@@ -321,7 +339,7 @@ background-color: white;
        <item>
         <widget class="QSplitter" name="splitPageHorizontalSplitter">
          <property name="orientation">
-          <enum>Qt::Vertical</enum>
+          <enum>Qt::Orientation::Vertical</enum>
          </property>
          <widget class="PlaceHolderWidget" name="splitPageHorizontalPanel1" native="true"/>
          <widget class="PlaceHolderWidget" name="splitPageHorizontalPanel2" native="true"/>
@@ -349,14 +367,14 @@ background-color: white;
        <item>
         <widget class="QSplitter" name="gridPageVerticalSplitter">
          <property name="orientation">
-          <enum>Qt::Horizontal</enum>
+          <enum>Qt::Orientation::Horizontal</enum>
          </property>
          <property name="handleWidth">
           <number>3</number>
          </property>
          <widget class="QSplitter" name="gridPageHorizontalSplitter1">
           <property name="orientation">
-           <enum>Qt::Vertical</enum>
+           <enum>Qt::Orientation::Vertical</enum>
           </property>
           <property name="handleWidth">
            <number>3</number>
@@ -369,7 +387,7 @@ background-color: white;
          </widget>
          <widget class="QSplitter" name="gridPageHorizontalSplitter2">
           <property name="orientation">
-           <enum>Qt::Vertical</enum>
+           <enum>Qt::Orientation::Vertical</enum>
           </property>
           <property name="handleWidth">
            <number>3</number>
@@ -401,14 +419,14 @@ background-color: white;
        <item>
         <widget class="QSplitter" name="split3PageHorizontalSplitter">
          <property name="orientation">
-          <enum>Qt::Vertical</enum>
+          <enum>Qt::Orientation::Vertical</enum>
          </property>
          <property name="handleWidth">
           <number>3</number>
          </property>
          <widget class="QSplitter" name="split3PageVerticalSplitter">
           <property name="orientation">
-           <enum>Qt::Horizontal</enum>
+           <enum>Qt::Orientation::Horizontal</enum>
           </property>
           <property name="handleWidth">
            <number>3</number>
@@ -438,7 +456,7 @@ background-color: white;
        <item>
         <widget class="QSplitter" name="split32HorizontalSplitter">
          <property name="orientation">
-          <enum>Qt::Horizontal</enum>
+          <enum>Qt::Orientation::Horizontal</enum>
          </property>
          <property name="handleWidth">
           <number>3</number>
@@ -446,7 +464,7 @@ background-color: white;
          <widget class="PlaceHolderWidget" name="split32Panel1" native="true"/>
          <widget class="QSplitter" name="split32VerticalSplitter">
           <property name="orientation">
-           <enum>Qt::Vertical</enum>
+           <enum>Qt::Orientation::Vertical</enum>
           </property>
           <property name="handleWidth">
            <number>3</number>
@@ -475,14 +493,14 @@ background-color: white;
        <item>
         <widget class="QSplitter" name="split33HorizontalSplitter">
          <property name="orientation">
-          <enum>Qt::Horizontal</enum>
+          <enum>Qt::Orientation::Horizontal</enum>
          </property>
          <property name="handleWidth">
           <number>3</number>
          </property>
          <widget class="QSplitter" name="split33VerticalSplitter">
           <property name="orientation">
-           <enum>Qt::Vertical</enum>
+           <enum>Qt::Orientation::Vertical</enum>
           </property>
           <property name="handleWidth">
            <number>3</number>
@@ -506,10 +524,10 @@ background-color: white;
       </sizepolicy>
      </property>
      <property name="frameShape">
-      <enum>QFrame::NoFrame</enum>
+      <enum>QFrame::Shape::NoFrame</enum>
      </property>
      <property name="frameShadow">
-      <enum>QFrame::Plain</enum>
+      <enum>QFrame::Shadow::Plain</enum>
      </property>
      <layout class="QHBoxLayout" name="horizontalLayout">
       <property name="spacing">
@@ -530,7 +548,7 @@ background-color: white;
       <item>
        <spacer name="horizontalSpacer">
         <property name="orientation">
-         <enum>Qt::Horizontal</enum>
+         <enum>Qt::Orientation::Horizontal</enum>
         </property>
         <property name="sizeHint" stdset="0">
          <size>
@@ -558,7 +576,7 @@ background-color: white;
          <string>Previous</string>
         </property>
         <property name="icon">
-         <iconset>
+         <iconset resource="../resources/TulipGUIResource.qrc">
           <normaloff>:/tulip/gui/ui/previous.png</normaloff>:/tulip/gui/ui/previous.png</iconset>
         </property>
         <property name="shortcut">
@@ -593,7 +611,7 @@ background-color: white;
          <string/>
         </property>
         <property name="icon">
-         <iconset>
+         <iconset resource="../resources/TulipGUIResource.qrc">
           <normaloff>:/tulip/gui/ui/next.png</normaloff>:/tulip/gui/ui/next.png</iconset>
         </property>
         <property name="shortcut">
@@ -607,7 +625,7 @@ background-color: white;
       <item>
        <spacer name="horizontalSpacer_2">
         <property name="orientation">
-         <enum>Qt::Horizontal</enum>
+         <enum>Qt::Orientation::Horizontal</enum>
         </property>
         <property name="sizeHint" stdset="0">
          <size>
@@ -638,7 +656,7 @@ background-color: white;
          <string/>
         </property>
         <property name="icon">
-         <iconset>
+         <iconset resource="../resources/TulipGUIResource.qrc">
           <normaloff>:/tulip/gui/ui/full_screen.png</normaloff>:/tulip/gui/ui/full_screen.png</iconset>
         </property>
         <property name="shortcut">
@@ -676,7 +694,7 @@ background-color: white;
          <string/>
         </property>
         <property name="icon">
-         <iconset>
+         <iconset resource="../resources/TulipGUIResource.qrc">
           <normaloff>:/tulip/gui/ui/split_screen.png</normaloff>:/tulip/gui/ui/split_screen.png</iconset>
         </property>
         <property name="shortcut">
@@ -714,7 +732,7 @@ background-color: white;
          <string/>
         </property>
         <property name="icon">
-         <iconset>
+         <iconset resource="../resources/TulipGUIResource.qrc">
           <normaloff>:/tulip/gui/ui/split_screen_horizontal.png</normaloff>:/tulip/gui/ui/split_screen_horizontal.png</iconset>
         </property>
         <property name="shortcut">
@@ -746,7 +764,7 @@ background-color: white;
          </size>
         </property>
         <property name="icon">
-         <iconset>
+         <iconset resource="../resources/TulipGUIResource.qrc">
           <normaloff>:/tulip/gui/ui/split3_2_screen.png</normaloff>:/tulip/gui/ui/split3_2_screen.png</iconset>
         </property>
         <property name="shortcut">
@@ -775,7 +793,7 @@ background-color: white;
          </size>
         </property>
         <property name="icon">
-         <iconset>
+         <iconset resource="../resources/TulipGUIResource.qrc">
           <normaloff>:/tulip/gui/ui/split3_3_screen.png</normaloff>:/tulip/gui/ui/split3_3_screen.png</iconset>
         </property>
         <property name="autoExclusive">
@@ -798,7 +816,7 @@ background-color: white;
          <string>3 panels per page</string>
         </property>
         <property name="icon">
-         <iconset>
+         <iconset resource="../resources/TulipGUIResource.qrc">
           <normaloff>:/tulip/gui/ui/split3_screen.png</normaloff>:/tulip/gui/ui/split3_screen.png</iconset>
         </property>
         <property name="shortcut">
@@ -830,7 +848,7 @@ background-color: white;
          <string/>
         </property>
         <property name="icon">
-         <iconset>
+         <iconset resource="../resources/TulipGUIResource.qrc">
           <normaloff>:/tulip/gui/ui/grid_screen.png</normaloff>:/tulip/gui/ui/grid_screen.png</iconset>
         </property>
         <property name="shortcut">
@@ -862,7 +880,7 @@ background-color: white;
          </size>
         </property>
         <property name="icon">
-         <iconset>
+         <iconset resource="../resources/TulipGUIResource.qrc">
           <normaloff>:/tulip/gui/ui/six_screen.png</normaloff>:/tulip/gui/ui/six_screen.png</iconset>
         </property>
         <property name="shortcut">
@@ -891,7 +909,9 @@ background-color: white;
    <header location="global">tulip/WorkspaceExposeWidget.h</header>
   </customwidget>
  </customwidgets>
- <resources/>
+ <resources>
+  <include location="../resources/TulipGUIResource.qrc"/>
+ </resources>
  <connections>
   <connection>
    <sender>gridModeButton</sender>

@@ -76,6 +76,8 @@ protected slots:
 protected:
   void dragEnterEvent(QDragEnterEvent *) override;
   void dragLeaveEvent(QDragLeaveEvent *) override;
+  void dragMoveEvent(QDragMoveEvent *) override;
+
   void dropEvent(QDropEvent *) override;
 };
 

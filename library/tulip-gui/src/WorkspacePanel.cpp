@@ -373,24 +373,22 @@ bool WorkspacePanel::eventFilter(QObject *obj, QEvent *ev) {
       setConfigurationTabExpanded(true);
     } else if (ev->type() == QEvent::Wheel && qobject_cast<QTabBar *>(obj) != nullptr) {
       return true;
+    } 
+      // we must check _ui has not been deleted
+      // because of possible mis-synchronization of Qt events
+    if (_ui) {
+      if (obj == _ui->interactorsFrame && ev->type() == QEvent::Wheel) {
+        if (static_cast<QWheelEvent *>(ev)->angleDelta().y() > 0)
+          scrollInteractorsLeft();
+        else
+          scrollInteractorsRight();
+      }
+
+      if (obj == _ui->graphCombo && ev->type() == QEvent::Wheel) {
+        return true;
+      }
     }
   }
-
-  // we must check _ui has not been deleted
-  // because of possible mis-synchronization of Qt events
-  if (_ui) {
-    if (obj == _ui->interactorsFrame && ev->type() == QEvent::Wheel) {
-      if (static_cast<QWheelEvent *>(ev)->angleDelta().y() > 0)
-        scrollInteractorsLeft();
-      else
-        scrollInteractorsRight();
-    }
-
-    if (obj == _ui->graphCombo && ev->type() == QEvent::Wheel) {
-      return true;
-    }
-  }
-
   return QWidget::eventFilter(obj, ev);
 }
 
@@ -669,26 +667,34 @@ void WorkspacePanel::setHighlightMode(bool hm) {
 }
 
 void WorkspacePanel::dragEnterEvent(QDragEnterEvent *evt) {
-  handleDragEnterEvent(evt, evt->mimeData());
+  if(handleDragEnterEvent(evt->mimeData())) {
+    evt->acceptProposedAction();
+  }
+}
+
+void WorkspacePanel::dragMoveEvent(QDragMoveEvent *evt) {
+  if(handleDragEnterEvent(evt->mimeData())) {
+    evt->acceptProposedAction();
+  }
 }
 
 void WorkspacePanel::dropEvent(QDropEvent *evt) {
-  handleDropEvent(evt->mimeData());
+  if (handleDropEvent(evt->mimeData())) {
+    evt->acceptProposedAction();
+  }
 }
 
 void WorkspacePanel::dragLeaveEvent(QDragLeaveEvent *) {
   setOverlayMode(false);
 }
 
-bool WorkspacePanel::handleDragEnterEvent(QEvent *e, const QMimeData *mimedata) {
+bool WorkspacePanel::handleDragEnterEvent(const QMimeData *mimedata) {
   if (dynamic_cast<const GraphMimeType *>(mimedata) != nullptr ||
       dynamic_cast<const PanelMimeType *>(mimedata) != nullptr ||
       dynamic_cast<const AlgorithmMimeType *>(mimedata) != nullptr) {
     setOverlayMode(true);
-    e->accept();
     return true;
   }
-
   return false;
 }
 

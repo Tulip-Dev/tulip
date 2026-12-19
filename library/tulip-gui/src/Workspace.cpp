@@ -492,27 +492,25 @@ bool Workspace::eventFilter(QObject *obj, QEvent *ev) {
 }
 
 void Workspace::dragEnterEvent(QDragEnterEvent *event) {
-  handleDragEnterEvent(event, event->mimeData());
+  if(dynamic_cast<const GraphMimeType *>(event->mimeData()) != nullptr) {
+    event->acceptProposedAction();
+  }
+}
+
+void Workspace::dragMoveEvent(QDragMoveEvent *event) {
+  if(dynamic_cast<const GraphMimeType *>(event->mimeData()) != nullptr) {
+    event->acceptProposedAction();
+  }
 }
 
 void Workspace::dropEvent(QDropEvent *event) {
-  handleDropEvent(event->mimeData());
-}
-
-bool Workspace::handleDragEnterEvent(QEvent *e, const QMimeData *mimedata) {
-  if (dynamic_cast<const GraphMimeType *>(mimedata) != nullptr) {
-    e->accept();
-    return true;
+  if(handleDropEvent(event->mimeData())) {
+    event->acceptProposedAction();
   }
-
-  return false;
 }
 
 bool Workspace::handleDropEvent(const QMimeData *mimedata) {
   const GraphMimeType *graphMime = dynamic_cast<const GraphMimeType *>(mimedata);
-
-  if (graphMime == nullptr)
-    return false;
 
   if (graphMime != nullptr && graphMime->graph()) {
     emit(addPanelRequest(graphMime->graph()));

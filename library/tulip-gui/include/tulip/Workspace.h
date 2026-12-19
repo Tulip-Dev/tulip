@@ -142,9 +142,9 @@ protected slots:
 
 protected:
   void dragEnterEvent(QDragEnterEvent *event) override;
+  void dragMoveEvent(QDragMoveEvent *event) override;
   void dropEvent(QDropEvent *event) override;
 
-  bool handleDragEnterEvent(QEvent *e, const QMimeData *mimedata);
   bool handleDropEvent(const QMimeData *mimedata);
 
   bool eventFilter(QObject *, QEvent *) override;
