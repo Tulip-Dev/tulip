@@ -17,7 +17,7 @@
  *
  */
 
-#include "tulip/TulipMimes.h"
+#include <tulip/TulipMimes.h>
 
 using namespace tlp;
 

@@ -44,6 +44,9 @@ const QString DATASET_MIME_TYPE = QString("application/x-tulip-mime;value=\"data
  * @brief The GraphMimeType class allows to transfer a graph pointer through a QMimeData
  */
 class TLP_QT_SCOPE GraphMimeType : public QMimeData {
+  Q_OBJECT
+
+  tlp::Graph *_graph;
 public:
   GraphMimeType() : QMimeData(), _graph(nullptr) {}
   void setGraph(tlp::Graph *graph) {
@@ -56,8 +59,6 @@ public:
 
   QStringList formats() const override;
 
-private:
-  tlp::Graph *_graph;
 };
 
 class TLP_QT_SCOPE AlgorithmMimeType : public QMimeData {
@@ -84,6 +85,9 @@ signals:
 };
 
 class TLP_QT_SCOPE PanelMimeType : public QMimeData {
+  Q_OBJECT
+  tlp::WorkspacePanel *_panel;
+
 public:
   void setPanel(tlp::WorkspacePanel *panel) {
     _panel = panel;
@@ -95,8 +99,6 @@ public:
 
   QStringList formats() const override;
 
-private:
-  tlp::WorkspacePanel *_panel;
 };
 } // namespace tlp
 #endif //_TLP_MIMES_H

@@ -44,6 +44,7 @@ public:
 
 protected:
   void dragEnterEvent(QDragEnterEvent *) override;
+  void dragMoveEvent(QDragMoveEvent *) override;
   void dropEvent(QDropEvent *) override;
 
 private slots:

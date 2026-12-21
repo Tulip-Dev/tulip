@@ -114,6 +114,7 @@ public slots:
 
 protected:
   void dragEnterEvent(QDragEnterEvent *) override;
+  void dragMoveEvent(QDragMoveEvent *) override;
   void dropEvent(QDropEvent *) override;
   bool eventFilter(QObject *obj, QEvent *event) override;
   void executePipCommand(int command, const QString &packageName);

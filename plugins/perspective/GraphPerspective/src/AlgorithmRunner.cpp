@@ -371,9 +371,9 @@ bool AlgorithmRunner::eventFilter(QObject *obj, QEvent *ev) {
              draggableObject) {
     QDropEvent *dropEv = static_cast<QDropEvent *>(ev);
 
-    if (dynamic_cast<const AlgorithmMimeType *>(dropEv->mimeData()) != nullptr) {
+    if (dropEv->mimeData()->hasFormat(ALGORITHM_NAME_MIME_TYPE)) {
       _ui->favoritesBox->_droppingFavorite = true;
-      ev->accept();
+      dropEv->acceptProposedAction();
       _ui->favoritesBox->repaint();
     }
 
@@ -383,13 +383,15 @@ bool AlgorithmRunner::eventFilter(QObject *obj, QEvent *ev) {
     _ui->favoritesBox->repaint();
   } else if (ev->type() == QEvent::Drop && draggableObject) {
     QDropEvent *dropEv = static_cast<QDropEvent *>(ev);
-    const AlgorithmMimeType *mime = dynamic_cast<const AlgorithmMimeType *>(dropEv->mimeData());
+    auto* mime = qobject_cast<const AlgorithmMimeType *>(dropEv->mimeData());
 
-    if (mime != nullptr)
+    if (mime != nullptr) {
       addFavorite(mime->algorithm(), mime->params());
-
-    _ui->favoritesBox->_droppingFavorite = false;
-    _ui->favoritesBox->repaint();
+      dropEv->acceptProposedAction();
+      _ui->favoritesBox->_droppingFavorite = false;
+      _ui->favoritesBox->repaint();
+      return true;
+    }
   }
 
   return false;

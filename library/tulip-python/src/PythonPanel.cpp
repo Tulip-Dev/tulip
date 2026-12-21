@@ -66,16 +66,19 @@ void PythonPanel::graphComboIndexChanged() {
 }
 
 void PythonPanel::dragEnterEvent(QDragEnterEvent *dragEv) {
-  const tlp::GraphMimeType *mimeType = dynamic_cast<const tlp::GraphMimeType *>(dragEv->mimeData());
+  if (dragEv->mimeData()->hasFormat(tlp::GRAPH_MIME_TYPE)) {
+    dragEv->acceptProposedAction();
+  }
+}
 
-  if (mimeType != nullptr) {
-    dragEv->accept();
+void PythonPanel::dragMoveEvent(QDragMoveEvent *dragEv) {
+  if (dragEv->mimeData()->hasFormat(tlp::GRAPH_MIME_TYPE)) {
+    dragEv->acceptProposedAction();
   }
 }
 
 void PythonPanel::dropEvent(QDropEvent *dropEv) {
-  const tlp::GraphMimeType *mimeType = dynamic_cast<const tlp::GraphMimeType *>(dropEv->mimeData());
-
+  auto* mimeType = qobject_cast<const tlp::GraphMimeType *>(dropEv->mimeData());
   if (mimeType != nullptr) {
     tlp::GraphHierarchiesModel *model =
         static_cast<tlp::GraphHierarchiesModel *>(_ui->graphCombo->model());
@@ -85,7 +88,7 @@ void PythonPanel::dropEvent(QDropEvent *dropEv) {
       return;
 
     _ui->graphCombo->selectIndex(graphIndex);
-    dropEv->accept();
+    dropEv->acceptProposedAction();
   }
 }
 

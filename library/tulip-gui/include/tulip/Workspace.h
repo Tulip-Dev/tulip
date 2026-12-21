@@ -145,8 +145,6 @@ protected:
   void dragMoveEvent(QDragMoveEvent *event) override;
   void dropEvent(QDropEvent *event) override;
 
-  bool handleDropEvent(const QMimeData *mimedata);
-
   bool eventFilter(QObject *, QEvent *) override;
 
   QWidget *currentModeWidget() const;

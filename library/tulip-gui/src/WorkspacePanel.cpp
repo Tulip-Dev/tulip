@@ -689,9 +689,9 @@ void WorkspacePanel::dragLeaveEvent(QDragLeaveEvent *) {
 }
 
 bool WorkspacePanel::handleDragEnterEvent(const QMimeData *mimedata) {
-  if (dynamic_cast<const GraphMimeType *>(mimedata) != nullptr ||
-      dynamic_cast<const PanelMimeType *>(mimedata) != nullptr ||
-      dynamic_cast<const AlgorithmMimeType *>(mimedata) != nullptr) {
+  if (mimedata->hasFormat(GRAPH_MIME_TYPE) ||
+      mimedata->hasFormat(WORKSPACE_PANEL_MIME_TYPE) ||
+      mimedata->hasFormat(ALGORITHM_NAME_MIME_TYPE)) {
     setOverlayMode(true);
     return true;
   }
@@ -699,9 +699,9 @@ bool WorkspacePanel::handleDragEnterEvent(const QMimeData *mimedata) {
 }
 
 bool WorkspacePanel::handleDropEvent(const QMimeData *mimedata) {
-  const GraphMimeType *graphMime = dynamic_cast<const GraphMimeType *>(mimedata);
-  const PanelMimeType *panelMime = dynamic_cast<const PanelMimeType *>(mimedata);
-  const AlgorithmMimeType *algorithmMime = dynamic_cast<const AlgorithmMimeType *>(mimedata);
+  auto* graphMime = qobject_cast<const GraphMimeType *>(mimedata);
+  auto* panelMime = qobject_cast<const PanelMimeType *>(mimedata);
+  auto* algorithmMime = qobject_cast<const AlgorithmMimeType *>(mimedata);
 
   if (graphMime != nullptr && graphMime->graph()) {
     viewGraphSet(graphMime->graph());
@@ -709,7 +709,6 @@ bool WorkspacePanel::handleDropEvent(const QMimeData *mimedata) {
     // Emit swap panels
     emit swapWithPanels(panelMime->panel());
   }
-
   else if (algorithmMime) {
     algorithmMime->run(view()->graph(), this);
   }

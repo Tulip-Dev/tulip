@@ -593,9 +593,7 @@ void SearchWidget::updateEditorWidget() {
 }
 
 void SearchWidget::dragEnterEvent(QDragEnterEvent *dragEv) {
-  const GraphMimeType *mimeType = dynamic_cast<const GraphMimeType *>(dragEv->mimeData());
-
-  if (mimeType != nullptr) {
+  if (dragEv->mimeData()->hasFormat(GRAPH_MIME_TYPE)) {
     QColor color = palette().color(QPalette::Highlight);
     setStyleSheet(QString("#SearchWidget {background: %0;}").arg(color.name()));
     dragEv->acceptProposedAction();
@@ -603,9 +601,7 @@ void SearchWidget::dragEnterEvent(QDragEnterEvent *dragEv) {
 }
 
 void SearchWidget::dragMoveEvent(QDragMoveEvent *dragEv) {
-  const GraphMimeType *mimeType = dynamic_cast<const GraphMimeType *>(dragEv->mimeData());
-
-  if (mimeType != nullptr) {
+  if (dragEv->mimeData()->hasFormat(GRAPH_MIME_TYPE)) {
     dragEv->acceptProposedAction();
   }
 }
@@ -618,15 +614,15 @@ void SearchWidget::dragLeaveEvent(QDragLeaveEvent *) {
 }
 
 void SearchWidget::dropEvent(QDropEvent *dropEv) {
-  const GraphMimeType *mimeType = dynamic_cast<const GraphMimeType *>(dropEv->mimeData());
+  auto* graphMime = qobject_cast<const GraphMimeType *>(dropEv->mimeData());
 
-  if (mimeType != nullptr) {
-    currentGraphChanged(mimeType->graph());
+  if (graphMime!=nullptr) {
+    currentGraphChanged(graphMime->graph());
     if (TulipSettings::isDisplayInDarkMode())
       setStyleSheet("#SearchWidget {background: #323232;}");
     else
       setStyleSheet("#SearchWidget {background: white;}");
-    dropEv->accept();
+    dropEv->acceptProposedAction();
   }
 }
 

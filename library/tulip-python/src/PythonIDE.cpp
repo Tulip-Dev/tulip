@@ -1637,15 +1637,19 @@ void PythonIDE::setGraphsModel(tlp::GraphHierarchiesModel *model) {
 }
 
 void PythonIDE::dragEnterEvent(QDragEnterEvent *dragEv) {
-  const tlp::GraphMimeType *mimeType = dynamic_cast<const tlp::GraphMimeType *>(dragEv->mimeData());
+  if (dragEv->mimeData()->hasFormat(tlp::GRAPH_MIME_TYPE)) {
+    dragEv->acceptProposedAction();
+  }
+}
 
-  if (mimeType != nullptr) {
-    dragEv->accept();
+void PythonIDE::dragMoveEvent(QDragMoveEvent *dragEv) {
+  if (dragEv->mimeData()->hasFormat(tlp::GRAPH_MIME_TYPE)) {
+    dragEv->acceptProposedAction();
   }
 }
 
 void PythonIDE::dropEvent(QDropEvent *dropEv) {
-  const tlp::GraphMimeType *mimeType = dynamic_cast<const tlp::GraphMimeType *>(dropEv->mimeData());
+  auto* mimeType = qobject_cast<const GraphMimeType *>(dropEv->mimeData());
 
   if (mimeType != nullptr) {
     tlp::GraphHierarchiesModel *model =
@@ -1656,7 +1660,7 @@ void PythonIDE::dropEvent(QDropEvent *dropEv) {
       return;
 
     _ui->graphComboBox->selectIndex(graphIndex);
-    dropEv->accept();
+    dropEv->acceptProposedAction();
   }
 }
 
