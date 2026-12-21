@@ -256,7 +256,7 @@ void GlMainWidget::drawInteractors() {
   interactor->draw(this);
 }
 //==================================================
-// QGLWidget slots
+// QOpenGLWidget slots
 //==================================================
 void GlMainWidget::resizeGL(int w, int h) {
 

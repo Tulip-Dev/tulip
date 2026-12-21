@@ -58,7 +58,7 @@ class GlCompositeHierarchyManager;
  * - Selection with pickNodesEdges() and pickGlEntities()
  * - Image output with getImage(), createPicture()
  * - Texture output with createTexture()
- * - others operation on GlScene and QGlWidget
+ * - others operation on GlScene and QOpenGLWidget
  */
 class TLP_QT_SCOPE GlMainWidget : public QOpenGLWidget {
   Q_OBJECT
