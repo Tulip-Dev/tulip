@@ -17,15 +17,7 @@
  *
  */
 
-#include <QApplication>
-#include <QMessageBox>
-#include <QStandardPaths>
-#include <QScreen>
-#include <QWindow>
-#include <QCommandLineParser>
-#include <QJsonDocument>
-#include <QJsonParseError>
-#include <QSurfaceFormat>
+#include <glad/gl.h>
 
 #include <CrashHandling.h>
 
@@ -42,6 +34,16 @@
 #include <tulip/GlMainWidget.h>
 #include <tulip/GlOffscreenRenderer.h>
 #include <tulip/GlTextureManager.h>
+
+#include <QApplication>
+#include <QMessageBox>
+#include <QStandardPaths>
+#include <QScreen>
+#include <QWindow>
+#include <QCommandLineParser>
+#include <QJsonDocument>
+#include <QJsonParseError>
+#include <QSurfaceFormat>
 
 #include "TulipPerspectiveMainWindow.h"
 
@@ -126,13 +128,6 @@ SimplePluginProgressDialog *createProgress(QString &title) {
 }
 
 int main(int argc, char **argv) {
-
-//force Tulip to be an X11 window
-//temporary workaround for systems with Wayland instead of X11.
-//we need to add opengl ES support (replace glew by qt call at least. Huge work...)
-// #ifdef _LINUX
-// qputenv("QT_QPA_PLATFORM", "xcb");
-// #endif
 
   CrashHandling::installCrashHandler();
 
@@ -363,6 +358,7 @@ int main(int argc, char **argv) {
   // to remove a segfault when we close tulip
   GlTextureManager::deleteAllTextures();
   delete GlOffscreenRenderer::getInstance();
+  gladLoaderUnloadGL();
 
   return result;
 }

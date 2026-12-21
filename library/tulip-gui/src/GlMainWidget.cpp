@@ -79,7 +79,7 @@ GlMainWidget::GlMainWidget(QWidget *parent, View *view)
   grabGesture(Qt::SwipeGesture);
   QOpenGLWidget::makeCurrent();
   QSurfaceFormat format;
-  format.setRenderableType(QSurfaceFormat::OpenGL); // Force OpenGL Desktop (jamais OpenGL ES)
+  format.setRenderableType(QSurfaceFormat::OpenGL); // Force OpenGL Desktop
   format.setProfile(QSurfaceFormat::CompatibilityProfile);
   format.setSamples(OpenGlConfigManager::maxNumberOfSamples());
   format.setSwapBehavior(QSurfaceFormat::DoubleBuffer);

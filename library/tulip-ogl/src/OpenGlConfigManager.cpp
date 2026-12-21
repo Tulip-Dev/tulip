@@ -20,7 +20,7 @@
 #include <glad/gl.h>
 
 #include <tulip/OpenGlConfigManager.h>
-#include <tulip/ParallelTools.h>
+
 #include <locale>
 #include <sstream>
 
@@ -38,7 +38,7 @@ void OpenGlConfigManager::initExtensions() {
   if (!_gladIsInit) {
     int version = gladLoaderLoadGL();
     if (version == 0) {
-      tlp::error() << "Erreur : impossible d'initialiser OpenGL via GLAD." << std::endl;
+      tlp::error() << "Error: cannot initialize OpenGL via GLAD." << std::endl;
     }
     else {
       _gladIsInit = true;
@@ -80,9 +80,16 @@ void OpenGlConfigManager::deactivateAntiAliasing() {
 int OpenGlConfigManager::maxNumberOfSamples() {
   static int maxSamples = -1;
 
-  if (maxSamples < 0)
-    glGetIntegerv(GL_MAX_SAMPLES, &maxSamples);
+  if (GLAD_GL_VERSION_3_0 || GLAD_GL_EXT_framebuffer_multisample || GLAD_GL_ARB_framebuffer_object) {
+    if (maxSamples < 0) {
+      GLint val = 0;
+      glGetIntegerv(GL_MAX_SAMPLES, &val);
+      maxSamples = std::min(8, val / 4);
+    }
+  } else {
+    maxSamples = 0;
+  }
 
-  return maxSamples / 4;
+  return maxSamples;
 }
 } // namespace tlp

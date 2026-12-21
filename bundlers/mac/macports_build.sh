@@ -46,8 +46,8 @@ if [ "$TRAVIS_BUILD_THIRDPARTY_ONLY" != "ON" ]; then
   PYTHON_EXECUTABLE_DEFINE="-DPython_EXECUTABLE=${PYTHON_EXECUTABLE}"
 # install Tulip complete build dependencies
   if [ "$TULIP_BUILD_CORE_ONLY" != "ON" ]; then
-    sudo port -N install freetype glew
-    TULIP_GUI_DEFINES="-DZLIB_INCLUDE_DIR=/opt/local/include -DZLIB_LIBRARY_RELEASE=/opt/local/lib/libz.dylib -DGLEW_SHARED_LIBRARY_RELEASE=/opt/local/lib/libGLEW.dylib"
+    sudo port -N install freetype
+    TULIP_GUI_DEFINES="-DZLIB_INCLUDE_DIR=/opt/local/include -DZLIB_LIBRARY_RELEASE=/opt/local/lib/libz.dylib"
     if [ "$Qt5_DIR" != "" ]; then
       CMAKE_PREFIX_PATH_DEFINE="-DCMAKE_PREFIX_PATH=$Qt5_DIR"
     else

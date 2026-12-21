@@ -24,7 +24,6 @@
 #include <tulip/tulipconf.h>
 
 #include <string>
-#include <tulip/tuliphash.h>
 
 #define BUFFER_OFFSET(bytes) (reinterpret_cast<GLubyte *>(bytes))
 
@@ -89,7 +88,6 @@ private:
   static bool _gladIsInit;
   static bool _antialiased;
   static double _openglVersion;
-  // static tlp_hash_map<std::string, bool> _checkedExtensions;
 };
 } // namespace tlp
 

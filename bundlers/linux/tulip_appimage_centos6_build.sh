@@ -31,7 +31,6 @@ fi
 
 # install tulip deps
 yum -y install zlib-devel cppunit-devel
-yum -y install freetype-devel glew-devel
 
 # needed for generating the AppImage
 yum -y install fuse fuse-libs

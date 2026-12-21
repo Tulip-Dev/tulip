@@ -67,7 +67,6 @@ rem Install sip
   pip install sip
 rem install_complete_tulip_build_dependencies
   pacman --noconfirm -S --needed mingw-w64-ucrt-x86_64-freetype
-  pacman --noconfirm -S --needed mingw-w64-ucrt-x86_64-glew
   pacman --noconfirm -S --needed mingw-w64-ucrt-x86_64-qt6-base
 ) else (
   set TULIP_BUILD_DOC=""
