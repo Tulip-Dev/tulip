@@ -21,13 +21,12 @@
 #define SCATTERPLOT2DVIEW_H_
 
 #include <tulip/tuliphash.h>
+#include <glad/gl.h>
 
 #include <tulip/Graph.h>
 #include <tulip/GlMainView.h>
 #include <tulip/BoundingBox.h>
 #include <tulip/Coord.h>
-
-#include <tulip/OpenGlIncludes.h>
 
 #include "../../utils/PluginNames.h"
 

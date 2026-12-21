@@ -17,16 +17,12 @@
  *
  */
 
-#include <GL/glew.h>
+#include <glad/gl.h>
 
 #include <tulip/GlMainWidget.h>
 
-// remove warnings about qt5/glew incompatibility
-// as we do not rely on QOpenGLFunctions for rendering
-#undef __GLEW_H__
 #include <QOpenGLContext>
 #include <QOpenGLFramebufferObject>
-#define __GLEW_H__
 
 #include <QSurfaceFormat>
 
@@ -83,6 +79,8 @@ GlMainWidget::GlMainWidget(QWidget *parent, View *view)
   grabGesture(Qt::SwipeGesture);
   QOpenGLWidget::makeCurrent();
   QSurfaceFormat format;
+  format.setRenderableType(QSurfaceFormat::OpenGL); // Force OpenGL Desktop (jamais OpenGL ES)
+  format.setProfile(QSurfaceFormat::CompatibilityProfile);
   format.setSamples(OpenGlConfigManager::maxNumberOfSamples());
   format.setSwapBehavior(QSurfaceFormat::DoubleBuffer);
   setFormat(format);

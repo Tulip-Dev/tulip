@@ -25,7 +25,7 @@
 #include <png.h>
 #endif
 
-#include <GL/glew.h>
+#include <glad/gl.h>
 
 #include <tulip/GlTextureManager.h>
 #include <tulip/OpenGlConfigManager.h>
@@ -324,9 +324,7 @@ static bool generateTexture(const std::string &filename, const TextureInfo &text
       }
     }
 
-    bool canUseNpotTextures = OpenGlConfigManager::isExtensionSupported("GL_ARB_texture_non_power_of_two");
-
-    if (!canUseNpotTextures) {
+    if (!GLAD_GL_ARB_texture_non_power_of_two) {
       bool formatOk = false;
 
       for (unsigned int i = 1; i <= width; i *= 2) {
@@ -356,9 +354,6 @@ static bool generateTexture(const std::string &filename, const TextureInfo &text
       }
     }
   }
-
-  bool canUseMipmaps = OpenGlConfigManager::isExtensionSupported("GL_ARB_framebuffer_object") ||
-                       OpenGlConfigManager::isExtensionSupported("GL_EXT_framebuffer_object");
 
   GLuint *textureNum = new GLuint[spriteNumber];
 
@@ -426,7 +421,7 @@ static bool generateTexture(const std::string &filename, const TextureInfo &text
 
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
-    if (canUseMipmaps) {
+    if ( GLAD_GL_ARB_framebuffer_object || GLAD_GL_EXT_framebuffer_object) {
       glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
       glGenerateMipmap(GL_TEXTURE_2D);
     } else {

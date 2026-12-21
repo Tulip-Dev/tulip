@@ -20,6 +20,8 @@
 #ifndef GLABSTRACTPOLYGON_H
 #define GLABSTRACTPOLYGON_H
 
+#include <glad/gl.h>
+
 #include <vector>
 
 #include <tulip/Color.h>
@@ -27,7 +29,6 @@
 #include <tulip/Size.h>
 #include <tulip/GlSimpleEntity.h>
 
-#include <tulip/OpenGlIncludes.h>
 
 namespace tlp {
 

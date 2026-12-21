@@ -22,8 +22,7 @@
 
 #ifndef DOXYGEN_NOTFOR_DEVEL
 
-#include <tulip/OpenGlIncludes.h>
-
+#include <glad/gl.h>
 #include "ParallelCoordinatesDrawing.h"
 #include "ParallelCoordinatesGraphProxy.h"
 

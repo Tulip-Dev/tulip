@@ -16,12 +16,12 @@
  * See the GNU General Public License for more details.
  *
  */
-#include <QGraphicsView>
-
-#include <tulip/ViewActionsManager.h>
 #include <tulip/OpenGlConfigManager.h>
+#include <tulip/ViewActionsManager.h>
 #include <tulip/SnapshotDialog.h>
 #include <tulip/TlpQtTools.h>
+
+#include <QGraphicsView>
 
 using namespace tlp;
 

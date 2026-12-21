@@ -20,8 +20,7 @@
 #ifndef Tulip_GLBOX_H
 #define Tulip_GLBOX_H
 
-#include <tulip/OpenGlIncludes.h>
-
+#include <glad/gl.h>
 #include <tulip/Color.h>
 #include <tulip/Size.h>
 #include <tulip/GlSimpleEntity.h>

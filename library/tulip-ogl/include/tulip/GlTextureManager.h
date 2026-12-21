@@ -25,8 +25,7 @@
 #ifndef TULIP_BUILD_GL_TEX_LOADER
 #include <tulip/TulipException.h>
 #endif
-#include <tulip/OpenGlIncludes.h>
-
+#include <glad/gl.h>
 #include <set>
 #include <tulip/tuliphash.h>
 #include <string>

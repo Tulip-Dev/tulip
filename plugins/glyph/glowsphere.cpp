@@ -16,12 +16,14 @@
  * See the GNU General Public License for more details.
  *
  */
+
+#include <glad/gl.h>
+
 #include <tulip/TulipViewSettings.h>
 #include <tulip/Glyph.h>
 #include <tulip/EdgeExtremityGlyph.h>
 #include <tulip/GlGraphRenderingParameters.h>
 #include <tulip/GlGraphInputData.h>
-#include <tulip/OpenGlIncludes.h>
 #include <tulip/AroundTexturedSphere.h>
 
 using namespace std;

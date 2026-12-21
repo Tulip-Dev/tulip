@@ -48,7 +48,6 @@ INSTALL(FILES
   tulip/Glyph.h
   tulip/OcclusionTest.h
   tulip/OpenGlConfigManager.h
-  tulip/OpenGlIncludes.h
 DESTINATION ${TulipIncludeInstallDir}/tulip/
 COMPONENT tulip_ogl_dev
 )

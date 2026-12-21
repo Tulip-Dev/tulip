@@ -17,7 +17,7 @@
  *
  */
 
-#include <GL/glew.h>
+#include <glad/gl.h>
 
 #include <tulip/OpenGlConfigManager.h>
 #include <tulip/ParallelTools.h>
@@ -30,22 +30,18 @@ using namespace std;
 
 namespace tlp {
 
-bool OpenGlConfigManager::_glewIsInit = false;
+bool OpenGlConfigManager::_gladIsInit = false;
 bool OpenGlConfigManager::_antialiased = true;
-tlp_hash_map<std::string, bool> OpenGlConfigManager::_checkedExtensions;
 double OpenGlConfigManager::_openglVersion = 0.0;
 
 void OpenGlConfigManager::initExtensions() {
-  if (!_glewIsInit) {
-    glewExperimental = GL_TRUE;
-    GLenum err = glewInit();
-    if (err != GLEW_OK) {
-      tlp::error() << "Error when initialising GLEW : "
-                << reinterpret_cast<const char*>(glewGetErrorString(err))
-                << " (Code : " << err << ")" << std::endl;
+  if (!_gladIsInit) {
+    int version = gladLoaderLoadGL();
+    if (version == 0) {
+      tlp::error() << "Erreur : impossible d'initialiser OpenGL via GLAD." << std::endl;
     }
     else {
-      _glewIsInit = true;
+      _gladIsInit = true;
       //get opengl version once and for all
       auto glstring = reinterpret_cast<const char *>(glGetString(GL_VERSION));
       if (glstring) {
@@ -67,25 +63,8 @@ string OpenGlConfigManager::getGlslVersionHeader() {
   return "#version 120\n";
 }
 
-bool OpenGlConfigManager::isExtensionSupported(const string &extensionName) {
-  if (!_glewIsInit)
-    return false;
-
-  bool supported = false;
-  TLP_LOCK_SECTION(OpenGlConfigManagerExtensionSupported) {
-    auto it = _checkedExtensions.find(extensionName);
-    if (it == _checkedExtensions.end()) {
-      supported = _checkedExtensions[extensionName] =
-          (glewIsSupported(extensionName.c_str()) == GL_TRUE);
-    } else
-      supported = it->second;
-  }
-  TLP_UNLOCK_SECTION(OpenGlConfigManagerExtensionSupported);
-  return supported;
-}
-
 bool OpenGlConfigManager::hasVertexBufferObject() {
-  return isExtensionSupported("GL_ARB_vertex_buffer_object");
+  return GLAD_GL_ARB_vertex_buffer_object;
 }
 
 void OpenGlConfigManager::activateAntiAliasing() {

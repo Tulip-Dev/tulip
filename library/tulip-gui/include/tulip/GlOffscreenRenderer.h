@@ -21,11 +21,11 @@
 #ifndef GLOFFSCREENRENDERER_H_
 #define GLOFFSCREENRENDERER_H_
 
+#include <glad/gl.h>
+
 #include <tulip/tulipconf.h>
 #include <tulip/Coord.h>
 #include <tulip/GlScene.h>
-
-#include <tulip/OpenGlIncludes.h>
 
 #include <QImage>
 

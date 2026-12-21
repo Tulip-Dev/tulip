@@ -21,8 +21,7 @@
 #ifndef ABSTRACTGLCURVE_H
 #define ABSTRACTGLCURVE_H
 
-#include <tulip/OpenGlIncludes.h>
-
+#include <glad/gl.h>
 #include <tulip/tuliphash.h>
 
 #include <tulip/Color.h>

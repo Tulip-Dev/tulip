@@ -23,8 +23,7 @@
 #ifndef DOXYGEN_NOTFOR_DEVEL
 #include <vector>
 
-#include <tulip/OpenGlIncludes.h>
-
+#include <glad/gl.h>
 #include <tulip/Coord.h>
 #include <tulip/Color.h>
 

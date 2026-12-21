@@ -21,7 +21,7 @@
 #include <windows.h>
 #endif
 
-#include <GL/glew.h>
+#include <glad/gl.h>
 
 #include <tulip/TlpQtTools.h>
 
@@ -198,8 +198,7 @@ public:
     // store icon preview of the loaded texture in the icon pool used by the Tulip spreadsheet view
     addIconToPool(qFilename, QIcon(QPixmap::fromImage(image)));
 
-    bool canUseMipmaps = OpenGlConfigManager::isExtensionSupported("GL_ARB_framebuffer_object") ||
-                         OpenGlConfigManager::isExtensionSupported("GL_EXT_framebuffer_object");
+    bool canUseMipmaps = GLAD_GL_ARB_framebuffer_object || GLAD_GL_EXT_framebuffer_object;
 
     unsigned int width = image.width();
     unsigned int height = image.height();

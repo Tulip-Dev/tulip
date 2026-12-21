@@ -17,7 +17,7 @@
  *
  */
 
-#include <GL/glew.h>
+#include <glad/gl.h>
 #include <tulip/AbstractGlCurve.h>
 #include <tulip/GlTextureManager.h>
 #include <tulip/Curves.h>
@@ -714,9 +714,7 @@ void AbstractGlCurve::drawCurve(std::vector<Coord> &controlPoints, const Color &
     curveShaderProgram = curveShaderProgramNormal;
   }
 
-  static bool canUseFloatTextures = OpenGlConfigManager::isExtensionSupported("GL_ARB_texture_float");
-
-  if (curveShaderProgram != nullptr && canUseFloatTextures && renderMode != GL_SELECT) {
+  if (curveShaderProgram != nullptr && GLAD_GL_ARB_texture_float && renderMode != GL_SELECT) {
 
     static bool vboOk = OpenGlConfigManager::hasVertexBufferObject();
 

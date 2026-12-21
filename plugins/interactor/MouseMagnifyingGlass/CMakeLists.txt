@@ -11,6 +11,6 @@ MouseMagnifyingGlassResource.qrc
 ADD_LIBRARY(MouseMagnifyingGlass-${Tulip_VERSION} SHARED ${LIB_SRCS} ${LIB_RCC_SRCS})
 TARGET_LINK_LIBRARIES(MouseMagnifyingGlass-${Tulip_VERSION}
     PUBLIC ${LibTulipCoreName} ${LibTulipOGLName} ${LibTulipGUIName}
-    INTERFACE OpenGL::GL GLEW::GLEW)
+    INTERFACE OpenGL::GL)
 
 TULIP_INSTALL_PLUGIN(MouseMagnifyingGlass-${Tulip_VERSION} ${TulipInteractorPluginsInstallDir})

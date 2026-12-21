@@ -20,6 +20,7 @@
 #ifndef HISTOGRAMVIEW_H_
 #define HISTOGRAMVIEW_H_
 
+#include <glad/gl.h>
 #include <tulip/GlMainView.h>
 
 #include <vector>
@@ -28,7 +29,6 @@
 #include "../../utils/PluginNames.h"
 #include "Histogram.h"
 
-#include <tulip/OpenGlIncludes.h>
 
 class QGraphicsProxyWidget;
 

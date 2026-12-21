@@ -27,8 +27,7 @@
 #include <tulip/Size.h>
 #include <tulip/Matrix.h>
 
-#include <tulip/OpenGlIncludes.h>
-
+#include <glad/gl.h>
 namespace tlp {
 
 struct BoundingBox;

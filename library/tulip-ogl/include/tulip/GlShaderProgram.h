@@ -21,8 +21,7 @@
 #ifndef GL_SHADER_PROGRAM
 #define GL_SHADER_PROGRAM
 
-#include <tulip/OpenGlIncludes.h>
-
+#include <glad/gl.h>
 #include <string>
 #include <vector>
 

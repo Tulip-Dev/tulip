@@ -17,7 +17,7 @@
  *
  */
 
-#include <GL/glew.h>
+#include <glad/gl.h>
 
 #include <algorithm>
 
@@ -233,8 +233,7 @@ void GlShaderProgram::deactivate() {
 }
 
 bool GlShaderProgram::shaderProgramsSupported() {
-  return OpenGlConfigManager::isExtensionSupported("GL_ARB_vertex_shader") &&
-          OpenGlConfigManager::isExtensionSupported("GL_ARB_fragment_shader");
+  return GLAD_GL_ARB_vertex_shader && GLAD_GL_ARB_fragment_shader;
 }
 
 bool GlShaderProgram::geometryShaderSupported() {
@@ -245,8 +244,7 @@ bool GlShaderProgram::geometryShaderSupported() {
 #else
   // GL_EXT_geometry_shader4 no more present on modern Linux (at least) but integrated in OpenGL>=3.2
   //so move to GLSL 1.50 geometry shaders
-  return ((OpenGlConfigManager::getOpenGLVersion() >= 3.2) ||
-          (OpenGlConfigManager::isExtensionSupported("GL_EXT_geometry_shader4")));
+  return (OpenGlConfigManager::getOpenGLVersion() >= 3.2);
 #endif
 }
 

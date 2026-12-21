@@ -17,7 +17,7 @@
  *
  */
 #include <tulip/tuliphash.h>
-#include <GL/glew.h>
+#include <glad/gl.h>
 
 #include <tulip/BoundingBox.h>
 #include <tulip/Glyph.h>

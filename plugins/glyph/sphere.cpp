@@ -16,7 +16,7 @@
  * See the GNU General Public License for more details.
  *
  */
-#include <GL/glew.h>
+#include <glad/gl.h>
 
 #include <iostream>
 

@@ -17,18 +17,18 @@
  *
  */
 
-#include <QMouseEvent>
-
-#include <tulip/Graph.h>
-#include <tulip/LayoutProperty.h>
-#include <tulip/ColorProperty.h>
+#include <tulip/MouseEdgeBuilder.h>
 #include <tulip/GlMainWidget.h>
 #include <tulip/GlMainView.h>
 #include <tulip/GlTools.h>
 #include <tulip/GlLine.h>
+#include <tulip/Graph.h>
+#include <tulip/LayoutProperty.h>
+#include <tulip/ColorProperty.h>
 #include <tulip/GlGraphComposite.h>
-#include <tulip/MouseEdgeBuilder.h>
 #include <tulip/Camera.h>
+
+#include <QMouseEvent>
 
 using namespace std;
 using namespace tlp;
