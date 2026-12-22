@@ -22,7 +22,6 @@
 
 #ifndef DOXYGEN_NOTFOR_DEVEL
 
-#include <glad/gl.h>
 #include "ParallelCoordinatesDrawing.h"
 #include "ParallelCoordinatesGraphProxy.h"
 

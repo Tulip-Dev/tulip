@@ -79,17 +79,21 @@ void OpenGlConfigManager::deactivateAntiAliasing() {
 
 int OpenGlConfigManager::maxNumberOfSamples() {
   static int maxSamples = -1;
+  if (maxSamples >= 0) {
+    return maxSamples;
+  }
+
+  if (!_gladIsInit) {
+    return 4;
+  }
 
   if (GLAD_GL_VERSION_3_0 || GLAD_GL_EXT_framebuffer_multisample || GLAD_GL_ARB_framebuffer_object) {
-    if (maxSamples < 0) {
-      GLint val = 0;
-      glGetIntegerv(GL_MAX_SAMPLES, &val);
-      maxSamples = std::min(8, val / 4);
-    }
+    GLint val = 0;
+    glGetIntegerv(GL_MAX_SAMPLES, &val);
+    maxSamples = std::min(8, val / 4);
   } else {
     maxSamples = 0;
   }
-
   return maxSamples;
 }
 } // namespace tlp

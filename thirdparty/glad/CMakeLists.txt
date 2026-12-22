@@ -1,0 +1,17 @@
+add_library(glad STATIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/gl.c
+)
+
+target_include_directories(glad PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+    $<INSTALL_INTERFACE:${TulipIncludeInstallDir}/tulip/>
+)
+
+if(UNIX)
+    target_link_libraries(glad PUBLIC ${CMAKE_DL_LIBS})
+endif()
+set_target_properties(glad PROPERTIES POSITION_INDEPENDENT_CODE ON)
+INSTALL(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/include/
+    DESTINATION ${TulipIncludeInstallDir}/tulip/
+    COMPONENT tulip_ogl_dev
+)

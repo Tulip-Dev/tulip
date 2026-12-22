@@ -20,7 +20,6 @@
 #ifndef HISTOGRAMVIEW_H_
 #define HISTOGRAMVIEW_H_
 
-#include <glad/gl.h>
 #include <tulip/GlMainView.h>
 
 #include <vector>

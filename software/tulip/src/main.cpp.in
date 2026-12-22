@@ -138,6 +138,7 @@ int main(int argc, char **argv) {
   defaultFormat.setRenderableType(QSurfaceFormat::OpenGL);
   defaultFormat.setProfile(QSurfaceFormat::CompatibilityProfile);
   defaultFormat.setSwapBehavior(QSurfaceFormat::DoubleBuffer);
+  defaultFormat.setSamples(4);
   QSurfaceFormat::setDefaultFormat(defaultFormat);
 
   QApplication tulip(argc, argv);

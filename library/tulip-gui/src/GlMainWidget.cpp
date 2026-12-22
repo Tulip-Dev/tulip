@@ -77,16 +77,12 @@ GlMainWidget::GlMainWidget(QWidget *parent, View *view)
   grabGesture(Qt::PinchGesture);
   grabGesture(Qt::PanGesture);
   grabGesture(Qt::SwipeGesture);
-  QOpenGLWidget::makeCurrent();
   QSurfaceFormat format;
   format.setRenderableType(QSurfaceFormat::OpenGL); // Force OpenGL Desktop
   format.setProfile(QSurfaceFormat::CompatibilityProfile);
-  format.setSamples(OpenGlConfigManager::maxNumberOfSamples());
   format.setSwapBehavior(QSurfaceFormat::DoubleBuffer);
   setFormat(format);
   getScene()->setViewOrtho(TulipSettings::isViewOrtho());
-  OpenGlConfigManager::initExtensions();
-  QOpenGLWidget::doneCurrent();
   // To ensure devicePixelRatio() returned value is 'correct',
   // we get it from the host window system ancestor, if there is one;
   // if not, we get the value from the main window.
@@ -124,6 +120,7 @@ void GlMainWidget::createFramebuffers(int width, int height) {
 
   if (!glFrameBuf || glFrameBuf->size().width() != width || glFrameBuf->size().height() != height) {
     makeCurrent();
+    OpenGlConfigManager::initExtensions();
     deleteFramebuffers();
     QOpenGLFramebufferObjectFormat fboFormat;
     fboFormat.setAttachment(QOpenGLFramebufferObject::CombinedDepthStencil);

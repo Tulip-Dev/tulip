@@ -21,7 +21,6 @@
 #define SCATTERPLOT2DVIEW_H_
 
 #include <tulip/tuliphash.h>
-#include <glad/gl.h>
 
 #include <tulip/Graph.h>
 #include <tulip/GlMainView.h>
