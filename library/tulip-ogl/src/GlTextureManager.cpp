@@ -324,7 +324,7 @@ static bool generateTexture(const std::string &filename, const TextureInfo &text
       }
     }
 
-    if (!GLAD_GL_ARB_texture_non_power_of_two) {
+    if (!GLAD_GL_VERSION_2_0 && !GLAD_GL_ARB_texture_non_power_of_two) {
       bool formatOk = false;
 
       for (unsigned int i = 1; i <= width; i *= 2) {
@@ -421,7 +421,7 @@ static bool generateTexture(const std::string &filename, const TextureInfo &text
 
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
-    if ( GLAD_GL_ARB_framebuffer_object || GLAD_GL_EXT_framebuffer_object) {
+    if (GLAD_GL_VERSION_3_0 || GLAD_GL_ARB_framebuffer_object || GLAD_GL_EXT_framebuffer_object) {
       glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
       glGenerateMipmap(GL_TEXTURE_2D);
     } else {

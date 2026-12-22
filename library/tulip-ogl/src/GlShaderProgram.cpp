@@ -233,7 +233,7 @@ void GlShaderProgram::deactivate() {
 }
 
 bool GlShaderProgram::shaderProgramsSupported() {
-  return GLAD_GL_ARB_vertex_shader && GLAD_GL_ARB_fragment_shader;
+  return GLAD_GL_VERSION_2_0 || (GLAD_GL_ARB_vertex_shader && GLAD_GL_ARB_fragment_shader);
 }
 
 bool GlShaderProgram::geometryShaderSupported() {

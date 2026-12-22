@@ -56,7 +56,7 @@ string OpenGlConfigManager::getGlslVersionHeader() {
 }
 
 bool OpenGlConfigManager::hasVertexBufferObject() {
-  return GLAD_GL_ARB_vertex_buffer_object;
+  return GLAD_GL_VERSION_1_5 || GLAD_GL_ARB_vertex_buffer_object;
 }
 
 void OpenGlConfigManager::activateAntiAliasing() {

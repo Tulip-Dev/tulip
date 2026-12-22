@@ -714,7 +714,7 @@ void AbstractGlCurve::drawCurve(std::vector<Coord> &controlPoints, const Color &
     curveShaderProgram = curveShaderProgramNormal;
   }
 
-  if (curveShaderProgram != nullptr && GLAD_GL_ARB_texture_float && renderMode != GL_SELECT) {
+  if (curveShaderProgram != nullptr && (GLAD_GL_VERSION_3_0 || GLAD_GL_ARB_texture_float) && renderMode != GL_SELECT) {
 
     static bool vboOk = OpenGlConfigManager::hasVertexBufferObject();
 

@@ -157,9 +157,11 @@ void MouseMagnifyingGlassInteractorComponent::generateMagnifyingGlassTexture(
 
   bool antialiased = false;
 
-  if (QOpenGLFramebufferObject::hasOpenGLFramebufferBlit() && (GLAD_GL_ARB_framebuffer_object || GLAD_GL_EXT_framebuffer_multisample)) {
+  if (QOpenGLFramebufferObject::hasOpenGLFramebufferBlit() &&
+      (GLAD_GL_VERSION_3_0 || GLAD_GL_ARB_framebuffer_object || GLAD_GL_EXT_framebuffer_multisample)) {
     antialiased = true;
   }
+
 
   int fboSize = int(radius * 2);
 
