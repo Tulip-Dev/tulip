@@ -43,8 +43,7 @@ using namespace std;
 
 namespace tlp {
 
-#if defined(__APPLE__)
-// needed to fix OpenGL selection failure on MACOS since Qt 5.10
+// needed to fix OpenGL selection failure
 class GlBufferBinder {
   QOpenGLFramebufferObject *glFrameBuf;
 
@@ -60,9 +59,6 @@ public:
 };
 
 #define GL_BIND_BUFFER(glbuf) GlBufferBinder _glbb(glbuf)
-#else
-#define GL_BIND_BUFFER(glbuf)
-#endif
 
 bool GlMainWidget::inRendering = false;
 

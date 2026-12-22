@@ -21,9 +21,6 @@
 
 #include <tulip/OpenGlConfigManager.h>
 
-#include <locale>
-#include <sstream>
-
 //====================================================
 
 using namespace std;
@@ -43,12 +40,7 @@ void OpenGlConfigManager::initExtensions() {
     else {
       _gladIsInit = true;
       //get opengl version once and for all
-      auto glstring = reinterpret_cast<const char *>(glGetString(GL_VERSION));
-      if (glstring) {
-        std::istringstream iss(glstring);
-        iss.imbue(std::locale::classic());
-        iss >> _openglVersion;
-      }
+      _openglVersion = GLAD_VERSION_MAJOR(version) + GLAD_VERSION_MINOR(version) / 10.0;
     }
   }
 }

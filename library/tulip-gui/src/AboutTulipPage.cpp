@@ -24,6 +24,7 @@
 #if defined(__clang__)
 #pragma clang diagnostic pop
 #endif
+
 #include <ogdf/basic/internal/config.h>
 #include <tulip/AboutTulipPage.h>
 #include <tulip/TlpQtTools.h>
