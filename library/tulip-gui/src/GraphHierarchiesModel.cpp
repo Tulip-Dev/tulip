@@ -592,12 +592,11 @@ void GraphHierarchiesModel::graphImported(tlp::Graph *g) {
       g, Perspective::instance() ? Perspective::instance()->mainWindow() : nullptr);
 
   _graphs.push_back(g);
+  endInsertRows();
+  initIndexCache(g);
 
   if (_graphs.size() == 1)
     setCurrentGraph(g);
-
-  endInsertRows();
-  initIndexCache(g);
 
   // listen events on the whole hierarchy
   // in order to keep track of subgraphs names, number of nodes and edges
