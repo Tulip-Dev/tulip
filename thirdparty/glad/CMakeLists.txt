@@ -1,4 +1,4 @@
-add_library(glad SHARED
+ADD_LIBRARY(glad SHARED
     ${CMAKE_CURRENT_SOURCE_DIR}/src/gl.c
 )
 
@@ -7,9 +7,9 @@ target_include_directories(glad PUBLIC
     $<INSTALL_INTERFACE:${TulipIncludeInstallDir}/tulip/>
 )
 
-if(UNIX)
+IF(UNIX)
     target_link_libraries(glad PUBLIC ${CMAKE_DL_LIBS})
-endif()
+ENDIF(UNIX)
 set_target_properties(glad PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 INSTALL(TARGETS glad
