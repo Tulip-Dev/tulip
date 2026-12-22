@@ -17,15 +17,13 @@
  *
  */
 
-#include <glad/gl.h>
+#include <tulip/GlOffscreenRenderer.h>
 
 #include <QOpenGLContext>
 #include <QOpenGLFramebufferObject>
-
 #include <QOffscreenSurface>
 
 #include <tulip/Camera.h>
-#include <tulip/GlOffscreenRenderer.h>
 #include <tulip/GlMainWidget.h>
 #include <tulip/GlVertexArrayManager.h>
 #include <tulip/GlGraphComposite.h>

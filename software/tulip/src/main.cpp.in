@@ -17,8 +17,6 @@
  *
  */
 
-#include <glad/gl.h>
-
 #include <CrashHandling.h>
 
 #include <tulip/TulipException.h>
@@ -34,6 +32,7 @@
 #include <tulip/GlMainWidget.h>
 #include <tulip/GlOffscreenRenderer.h>
 #include <tulip/GlTextureManager.h>
+#include <tulip/OpenGlConfigManager.h>
 
 #include <QApplication>
 #include <QMessageBox>
@@ -359,7 +358,6 @@ int main(int argc, char **argv) {
   // to remove a segfault when we close tulip
   GlTextureManager::deleteAllTextures();
   delete GlOffscreenRenderer::getInstance();
-  gladLoaderUnloadGL();
-
+  tlp::OpenGlConfigManager::terminate();
   return result;
 }

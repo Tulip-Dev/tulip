@@ -42,6 +42,7 @@ public:
   static double getOpenGLVersion();
 
   static void initExtensions();
+  static void terminate();
 
   static std::string getGlslVersionHeader();
 

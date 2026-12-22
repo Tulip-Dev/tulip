@@ -17,8 +17,6 @@
  *
  */
 
-#include <glad/gl.h>
-
 #include <tulip/GlMainWidget.h>
 
 #include <QOpenGLContext>

@@ -21,14 +21,14 @@
 #include <windows.h>
 #endif
 
-#include <glad/gl.h>
-
+#include <tulip/GlTextureManager.h>
+#include <tulip/OpenGlConfigManager.h>
 #include <tulip/TlpQtTools.h>
-
-#include <iostream>
 #include <tulip/tuliphash.h>
 
 #include <QColorDialog>
+#include <QOpenGLContext>
+#include <QOpenGLFunctions>
 #include <QMetaEnum>
 #include <QApplication>
 #include <QDir>
@@ -52,8 +52,6 @@
 #include <tulip/PluginLister.h>
 #include <tulip/GlyphManager.h>
 #include <tulip/EdgeExtremityGlyphManager.h>
-#include <tulip/OpenGlConfigManager.h>
-#include <tulip/GlTextureManager.h>
 #include <tulip/PythonIDEInterface.h>
 #include <tulip/TulipItemEditorCreators.h>
 #include <tulip/GlOffscreenRenderer.h>
@@ -170,12 +168,18 @@ void clearRegisteredTextureFiles() {
   _texFiles.clear();
 }
 
-// we define a specific GlTextureLoader allowing to load a GlTexture
-// from a QImage
+// we define a specific GlTextureLoader allowing to load a GlTexture from a QImage
 class GlTextureFromQImageLoader : public GlTextureLoader {
 public:
   // redefine the inherited method
   bool loadTexture(const std::string &filename, GlTexture &glTexture) override {
+    QOpenGLContext *ctx = QOpenGLContext::currentContext();
+    if (!ctx) {
+      tlp::warning() << "Error when loading texture: no current OpenGL context" << std::endl;
+      return false;
+    }
+    QOpenGLFunctions *glFuncs = ctx->functions();
+
     QString qFilename = tlpStringToQString(filename);
     QImage image(qFilename);
     if (image.isNull()) {
@@ -195,10 +199,12 @@ public:
       return false;
     }
 
-    // store icon preview of the loaded texture in the icon pool used by the Tulip spreadsheet view
+           // store icon preview of the loaded texture in the icon pool used by the Tulip spreadsheet view
     addIconToPool(qFilename, QIcon(QPixmap::fromImage(image)));
 
-    bool canUseMipmaps = GLAD_GL_ARB_framebuffer_object || GLAD_GL_EXT_framebuffer_object;
+    bool canUseMipmaps = (ctx->format().majorVersion() >= 3) ||
+                         ctx->hasExtension("GL_ARB_framebuffer_object") ||
+                         ctx->hasExtension("GL_EXT_framebuffer_object");
 
     unsigned int width = image.width();
     unsigned int height = image.height();
@@ -206,18 +212,8 @@ public:
     bool isSprite = false;
 
     if (width != height) {
-      bool widthPowerOfTwo = false;
-      bool heightPowerOfTwo = false;
-
-      for (unsigned int i = 1; i <= width; i *= 2) {
-        if (i == width)
-          widthPowerOfTwo = true;
-      }
-
-      for (unsigned int i = 1; i <= height; i *= 2) {
-        if (i == height)
-          heightPowerOfTwo = true;
-      }
+      bool widthPowerOfTwo = (width & (width - 1)) == 0;
+      bool heightPowerOfTwo = (height & (height - 1)) == 0;
 
       if (widthPowerOfTwo && heightPowerOfTwo) {
         isSprite = true;
@@ -236,7 +232,7 @@ public:
 
     GLuint *textureNum = new GLuint[spriteNumber];
 
-#if (QT_VERSION > QT_VERSION_CHECK(6,9,0))
+#if (QT_VERSION > QT_VERSION_CHECK(6, 9, 0))
     image = image.flipped();
 #else
     image = image.mirrored();
@@ -249,27 +245,25 @@ public:
     glTexture.spriteNumber = spriteNumber;
     glTexture.id = new GLuint[spriteNumber];
 
-    glGenTextures(spriteNumber, textureNum);
+    glFuncs->glGenTextures(spriteNumber, textureNum);
 
-    glEnable(GL_TEXTURE_2D);
+    glFuncs->glEnable(GL_TEXTURE_2D);
 
     if (!isSprite) {
-      glBindTexture(GL_TEXTURE_2D, textureNum[0]);
+      glFuncs->glBindTexture(GL_TEXTURE_2D, textureNum[0]);
 
       glTexture.id[0] = textureNum[0];
 
-      int glFmt = image.hasAlphaChannel() ? GL_RGBA : GL_RGB;
+      glFuncs->glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE,
+                            image.constBits());
 
-      glTexImage2D(GL_TEXTURE_2D, 0, glFmt, width, height, 0, glFmt, GL_UNSIGNED_BYTE,
-                   image.constBits());
-
-      glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+      glFuncs->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
       if (canUseMipmaps) {
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
-        glGenerateMipmap(GL_TEXTURE_2D);
+        glFuncs->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+        glFuncs->glGenerateMipmap(GL_TEXTURE_2D);
       } else {
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+        glFuncs->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
       }
 
     } else {
@@ -295,21 +289,20 @@ public:
       height = images[0].height();
 
       for (int i = 0; i < spriteNumber; i++) {
-        glBindTexture(GL_TEXTURE_2D, textureNum[i]);
+        glFuncs->glBindTexture(GL_TEXTURE_2D, textureNum[i]);
 
         glTexture.id[i] = textureNum[i];
 
-        int GLFmt = images[i].hasAlphaChannel() ? GL_RGBA : GL_RGB;
-        glTexImage2D(GL_TEXTURE_2D, 0, GLFmt, width, height, 0, GLFmt, GL_UNSIGNED_BYTE,
-                     images[i].bits());
+        glFuncs->glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE,
+                              images[i].constBits());
 
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+        glFuncs->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
         if (canUseMipmaps) {
-          glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
-          glGenerateMipmap(GL_TEXTURE_2D);
+          glFuncs->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+          glFuncs->glGenerateMipmap(GL_TEXTURE_2D);
         } else {
-          glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+          glFuncs->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
         }
       }
 
@@ -318,11 +311,12 @@ public:
 
     delete[] textureNum;
 
-    glDisable(GL_TEXTURE_2D);
+    glFuncs->glDisable(GL_TEXTURE_2D);
 
     return true;
   }
 };
+
 
 void initTulipSoftware(tlp::PluginLoader *loader) {
 
@@ -368,15 +362,20 @@ void initTulipSoftware(tlp::PluginLoader *loader) {
   tlp::GlyphManager::loadGlyphPlugins();
   tlp::EdgeExtremityGlyphManager::loadGlyphPlugins();
 
-  // Explicitly create a shared OpenGL context to
-  // ensure it is initialized before using it
+         // Explicitly create a shared OpenGL context to
+         // ensure it is initialized before using it
   if (GlOffscreenRenderer::getInstance()->isValid()) {
     GlOffscreenRenderer::getInstance()->makeOpenGLContextCurrent();
-    auto renderer = reinterpret_cast<const char *>(glGetString(GL_RENDERER));
-    if (renderer && std::string(renderer).find("Mesa Intel(R) HD Graphics") == 0)
-      // workaround for GL_SELECT rendering crash (Tulip bugs #813)
-      // when using the Mesa crocus driver for legacy Intel GPUs
-      qputenv("DRAW_USE_LLVM", "0");
+    OpenGlConfigManager::initExtensions();
+    auto ctx = QOpenGLContext::currentContext();
+    if (ctx) {
+      auto renderer = reinterpret_cast<const char *>(ctx->functions()->glGetString(GL_RENDERER));
+      if (renderer && std::string(renderer).find("Mesa Intel(R) HD Graphics") == 0) {
+        // workaround for GL_SELECT rendering crash (Tulip bugs #813)
+        // when using the Mesa crocus driver for legacy Intel GPUs
+        qputenv("DRAW_USE_LLVM", "0");
+      }
+    }
     GlOffscreenRenderer::getInstance()->doneOpenGLContextCurrent();
   }
 }

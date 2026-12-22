@@ -32,9 +32,9 @@ UNSET(${QT}DBus_DIR CACHE)
 
 #new way of detecting Qt6
 IF(APPLE)
-find_package(Qt6 REQUIRED COMPONENTS Widgets Network OpenGLWidgets PrintSupport DBus)
+find_package(Qt6 REQUIRED COMPONENTS Widgets Network OpenGL OpenGLWidgets PrintSupport DBus)
 ELSE(APPLE)
-find_package(Qt6 REQUIRED COMPONENTS Widgets Network OpenGLWidgets )
+find_package(Qt6 REQUIRED COMPONENTS Widgets Network OpenGL OpenGLWidgets )
 ENDIF(APPLE)
 #old way of detecting Qt6
 # FIND_PACKAGE(${QT}Widgets ${QT_MIN} REQUIRED)
@@ -44,7 +44,7 @@ ENDIF(APPLE)
   # FIND_PACKAGE(Qt6Core5Compat ${QT_MIN} REQUIRED)
   # FIND_PACKAGE(Qt6OpenGLWidgets ${QT_MIN} REQUIRED)
   # SET(QT6_LIBRARIES ${Qt6Core5Compat_LIBRARIES} ${Qt6OpenGLWidgets_LIBRARIES})
-  SET(QT6_LIBRARIES ${Qt6OpenGLWidgets_LIBRARIES})
+  # SET(QT6_LIBRARIES Qt6::OpenGLWidgets Qt6::OpenGL)
 #ENDIF()
 
 SET(QT_FULL_VERSION ${${QT}Widgets_VERSION})
@@ -90,7 +90,7 @@ ELSE()
   ENDIF()
 ENDIF()
 
-SET(QT_LIBRARIES ${${QT}Widgets_LIBRARIES} ${${QT}Network_LIBRARIES} ${QT6_LIBRARIES})
+SET(QT_LIBRARIES ${${QT}Widgets_LIBRARIES} ${${QT}Network_LIBRARIES} Qt6::OpenGLWidgets Qt6::OpenGL)
 
 GET_FILENAME_COMPONENT(QT_CMAKE_DIR "${${QT}Core_DIR}" DIRECTORY)
 

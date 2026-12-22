@@ -82,6 +82,10 @@ IF(TULIP_BUILD_GL_TEX_LOADER)
   SET(JPEG_AND_PNG_LIBRARIES ${JPEG_LIBRARIES} ${PNG_LIBRARIES})
 ENDIF(TULIP_BUILD_GL_TEX_LOADER)
 
+if(WIN32)
+  target_link_options(${LibTulipOGLName} PRIVATE "-Wl,--export-all-symbols")
+endif()
+target_include_directories(${LibTulipOGLName} PUBLIC ${CMAKE_SOURCE_DIR}/thirdparty/glad/include)
 TARGET_LINK_LIBRARIES(${LibTulipOGLName} PUBLIC ${FTGLLibrary}
                       ${LibTulipCoreName}
                       ${FREETYPE_LIBRARIES}

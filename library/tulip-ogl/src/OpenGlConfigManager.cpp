@@ -45,6 +45,13 @@ void OpenGlConfigManager::initExtensions() {
   }
 }
 
+void OpenGlConfigManager::terminate() {
+  if (_gladIsInit) {
+    gladLoaderUnloadGL();
+    _gladIsInit = false;
+  }
+}
+
 double OpenGlConfigManager::getOpenGLVersion() {
   return _openglVersion;
 }
