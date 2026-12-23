@@ -105,7 +105,6 @@ ELSE (FTGL_INCLUDE_DIR AND FTGL_LIBRARIES)
    
    IF (APPLE_NATIVE_GL)
       INCLUDE(CheckCXXSourceCompiles)
-      SET(CMAKE_REQUIRED_INCLUDES ${OPENGL_INCLUDE_DIR})
       SET(CMAKE_REQUIRED_LIBRARIES ${OPENGL_gl_LIBRARY} ${OPENGL_glu_LIBRARY})
       CHECK_CXX_SOURCE_COMPILES( "
            #include <OpenGL/glu.h>
@@ -156,7 +155,7 @@ ELSE (FTGL_INCLUDE_DIR AND FTGL_LIBRARIES)
    ENDIF (APPLE_NATIVE_GL)
 
    EXECUTE_PROCESS(                                    
-      COMMAND ./configure ${FTLG_GLU_FLAGS} --prefix=${VISUS_BINARY_DIR} --with-freetype-prefix=${FREETYPE2_FT_CONFIG} --with-gl-inc=${OPENGL_INCLUDE_DIR} --with-gl-lib=${OPENGL_gl_LIBRARY} --enable-shared=yes
+      COMMAND ./configure ${FTLG_GLU_FLAGS} --prefix=${VISUS_BINARY_DIR} --with-freetype-prefix=${FREETYPE2_FT_CONFIG} --with-gl-lib=${OPENGL_gl_LIBRARY} --enable-shared=yes
       WORKING_DIRECTORY ${VISUS_EXTLIBS}/FTGL/unix  
    )
 
