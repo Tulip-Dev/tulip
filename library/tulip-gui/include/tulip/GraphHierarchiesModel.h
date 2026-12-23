@@ -52,7 +52,8 @@ public:
   bool needsSaving();
 
   explicit GraphHierarchiesModel(QObject *parent = nullptr);
-  GraphHierarchiesModel(const GraphHierarchiesModel &);
+  GraphHierarchiesModel(const GraphHierarchiesModel &) = delete;
+  GraphHierarchiesModel operator=(const GraphHierarchiesModel &) = delete;
   ~GraphHierarchiesModel() override;
 
   // Allows the model to behave like a list and to be iterable
@@ -124,6 +125,7 @@ public slots:
 
 private:
   QSet<const Graph *> _graphsChanged;
+  bool _deletingSubGraph;
 };
 } // namespace tlp
 

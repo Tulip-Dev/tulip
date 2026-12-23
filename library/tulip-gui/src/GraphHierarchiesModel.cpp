@@ -211,15 +211,7 @@ static void restoreTextureFilesFromProject(tlp::Graph *g, tlp::TulipProject *pro
 }
 
 GraphHierarchiesModel::GraphHierarchiesModel(QObject *parent)
-    : TulipModel(parent), tlp::ImportGraphObserver(), _currentGraph(nullptr) {}
-
-GraphHierarchiesModel::GraphHierarchiesModel(const GraphHierarchiesModel &copy)
-    : TulipModel(copy.QObject::parent()), tlp::Observable(), tlp::ImportGraphObserver() {
-  for (int i = 0; i < copy.size(); ++i)
-    graphImported(copy[i]);
-
-  _currentGraph = nullptr;
-}
+    : TulipModel(parent), tlp::ImportGraphObserver(), _currentGraph(nullptr),_deletingSubGraph(false) {}
 
 GraphHierarchiesModel::~GraphHierarchiesModel() {
   qDeleteAll(_saveNeeded);
@@ -648,6 +640,10 @@ void GraphHierarchiesModel::treatEvent(const Event &e) {
       emit currentGraphChanged(_currentGraph);
     }
     endRemoveRows();
+  } else if (e.type() == Event::TLP_DELETE) {
+    _deletingSubGraph = true;
+    _graphsChanged.remove(g);
+    _indexCache.remove(g);
   } else if (e.type() == Event::TLP_MODIFICATION) {
     const GraphEvent *ge = dynamic_cast<const tlp::GraphEvent *>(&e);
 
@@ -661,16 +657,13 @@ void GraphHierarchiesModel::treatEvent(const Event &e) {
         if (ge->getGraph() != ge->getGraph()->getRoot()) {
           return;
         }
-
         const Graph *sg = ge->getSubGraph();
-
+        if (sg == nullptr || sg->getSuperGraph() == sg || !_graphs.contains(sg->getRoot())) {
+          return;
+        }
+        _deletingSubGraph = false;
         parentGraph = sg->getSuperGraph();
-
-#ifndef NDEBUG
-        QModelIndex parentIndex = indexOf(parentGraph);
-
-        assert(parentIndex.isValid());
-#endif
+        assert(indexOf(parentGraph).isValid());
 
         // update index cache for subgraphs of parent graph and added subgraphs
         int i = 0;
@@ -690,6 +683,8 @@ void GraphHierarchiesModel::treatEvent(const Event &e) {
         // in order to update associated tree views, displaying the graphs hierarchies,
         // when the treatEvents method is called
         _graphsChanged.insert(parentGraph);
+        emit layoutAboutToBeChanged();
+        emit layoutChanged();
 
       } else if (ge->getType() == GraphEvent::TLP_BEFORE_DEL_DESCENDANTGRAPH) {
         // that event must only be treated on a root graph
@@ -729,19 +724,18 @@ void GraphHierarchiesModel::treatEvent(const Event &e) {
         _indexCache.remove(sg);
         endRemoveRows();
 
-        // insert the parent graph in the graphs changed set
-        // in order to update associated tree views, displaying the graphs hierarchies,
-        // when the treatEvents method is called
-        _graphsChanged.insert(parentGraph);
-
         // remove the subgraph from the graphs changed set
         // as no update will be required for it in the associated tree views
         _graphsChanged.remove(sg);
+        _deletingSubGraph = false;
+
 
         if (currentGraph() == sg) {
           setCurrentGraph(parentGraph);
-          setCurrentGraph(parentGraph);
         }
+
+        QModelIndex parentEdgesIndex = parentIndex.sibling(parentIndex.row(), EDGES_SECTION);
+        emit dataChanged(parentIndex, parentEdgesIndex);
 
       } else if (ge->getType() == GraphEvent::TLP_ADD_NODE ||
                  ge->getType() == GraphEvent::TLP_ADD_NODES ||
@@ -761,7 +755,7 @@ void GraphHierarchiesModel::treatEvent(const Event &e) {
 
 void GraphHierarchiesModel::treatEvents(const std::vector<tlp::Event> &) {
 
-  if (_graphsChanged.isEmpty()) {
+  if (_graphsChanged.isEmpty() || _deletingSubGraph) {
     return;
   }
 
