@@ -72,15 +72,8 @@ SET(tulip-ogl_LIB_SRCS
 
 INCLUDE_DIRECTORIES(${TulipCoreBuildInclude} ${TulipCoreInclude} ${TulipOGLInclude} ${PROJECT_SOURCE_DIR} ${FTGLInclude} ${FREETYPE_INCLUDE_DIRS} ${UTF8CppInclude})
 INCLUDE_DIRECTORIES(${Tess2Include})
-IF(TULIP_BUILD_GL_TEX_LOADER)
-  INCLUDE_DIRECTORIES(${JPEG_INCLUDE_DIRS} ${PNG_INCLUDE_DIRS})
-ENDIF(TULIP_BUILD_GL_TEX_LOADER)
 
 ADD_LIBRARY (${LibTulipOGLName} SHARED ${tulip-ogl_LIB_SRCS})
-
-IF(TULIP_BUILD_GL_TEX_LOADER)
-  SET(JPEG_AND_PNG_LIBRARIES ${JPEG_LIBRARIES} ${PNG_LIBRARIES})
-ENDIF(TULIP_BUILD_GL_TEX_LOADER)
 
 if(WIN32)
   target_link_options(${LibTulipOGLName} PRIVATE "-Wl,--export-all-symbols")
@@ -89,7 +82,6 @@ target_include_directories(${LibTulipOGLName} PUBLIC ${CMAKE_SOURCE_DIR}/thirdpa
 TARGET_LINK_LIBRARIES(${LibTulipOGLName} PUBLIC ${FTGLLibrary}
                       ${LibTulipCoreName}
                       ${FREETYPE_LIBRARIES}
-                      ${JPEG_AND_PNG_LIBRARIES}
                       glad
                       INTERFACE OpenGL::GL
                   )

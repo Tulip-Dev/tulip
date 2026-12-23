@@ -56,15 +56,17 @@ void PluginsTest::tearDown() {
 //==========================================================
 void PluginsTest::testloadPlugin() {
   // plugin does not exist yet
-  CPPUNIT_ASSERT(!tlp::PluginLister::pluginExists("Test"));
+  const std::string pluginName("Test");
+  CPPUNIT_ASSERT(!tlp::PluginLister::pluginExists(pluginName));
   PluginLoaderTxt loader;
   PluginLibraryLoader::loadPluginLibrary("./testPlugin." + suffix, &loader);
   // plugin should exist now
-  CPPUNIT_ASSERT(tlp::PluginLister::pluginExists("Test"));
-  const list<Dependency> &deps = tlp::PluginLister::getPluginDependencies("Test");
+  CPPUNIT_ASSERT(tlp::PluginLister::pluginExists(pluginName));
+
+  const list<Dependency> &deps = tlp::PluginLister::getPluginDependencies(pluginName);
   // only one dependency (see testPlugin.cpp)
   CPPUNIT_ASSERT_EQUAL(size_t(1), deps.size());
-  CPPUNIT_ASSERT_EQUAL(string("Test"), deps.front().pluginName);
+  CPPUNIT_ASSERT_EQUAL(string(pluginName), deps.front().pluginName);
 }
 //==========================================================
 void PluginsTest::testCircularPlugin() {
@@ -158,15 +160,15 @@ void PluginsTest::pluginInformation() {
   CPPUNIT_ASSERT_EQUAL(string("int"), param.getTypeName());
 #endif
   delete it;
-
-  const Plugin &factory(PluginLister::pluginInformation("Test"));
+  std::string pluginName("Test");
+  const Plugin &factory(PluginLister::pluginInformation(pluginName));
   CPPUNIT_ASSERT_EQUAL(string("Jezequel"), factory.author());
   CPPUNIT_ASSERT_EQUAL(string("03/11/2004"), factory.date());
   CPPUNIT_ASSERT_EQUAL(string(""), factory.group());
   CPPUNIT_ASSERT_EQUAL(0, factory.id());
   CPPUNIT_ASSERT_EQUAL(string("1"), factory.major());
   CPPUNIT_ASSERT_EQUAL(string("0"), factory.minor());
-  CPPUNIT_ASSERT_EQUAL(string("Test"), factory.name());
+  CPPUNIT_ASSERT_EQUAL(string(pluginName), factory.name());
   CPPUNIT_ASSERT_EQUAL(string("1.0"), factory.release());
   CPPUNIT_ASSERT_EQUAL(tlp::getMajor(TULIP_VERSION), factory.tulipMajor());
   CPPUNIT_ASSERT_EQUAL(tlp::getMinor(TULIP_VERSION), factory.tulipMinor());

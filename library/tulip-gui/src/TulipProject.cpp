@@ -215,7 +215,10 @@ std::fstream *TulipProject::stdFileStream(const QString &path, std::ios_base::op
 
 QIODevice *TulipProject::fileStream(const QString &path, QIODevice::OpenMode mode) {
   QFile *result = new QFile(toAbsolutePath(path));
-  result->open(mode);
+  if (!result->open(mode)) {
+    delete result;
+    return nullptr;
+  }
   return result;
 }
 

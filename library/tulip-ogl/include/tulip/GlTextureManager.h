@@ -22,9 +22,7 @@
 #define Tulip_GLTEXTUREMANAGER_H
 
 #include <tulip/tulipconf.h>
-#ifndef TULIP_BUILD_GL_TEX_LOADER
 #include <tulip/TulipException.h>
-#endif
 #include <glad/gl.h>
 #include <set>
 #include <tulip/tuliphash.h>
@@ -46,15 +44,10 @@ class TLP_GL_SCOPE GlTextureLoader {
 public:
   /**
    * Load a texture from a file
-   * in the default implementation only bmp, jpeg and png files
-   * can be loaded.
    * Return false if an error occurs
    */
-#ifdef TULIP_BUILD_GL_TEX_LOADER
-  virtual bool loadTexture(const std::string &filename, GlTexture &texture);
-#else
   virtual bool loadTexture(const std::string &filename, GlTexture &texture) = 0;
-#endif
+
   virtual ~GlTextureLoader() {}
 };
 
@@ -133,13 +126,9 @@ public:
    * Get Texture loader
    */
   static inline GlTextureLoader *getTextureLoader() {
-#ifdef TULIP_BUILD_GL_TEX_LOADER
-    return loader ? loader : (loader = new GlTextureLoader());
-#else
     if (!loader)
       throw TulipException("GlTextureLoader Error: no texture loader found");
     return loader;
-#endif
   }
 
   /**
