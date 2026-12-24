@@ -696,18 +696,22 @@ void GraphHierarchiesModel::treatEvent(const Event &e) {
         // after sg removal
         const Graph *sg = ge->getSubGraph();
         sgIndex = indexOf(sg);
-        assert(sgIndex.isValid());
+        if (!sgIndex.isValid()) {
+          return;
+        }
         parentGraph = sg->getSuperGraph();
 
       } else if (ge->getType() == GraphEvent::TLP_AFTER_DEL_DESCENDANTGRAPH) {
         // that event must only be treated on a root graph
-        if (ge->getGraph() != ge->getGraph()->getRoot()) {
+         if (ge->getGraph() != ge->getGraph()->getRoot() || !sgIndex.isValid()) {
           return;
         }
 
         const Graph *sg = ge->getSubGraph();
-        QModelIndex parentIndex = sgIndex.parent();
-        assert(parentIndex.isValid());
+        QModelIndex parentIndex = indexOf(parentGraph);
+        if (!parentIndex.isValid()) {
+          return;
+        }
 
         // update index cache for subgraphs of parent graph
         int i = 0;
