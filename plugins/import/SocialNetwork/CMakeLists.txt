@@ -1,5 +1,3 @@
-INCLUDE_DIRECTORIES(${TulipCoreBuildInclude} ${TulipCoreInclude})        
-
 ADD_CORE_FILES(CMakeLists.txt *.cpp)
 
 ADD_LIBRARY(AttractAndIntroduce-${Tulip_VERSION} SHARED AttractAndIntroduce.cpp)

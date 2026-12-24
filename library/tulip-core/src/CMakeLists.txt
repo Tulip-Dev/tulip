@@ -78,11 +78,13 @@ TLPBExport.cpp
 TLPBImport.cpp
 )
 
-INCLUDE_DIRECTORIES(${TulipCoreBuildInclude} ${TulipCoreInclude} ${PROJECT_SOURCE_DIR} ${ZLIB_INCLUDE_DIR} ${Yajl_INCLUDE_DIRS} ${Qhull_INCLUDE_DIRS} ${GZStreamInclude} ${UTF8CppInclude})
-
 ADD_LIBRARY(${LibTulipCoreName} SHARED ${tulip_LIB_SRCS})
-TARGET_LINK_LIBRARIES(${LibTulipCoreName} ${GZStreamLibrary} PkgConfig::Yajl ${Qhull_LINK_LIBRARIES} ${CMAKE_DL_LIBS})
-
+TARGET_LINK_LIBRARIES(${LibTulipCoreName} PRIVATE utf8cpp::utf8cpp ${GZStreamLibrary} PkgConfig::Yajl ${Qhull_LINK_LIBRARIES} ${CMAKE_DL_LIBS})
+TARGET_INCLUDE_DIRECTORIES(${LibTulipCoreName}
+  PUBLIC
+    ${TulipCoreBuildInclude}
+    ${TulipCoreInclude}
+)
 INSTALL(TARGETS ${LibTulipCoreName}
   RUNTIME DESTINATION ${TulipBinInstallDir} COMPONENT tulip_core
   LIBRARY DESTINATION ${TulipLibInstallDir} COMPONENT tulip_core

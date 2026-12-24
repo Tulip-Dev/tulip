@@ -1,4 +1,3 @@
-INCLUDE_DIRECTORIES(${TulipCoreBuildInclude} ${TulipCoreInclude})
 FILE(GLOB LIB_SRCS "*.c*")
 
 ADD_LIBRARY(FORBID-${Tulip_VERSION} SHARED ${LIB_SRCS})

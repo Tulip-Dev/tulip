@@ -2,8 +2,6 @@ IF(NOT TULIP_BUILD_CORE_ONLY)
 ADD_SUBDIRECTORY(SVGExport)
 ENDIF(NOT TULIP_BUILD_CORE_ONLY)
 
-INCLUDE_DIRECTORIES(${TulipCoreBuildInclude} ${TulipCoreInclude})
-
 ##----------------------------------------------------------------------------------------------------------------------------
 SET(GMLExport_SRCS
   GMLExport.cpp

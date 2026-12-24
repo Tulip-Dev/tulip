@@ -1,7 +1,5 @@
 ADD_CORE_FILES(.)
 
-INCLUDE_DIRECTORIES(${TulipCoreBuildInclude} ${TulipCoreInclude})
-
 ##----------------------------------------------------------------------------------------------------------------------------
 ADD_LIBRARY(SpanningDagSelection-${Tulip_VERSION} SHARED SpanningDagSelection.cpp SpanningDagSelection.h)
 TARGET_LINK_LIBRARIES(SpanningDagSelection-${Tulip_VERSION} ${LibTulipCoreName})

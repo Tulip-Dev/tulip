@@ -1,7 +1,5 @@
 SET(PLUGIN_NAME BidirectionalEdges)
 
-INCLUDE_DIRECTORIES(${TulipCoreBuildInclude} ${TulipCoreInclude})
-
 SET(PLUGIN_SRCS
  BidirectionalEdges.cpp
 )

@@ -5,15 +5,9 @@ SET(SRCS
   src/TulipPerspectiveMainWindow.cpp
 )
 
-QTX_SET_INCLUDES_AND_DEFINITIONS()
-
 QTX_WRAP_CPP(MOC_SRCS
   include/TulipPerspectiveMainWindow.h
 )
-
-INCLUDE_DIRECTORIES(${CMAKE_CURRENT_SOURCE_DIR}/../crash_handling)
-
-INCLUDE_DIRECTORIES(${TulipCoreBuildInclude} ${TulipCoreInclude} ${TulipOGLInclude} ${TulipGUIInclude} include/)
 
 SET(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${Qt6Widgets_EXECUTABLE_COMPILE_FLAGS}")
 
@@ -40,6 +34,7 @@ ELSE(WIN32)
     ADD_EXECUTABLE(tulip ${SRCS} ${MOC_SRCS})
 ENDIF(WIN32)
 
+TARGET_INCLUDE_DIRECTORIES(tulip PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/../crash_handling ${CMAKE_CURRENT_SOURCE_DIR}/include/)
 TARGET_LINK_LIBRARIES(tulip crash_handling ${LibTulipCoreName} ${LibTulipOGLName} ${LibTulipGUIName} ${QT_LIBRARIES})
 
 INSTALL(TARGETS tulip

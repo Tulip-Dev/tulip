@@ -1,11 +1,8 @@
-QTX_SET_INCLUDES_AND_DEFINITIONS()
 ADD_SUBDIRECTORY(FishEye)
 ADD_SUBDIRECTORY(MouseMagnifyingGlass)
 ADD_SUBDIRECTORY(MouseLassoNodesSelector)
 ADD_SUBDIRECTORY(NeighborhoodHighlighter)
 ADD_SUBDIRECTORY(PathFinder)
-
-INCLUDE_DIRECTORIES(${TulipCoreBuildInclude} ${TulipCoreInclude} ${TulipOGLInclude} ${TulipGUIInclude})
 
 ##----------------------------------------------------------------------------------------------------------------------------
 ADD_LIBRARY(InteractorGetInformation-${Tulip_VERSION} SHARED InteractorGetInformation.cpp)

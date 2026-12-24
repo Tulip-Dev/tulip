@@ -1,5 +1,3 @@
-INCLUDE_DIRECTORIES(${TulipCoreBuildInclude} ${TulipCoreInclude} ${TulipOGLInclude} ${FTGLInclude} ${FREETYPE_INCLUDE_DIRS})
-
 MACRO(GLYPH name source)
   ADD_LIBRARY(${name}-${Tulip_VERSION} SHARED ${source})
   TARGET_LINK_LIBRARIES(${name}-${Tulip_VERSION} ${LibTulipCoreName} ${LibTulipOGLName})

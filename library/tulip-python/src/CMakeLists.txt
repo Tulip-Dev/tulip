@@ -1,5 +1,3 @@
-QTX_SET_INCLUDES_AND_DEFINITIONS()
-
 SET(LibTulipPythonName "tulip-python")
 
 SET(${LibTulipPythonName}_LIB_SRCS

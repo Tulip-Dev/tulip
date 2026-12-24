@@ -3,8 +3,6 @@ ADD_SUBDIRECTORY(BibTeX)
 
 ADD_CORE_FILES(CMakeLists.txt *Tree*.cpp *Graph.cpp AdjacencyMatrixImport.cpp dotImport*.* EmptyGraph.cpp GML*.* Grid.cpp GEXFImport.cpp Import*.cpp)
 
-INCLUDE_DIRECTORIES(./ ${TulipCoreBuildInclude} ${TulipCoreInclude} ${TulipGUIInclude} ${UTF8CppInclude})
-
 ##----------------------------------------------------------------------------------------------------------------------------
 SET(ERImport_SRCS ERRandomGraph.cpp)
 ADD_LIBRARY(ERImport-${Tulip_VERSION} SHARED ${ERImport_SRCS})
@@ -18,7 +16,7 @@ TARGET_LINK_LIBRARIES(PlanarGraph-${Tulip_VERSION} ${LibTulipCoreName})
 ##------------0----------------------------------------------------------------------------------------------------------------
 SET(DotImport_SRCS dotImport.cpp)
 ADD_LIBRARY(DotImport-${Tulip_VERSION} SHARED ${DotImport_SRCS})
-TARGET_LINK_LIBRARIES(DotImport-${Tulip_VERSION} ${LibTulipCoreName})
+TARGET_LINK_LIBRARIES(DotImport-${Tulip_VERSION} PUBLIC ${LibTulipCoreName} PRIVATE utf8cpp::utf8cpp)
 
 ##----------------------------------------------------------------------------------------------------------------------------
 SET(Grid_SRCS Grid.cpp)
@@ -86,19 +84,18 @@ TARGET_LINK_LIBRARIES(EmptyGraph-${Tulip_VERSION} ${LibTulipCoreName})
 
 ##----------------------------------------------------------------------------------------------------------------------------
 IF(NOT TULIP_BUILD_CORE_ONLY)
-QTX_SET_INCLUDES_AND_DEFINITIONS()
 SET(FileSystem_SRCS FileSystem.cpp)
 ADD_LIBRARY(FileSystem-${Tulip_VERSION} SHARED ${FileSystem_SRCS})
-TARGET_LINK_LIBRARIES(FileSystem-${Tulip_VERSION} ${LibTulipCoreName} ${QT_LIBRARIES})
+TARGET_LINK_LIBRARIES(FileSystem-${Tulip_VERSION} PRIVATE ${LibTulipCoreName} ${LibTulipGUIName})
 
 ##----------------------------------------------------------------------------------------------------------------------------
 SET(WebImport_SRCS WebImport.cpp)
 QTX_WRAP_CPP(WebImport_MOC_SRCS WebImport.h)
 ADD_LIBRARY(WebImport-${Tulip_VERSION} SHARED ${WebImport_SRCS} ${WebImport_MOC_SRCS})
-TARGET_LINK_LIBRARIES(WebImport-${Tulip_VERSION} ${LibTulipCoreName} ${LibTulipGUIName} ${QT_LIBRARIES})
+TARGET_LINK_LIBRARIES(WebImport-${Tulip_VERSION} PRIVATE ${LibTulipCoreName} ${LibTulipGUIName})
 ##----------------------------------------------------------------------------------------------------------------------------
 ADD_LIBRARY(GEXFImport-${Tulip_VERSION} SHARED GEXFImport.cpp)
-TARGET_LINK_LIBRARIES(GEXFImport-${Tulip_VERSION} ${LibTulipCoreName} ${QT_LIBRARIES})
+TARGET_LINK_LIBRARIES(GEXFImport-${Tulip_VERSION} PRIVATE ${LibTulipCoreName} ${LibTulipGUIName})
 
 ##----------------------------------------------------------------------------------------------------------------------------
 ENDIF(NOT TULIP_BUILD_CORE_ONLY)

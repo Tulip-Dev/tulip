@@ -70,20 +70,21 @@ SET(tulip-ogl_LIB_SRCS
   TulipMaterialDesignIcons.cpp
 )
 
-INCLUDE_DIRECTORIES(${TulipCoreBuildInclude} ${TulipCoreInclude} ${TulipOGLInclude} ${PROJECT_SOURCE_DIR} ${FTGLInclude} ${FREETYPE_INCLUDE_DIRS} ${UTF8CppInclude})
-INCLUDE_DIRECTORIES(${Tess2Include})
-
 ADD_LIBRARY (${LibTulipOGLName} SHARED ${tulip-ogl_LIB_SRCS})
 
 if(WIN32)
   target_link_options(${LibTulipOGLName} PRIVATE "-Wl,--export-all-symbols")
 endif()
-target_include_directories(${LibTulipOGLName} PUBLIC ${CMAKE_SOURCE_DIR}/thirdparty/glad/include)
+target_include_directories(${LibTulipOGLName} PUBLIC
+  ${TulipOGLInclude} ${Tess2Include} ${FTGLInclude}
+  ${FREETYPE_INCLUDE_DIRS}
+  ${CMAKE_SOURCE_DIR}/thirdparty/glad/include)
+
 TARGET_LINK_LIBRARIES(${LibTulipOGLName} PUBLIC ${FTGLLibrary}
-                      ${LibTulipCoreName}
-                      ${FREETYPE_LIBRARIES}
+                      ${LibTulipCoreName} ${FREETYPE_LIBRARIES}
                       glad
                       INTERFACE OpenGL::GL
+                      PRIVATE utf8cpp::utf8cpp
                   )
 
 INSTALL(TARGETS ${LibTulipOGLName}

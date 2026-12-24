@@ -1,7 +1,3 @@
-
-INCLUDE_DIRECTORIES(BEFORE ${TulipCoreBuildInclude})
-INCLUDE_DIRECTORIES(${CMAKE_CURRENT_BINARY_DIR} ${CMAKE_CURRENT_SOURCE_DIR} ${TulipCoreInclude} ${TulipOGLInclude} ${TulipGUIInclude})
- 
 SET(LIB_SRCS
   NeighborhoodHighlighterConfigWidget.cpp
   NeighborhoodHighlighterInteractor.cpp
@@ -22,6 +18,7 @@ NeighborhoodHighlighterResource.qrc
 )
 
 ADD_LIBRARY(NeighborhoodHighlighter-${Tulip_VERSION} SHARED ${LIB_SRCS} ${LIB_UI_HEADERS} ${LIB_MOC_SRCS} ${LIB_RCC_SRCS})
+TARGET_INCLUDE_DIRECTORIES(NeighborhoodHighlighter-${Tulip_VERSION} PUBLIC ${CMAKE_CURRENT_BINARY_DIR})
 TARGET_LINK_LIBRARIES(NeighborhoodHighlighter-${Tulip_VERSION}
     PUBLIC ${LibTulipCoreName} ${LibTulipOGLName} ${LibTulipGUIName}
     INTERFACE OpenGL::GL)

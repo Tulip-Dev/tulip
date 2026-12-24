@@ -137,7 +137,7 @@ IF(TULIP_BUILD_CORE_ONLY AND LINUX)
       ENDFOREACH()
     ENDIF()
   ENDMACRO()
-  ADD_CORE_FILES(CMakeLists.txt cmake/cmake_uninstall.cmake.in cmake/TulipUseFile.cmake cmake/FindTulip.cmake)
+  ADD_CORE_FILES(CMakeLists.txt cmake/cmake_uninstall.cmake.in cmake/TULIPConfig.cmake)
 # the macro ADD_CORE_DIRECTORY_EXCEPT will be used
 # to exclude the files not needed to build a minimal Tulip
 # in the directory pointed by CMAKE_CURRENT_SOURCE_DIR
@@ -265,17 +265,19 @@ SET(OGDFLibrary OGDF)
 
 #utf8-cpp
 find_package(utf8cpp QUIET)
-IF(utf8cpp_FOUND)
-    IF(TARGET utf8cpp) #Gentoo linux is looking for utf8cpp only
-        GET_PROPERTY(UTF8CppInclude TARGET utf8cpp PROPERTY INTERFACE_INCLUDE_DIRECTORIES)  #Gentoo linux is looking for utf8cpp only
-    ELSE(TARGET utf8cpp)
-        GET_PROPERTY(UTF8CppInclude TARGET utf8cpp::utf8cpp PROPERTY INTERFACE_INCLUDE_DIRECTORIES)
-    ENDIF(TARGET utf8cpp)
-    MESSAGE(STATUS "Using the system utf8cpp header files located in ${UTF8CppInclude}")
-ELSE(utf8cpp_FOUND)
-    SET(UTF8CppInclude ${PROJECT_SOURCE_DIR}/thirdparty/utf8-cpp/source)
-    MESSAGE(STATUS "Using utf8cpp from the thirdparty directory")
-ENDIF(utf8cpp_FOUND)
+if(utf8cpp_FOUND)
+  if(TARGET utf8cpp AND NOT TARGET utf8cpp::utf8cpp)
+    add_library(utf8cpp::utf8cpp ALIAS utf8cpp) # Gentoo Linux exposes 'utf8cpp' without namespace
+  endif()
+  get_target_property(UTF8CppInclude utf8cpp::utf8cpp INTERFACE_INCLUDE_DIRECTORIES)
+  message(STATUS "Using the system utf8cpp header files located in ${UTF8CppInclude}")
+else()
+  set(UTF8_TESTS OFF CACHE BOOL "" FORCE)
+  set(UTF8_SAMPLES OFF CACHE BOOL "" FORCE)
+  set(UTF8_INSTALL OFF CACHE BOOL "" FORCE)
+  add_subdirectory("${PROJECT_SOURCE_DIR}/thirdparty/utf8-cpp" EXCLUDE_FROM_ALL)
+  message(STATUS "Using utf8cpp from the thirdparty directory")
+endif()
 
 SET(TulipCoreInclude ${PROJECT_SOURCE_DIR}/library/tulip-core/include/)
 SET(TulipCoreBuildInclude ${PROJECT_BINARY_DIR}/library/tulip-core/include/)
@@ -377,35 +379,33 @@ INSTALL(FILES AUTHORS
               COPYING.LESSER
         DESTINATION ${TulipShareInstallDir})
 
-INSTALL(FILES cmake/FindTULIP.cmake
-        RENAME TULIPConfig.cmake
-        DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/TULIP/)
+if(OpenMP_FOUND)
+  set(TULIP_WITH_OPENMP TRUE)
+else()
+  set(TULIP_WITH_OPENMP FALSE)
+endif()
 
-CONFIGURE_FILE(cmake/TULIPConfigVersion.cmake.in ${CMAKE_BINARY_DIR}/cmake/TULIPConfigVersion.cmake @ONLY)
+configure_file(
+  "${CMAKE_CURRENT_SOURCE_DIR}/cmake/TULIPConfig.cmake.in"
+  "${CMAKE_CURRENT_BINARY_DIR}/TULIPConfig.cmake"
+  @ONLY
+)
 
-INSTALL(FILES cmake/TulipUseFile.cmake
-              ${CMAKE_BINARY_DIR}/cmake/TULIPConfigVersion.cmake
-        DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/TULIP/)
+install(FILES "${CMAKE_CURRENT_BINARY_DIR}/TULIPConfig.cmake"
+  DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/TULIP"
+)
 
-## ========================================================
-## tulip-config script
-## ========================================================
-SET(prefix "${CMAKE_INSTALL_PREFIX}")
-SET(exec_prefix "\${prefix}")
-SET(includedir "\${prefix}/${TulipIncludeInstallDir}")
-SET(libdir "\${prefix}/${TulipLibInstallDir}")
-SET(libversion "${TulipMMVersion}")
-SET(VERSION "${Tulip_VERSION}")
-SET(WIN_VERSION "${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}")
-IF(WIN32)
-  SET(GL_LDFLAGS "-l${OPENGL_gl_LIBRARY}")
-ELSE(WIN32)
-  SET(GL_LDFLAGS "${OPENGL_gl_LIBRARY}")
-ENDIF(WIN32)
-SET(QT_LDFLAGS "${QT_QTCORE_LIBRARY_RELEASE} ${QT_QTGUI_LIBRARY_RELEASE} ${QT_QTOPENGL_LIBRARY_RELEASE} ${QT_QTXML_LIBRARY_RELEASE} ${QT_QTNETWORK_LIBRARY_RELEASE}")
+include(CMakePackageConfigHelpers)
 
-CONFIGURE_FILE("tulip-config.in" "tulip-config" @ONLY)
-INSTALL(PROGRAMS ${PROJECT_BINARY_DIR}/tulip-config DESTINATION ${TulipBinInstallDir})
+write_basic_package_version_file(
+  "${CMAKE_CURRENT_BINARY_DIR}/TULIPConfigVersion.cmake"
+  VERSION "${Tulip_VERSION}"
+  COMPATIBILITY AnyNewerVersion
+)
+
+install(FILES "${CMAKE_CURRENT_BINARY_DIR}/TULIPConfigVersion.cmake"
+  DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/TULIP"
+)
 
   IF(NOT TULIP_BUILD_CORE_ONLY)
     ADD_SUBDIRECTORY(bundlers)

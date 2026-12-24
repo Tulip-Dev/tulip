@@ -1,6 +1,3 @@
-INCLUDE_DIRECTORIES(BEFORE ${TulipCoreBuildInclude})
-INCLUDE_DIRECTORIES(${CMAKE_CURRENT_BINARY_DIR}  ${CMAKE_CURRENT_SOURCE_DIR} ${TulipCoreInclude} ${TulipOGLInclude} ${TulipGUIInclude})
-
 SET(LIB_SRCS
     PathFinder.cpp
     PathFinderComponent.cpp
@@ -29,6 +26,7 @@ QTX_ADD_RESOURCES(LIB_RCC_SRCS
 )
 
 ADD_LIBRARY(PathFinder-${Tulip_VERSION} SHARED ${LIB_SRCS} ${LIB_UI_HEADERS} ${LIB_MOC_SRCS} ${LIB_RCC_SRCS})
+TARGET_INCLUDE_DIRECTORIES(PathFinder-${Tulip_VERSION} PUBLIC ${CMAKE_CURRENT_BINARY_DIR})
 TARGET_LINK_LIBRARIES(PathFinder-${Tulip_VERSION} ${LibTulipCoreName} ${LibTulipOGLName} ${LibTulipGUIName})
 
 TULIP_INSTALL_PLUGIN(PathFinder-${Tulip_VERSION} ${TulipInteractorPluginsInstallDir})

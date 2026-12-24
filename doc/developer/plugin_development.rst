@@ -49,8 +49,6 @@ the ``CMakeLists.txt`` file below is sufficient:
 
   TULIP_SET_COMPILER_OPTIONS()
 
-  INCLUDE_DIRECTORIES(${CMAKE_CURRENT_SOURCE_DIR} ${TULIP_INCLUDE_DIR})
-
   SET(PLUGIN_NAME MyTulipPlugin-${TULIP_VERSION})
   SET(PLUGIN_SRCS MyTulipPlugin.cpp)
 

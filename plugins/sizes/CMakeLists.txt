@@ -1,7 +1,5 @@
 ADD_CORE_FILES(.)
 
-INCLUDE_DIRECTORIES(${TulipCoreBuildInclude} ${TulipCoreInclude} ${TulipOGLInclude})
-
 ##----------------------------------------------------------------------------------------------------------------------------
 ADD_LIBRARY(MetricSizeMapping-${Tulip_VERSION} SHARED SizeMapping.cpp)
 TARGET_LINK_LIBRARIES(MetricSizeMapping-${Tulip_VERSION} ${LibTulipCoreName})

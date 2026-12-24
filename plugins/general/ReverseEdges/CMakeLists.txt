@@ -1,7 +1,5 @@
 SET(PLUGIN_NAME ReverseEdges)
 
-INCLUDE_DIRECTORIES(${TulipCoreBuildInclude} ${TulipCoreInclude} ${TulipGUIInclude})
-
 SET(PLUGIN_SRCS
  ReverseEdges.cpp
 )

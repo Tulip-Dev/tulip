@@ -1,5 +1,3 @@
-INCLUDE_DIRECTORIES(${TulipCoreBuildInclude} ${TulipCoreInclude} ${TulipOGLInclude} ${TulipGUIInclude} ${CMAKE_CURRENT_BINARY_DIR} ${CMAKE_CURRENT_SOURCE_DIR} include)
-
 SET(LIB_SRCS
     src/ParallelCoordinatesView.cpp
       src/ParallelCoordinatesDrawing.cpp
@@ -41,6 +39,7 @@ resources/ParallelResource.qrc
 )
 
 ADD_LIBRARY(ParallelCoordinatesView-${Tulip_VERSION} SHARED ${LIB_SRCS} ${LIB_UI_HEADERS} ${LIB_MOC_SRCS} ${LIB_RCC_SRCS})
+TARGET_INCLUDE_DIRECTORIES(ParallelCoordinatesView-${Tulip_VERSION} PUBLIC ${CMAKE_CURRENT_BINARY_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/include ${CMAKE_CURRENT_SOURCE_DIR})
 TARGET_LINK_LIBRARIES(ParallelCoordinatesView-${Tulip_VERSION} ${LibTulipCoreName} ${LibTulipOGLName} ${LibTulipGUIName})
 
 TULIP_INSTALL_PLUGIN(ParallelCoordinatesView-${Tulip_VERSION} ${TulipViewPluginsInstallDir})

@@ -1,7 +1,5 @@
 ADD_CORE_DIRECTORY_EXCEPT(ConvolutionClustering*.*)
 
-INCLUDE_DIRECTORIES(${TulipCoreBuildInclude} ${TulipCoreInclude} ${TulipGUIInclude} ${CMAKE_CURRENT_BINARY_DIR})
-
 ADD_SUBDIRECTORY(Delaunay)
 
 ##----------------------------------------------------------------------------------------------------------------------------
@@ -30,8 +28,6 @@ TARGET_LINK_LIBRARIES(CliqueEnumeration-${Tulip_VERSION} ${LibTulipCoreName})
 
 ##----------------------------------------------------------------------------------------------------------------------------
 IF(NOT TULIP_BUILD_CORE_ONLY)
-QTX_SET_INCLUDES_AND_DEFINITIONS()
-
 QTX_WRAP_UI(ConvolutionClustering_UI_SRCS
   ConvolutionClusteringSetup.ui)
 
@@ -45,7 +41,8 @@ SET(ConvolutionClustering_SRCS
   ConvolutionClusteringSetup.h)
 
 ADD_LIBRARY(ConvolutionClustering-${Tulip_VERSION} SHARED ${ConvolutionClustering_SRCS} ${ConvolutionClustering_UI_SRCS} ${ConvolutionClustering_MOC_SRCS})
-TARGET_LINK_LIBRARIES(ConvolutionClustering-${Tulip_VERSION} ${LibTulipCoreName}  ${LibTulipGUIName} ${QT_LIBRARIES})
+TARGET_LINK_LIBRARIES(ConvolutionClustering-${Tulip_VERSION} PRIVATE ${LibTulipCoreName}  ${LibTulipGUIName})
+  TARGET_INCLUDE_DIRECTORIES(ConvolutionClustering-${Tulip_VERSION} PUBLIC ${CMAKE_CURRENT_BINARY_DIR})
 ENDIF(NOT TULIP_BUILD_CORE_ONLY)
 ##----------------------------------------------------------------------------------------------------------------------------
 SET(EqualValueClustering_SRCS

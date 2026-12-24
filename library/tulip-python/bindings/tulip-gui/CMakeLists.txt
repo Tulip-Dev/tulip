@@ -24,10 +24,9 @@ COMMAND ${SIP_BUILD} --verbose --protected-is-public --concatenate 4 --api-dir=$
   COMMENT "Generating Python Bindings and API file for libtulip-gui"
   DEPENDS ${TULIP_GUI_SIP_FILES} ${TULIP_SIP_FILES} VERBATIM)
 
-TULIP_DISABLE_COMPILER_WARNINGS_PYTHON()
+TULIP_DISABLE_COMPILER_WARNINGS()
 
 Python_add_library(${LibTulipGUIPythonBindingsName} MODULE WITH_SOABI ${TULIP_GUI_PYTHON_BINDINGS_SRC})
-QTX_SET_INCLUDES_AND_DEFINITIONS()
 
 TARGET_COMPILE_DEFINITIONS(${LibTulipGUIPythonBindingsName} PUBLIC "protected=public")
 TARGET_COMPILE_DEFINITIONS(${LibTulipGUIPythonBindingsName} PUBLIC "SIP_PROTECTED_IS_PUBLIC")

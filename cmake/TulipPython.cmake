@@ -2,11 +2,6 @@ SET(PYTHON_VERSION_NO_DOT ${Python_VERSION_MAJOR}${Python_VERSION_MINOR})
 SET(PYTHON_VERSION ${Python_VERSION_MAJOR}.${Python_VERSION_MINOR})
 SET(TulipPythonModulesInstallDir ${CMAKE_INSTALL_PREFIX}/${TulipLibInstallDir}/tulip/python)
 
-MACRO(TULIP_DISABLE_COMPILER_WARNINGS_PYTHON)
-    TULIP_SET_CXX_COMPILER_FLAG("-Wno-old-style-cast -Wno-deprecated-copy -Wno-unused-variable -Wno-unused-parameter -Wno-overloaded-virtual -Wno-missing-field-initializers")
-    TULIP_SET_C_COMPILER_FLAG("-Wno-old-style-cast -Wno-deprecated-copy -Wno-unused-variable -Wno-unused-parameter -Wno-overloaded-virtual -Wno-missing-field-initializers")
-ENDMACRO(TULIP_DISABLE_COMPILER_WARNINGS_PYTHON)
-
 GET_FILENAME_COMPONENT(PYTHON_HOME_PATH ${Python_EXECUTABLE} DIRECTORY)
 
 # Ensure the detection of Python library installed through a bundle downloaded from Python.org or through a macports installation

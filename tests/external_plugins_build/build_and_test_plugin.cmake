@@ -49,7 +49,7 @@ EXECUTE_PROCESS(COMMAND ${CMAKE_COMMAND}
                   -G "${CMAKE_GENERATOR}"
                   -DCMAKE_C_COMPILER=${CMAKE_C_COMPILER}
                   -DCMAKE_CXX_COMPILER=${CMAKE_CXX_COMPILER}
-                  -DCMAKE_PREFIX_PATH=${TULIP_INSTALL_DIR}/lib/cmake
+                  -DCMAKE_PREFIX_PATH=${TULIP_INSTALL_DIR}
                   -DCMAKE_BUILD_TYPE=${CMAKE_BUILD_TYPE}
                   ../${PLUGINS_SRC_DIR_NAME}
                 WORKING_DIRECTORY ${PLUGINS_BUILD_DIR}
@@ -70,38 +70,3 @@ ELSE()
 # Exit with error if something went wrong
 MESSAGE(FATAL_ERROR "The test of build of external plugins (cmake) failed !")
 ENDIF("${CMD_RESULT}" STREQUAL "0")
-
-# Build a Tulip plugin using make and tulip-config
-# ================================================
-
-# Only for Unix based systems
-# Generate Makefile
-CONFIGURE_FILE(${PLUGINS_SRC_DIR}/Makefile.in
-               ${PLUGINS_SRC_DIR_NAME}/Makefile @ONLY)
-
-# Adjust Tulip install prefix in tulip-config file copied
-# in temporary Tulip installation directory
-FILE(READ ${TULIP_INSTALL_DIR}/bin/tulip-config TULIP_CONFIG)
-STRING(REPLACE "prefix=${CMAKE_INSTALL_PREFIX}" "prefix=${TULIP_INSTALL_DIR}" TULIP_CONFIG "${TULIP_CONFIG}")
-FILE(WRITE ${TULIP_INSTALL_DIR}/bin/tulip-config "${TULIP_CONFIG}")
-
-# ensure a clean build
-EXECUTE_PROCESS(COMMAND make clean
-  WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}/plugins_src
-  RESULT_VARIABLE CMD_RESULT)
-
-IF("${CMD_RESULT}" STREQUAL "0")
-  EXECUTE_PROCESS(COMMAND make
-                  WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}/plugins_src
-                  RESULT_VARIABLE CMD_RESULT)
-ENDIF("${CMD_RESULT}" STREQUAL "0")
-
-IF("${CMD_RESULT}" STREQUAL "0")
-  EXECUTE_PROCESS(COMMAND ${TEST_PLUGINS_EXE} ${CMAKE_SOURCE_DIR}/plugins_src
-                  RESULT_VARIABLE CMD_RESULT)
-ENDIF("${CMD_RESULT}" STREQUAL "0")
-
-# Exit with error if something went wrong
-IF(NOT "${CMD_RESULT}" STREQUAL "0")
-  MESSAGE(FATAL_ERROR "The test of build of external plugins (tulip-config + make) failed !")
-ENDIF(NOT "${CMD_RESULT}" STREQUAL "0")

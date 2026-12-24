@@ -1,8 +1,3 @@
-INCLUDE_DIRECTORIES(${TulipCoreBuildInclude} ${TulipCoreInclude} ${TulipOGLInclude} ${TulipGUIInclude}
-                    ${TulipUIGUIInclude} ${CMAKE_CURRENT_BINARY_DIR} ${CMAKE_CURRENT_SOURCE_DIR})
-
-QTX_SET_INCLUDES_AND_DEFINITIONS()
-
 SET(LIB_SRCS
     GeographicView.cpp
     GeographicViewConfigWidget.cpp
@@ -32,6 +27,7 @@ QTX_WRAP_CPP(LIB_MOC_SRCS
              GeoMapWidget.h)
 
 ADD_LIBRARY(GeographicView-${Tulip_VERSION} SHARED ${LIB_SRCS} ${LIB_UI_HEADERS} ${LIB_MOC_SRCS} ${LIB_RCC_SRCS})
+TARGET_INCLUDE_DIRECTORIES(GeographicView-${Tulip_VERSION} PUBLIC ${CMAKE_CURRENT_BINARY_DIR})
 TARGET_LINK_LIBRARIES(GeographicView-${Tulip_VERSION}
     PUBLIC ${LibTulipCoreName} ${LibTulipOGLName} ${LibTulipGUIName} ${QT_LIBRARIES}
                                                  INTERFACE OpenGL::GL)

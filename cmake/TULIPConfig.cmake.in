@@ -1,0 +1,115 @@
+#===========================================================================
+#    Filename: TULIPConfig.cmake
+#    Description: Set up CMake targets and variables for Tulip
+#===========================================================================
+
+#Find include/tulip/TulipRelease.h
+if(NOT TULIP_INCLUDE_DIR)
+  find_path(TULIP_INCLUDE_DIR tulip/TulipRelease.h
+    HINTS "${TULIP_DIR}/include" "${CMAKE_CURRENT_LIST_DIR}/../../../include"
+  )
+endif()
+
+if(NOT TULIP_INCLUDE_DIR)
+  message(FATAL_ERROR "Auto-detecting your Tulip headers installation directory failed. Please provide TULIP_DIR pointing to your Tulip installation root directory.")
+endif()
+
+get_filename_component(TULIP_DIR "${TULIP_INCLUDE_DIR}/.." ABSOLUTE)
+set(CMAKE_INSTALL_PREFIX "${TULIP_DIR}")
+include(GNUInstallDirs)
+
+#Extract version number from TulipRelease.h
+file(STRINGS "${TULIP_INCLUDE_DIR}/tulip/TulipRelease.h" _tlp_ver_line
+  REGEX "[0-9]+\\.[0-9]+\\.[0-9][^\"]*" NO_HEX_CONVERSION
+)
+string(REGEX MATCH "([0-9]+)\\.([0-9]+)\\.([0-9][^\"]*)" TULIP_VERSION "${_tlp_ver_line}")
+set(TULIP_MAJOR_VERSION "${CMAKE_MATCH_1}")
+set(TULIP_MINOR_VERSION "${CMAKE_MATCH_2}")
+set(TULIP_PATCH_VERSION "${CMAKE_MATCH_3}")
+set(TULIP_MM_VERSION "${TULIP_MAJOR_VERSION}.${TULIP_MINOR_VERSION}")
+
+# Installation paths
+set(TULIP_FOUND TRUE)
+set(TULIP_LIBRARIES_DIR "${TULIP_DIR}/${CMAKE_INSTALL_LIBDIR}")
+set(TULIP_SHARE_DIR "${TULIP_DIR}/${CMAKE_INSTALL_DATADIR}/tulip")
+set(TULIP_PLUGINS_DIR "${TULIP_LIBRARIES_DIR}/tulip")
+set(TULIP_GLYPH_PLUGINS_DIR "${TULIP_PLUGINS_DIR}/glyph")
+set(TULIP_INTERACTOR_PLUGINS_DIR "${TULIP_PLUGINS_DIR}/interactor")
+set(TULIP_VIEW_PLUGINS_DIR "${TULIP_PLUGINS_DIR}/view")
+set(TULIP_PERSPECTIVE_PLUGINS_DIR "${TULIP_PLUGINS_DIR}/perspective")
+
+#Create targets TULIP::
+function(_tulip_setup_component comp_name lib_prefix var_name)
+  set(_lib_base "${lib_prefix}-${TULIP_MM_VERSION}")
+  find_library(${var_name} "${_lib_base}" PATHS "${TULIP_LIBRARIES_DIR}" NO_DEFAULT_PATH)
+  if(${var_name})
+    set(_target "TULIP::${comp_name}")
+    if(NOT TARGET ${_target})
+      add_library(${_target} SHARED IMPORTED)
+      if(WIN32)
+        set_target_properties(${_target} PROPERTIES
+          IMPORTED_IMPLIB "${${var_name}}"
+          IMPORTED_LOCATION "${TULIP_DIR}/${CMAKE_INSTALL_BINDIR}/${CMAKE_SHARED_LIBRARY_PREFIX}${_lib_base}${CMAKE_SHARED_LIBRARY_SUFFIX}"
+          INTERFACE_INCLUDE_DIRECTORIES "${TULIP_INCLUDE_DIR}"
+        )
+      else()
+        set_target_properties(${_target} PROPERTIES
+          IMPORTED_LOCATION "${${var_name}}"
+          INTERFACE_INCLUDE_DIRECTORIES "${TULIP_INCLUDE_DIR}"
+        )
+      endif()
+    endif()
+    set(${var_name} "${_target}" PARENT_SCOPE)
+  endif()
+endfunction()
+
+_tulip_setup_component(Core   "tulip-core"   TULIP_CORE_LIBRARY)
+_tulip_setup_component(OGL    "tulip-ogl"    TULIP_OGL_LIBRARY)
+_tulip_setup_component(GUI    "tulip-gui"    TULIP_GUI_LIBRARY)
+_tulip_setup_component(Python "tulip-python" TULIP_PYTHON_LIBRARY)
+
+if((TARGET TULIP::OGL AND NOT TARGET TULIP::Core) OR
+  (TARGET TULIP::GUI AND NOT TARGET TULIP::OGL) OR
+  (TARGET TULIP::Python AND NOT TARGET TULIP::Core))
+  message(FATAL_ERROR "Dependency check between Tulip libraries failed (Core -> OGL -> GUI / Python).")
+endif()
+
+if(TARGET TULIP::Core)
+  set_property(TARGET TULIP::Core PROPERTY INTERFACE_COMPILE_FEATURES cxx_std_17)
+
+  if(LINUX)
+    set_property(TARGET TULIP::Core APPEND PROPERTY INTERFACE_COMPILE_DEFINITIONS _LINUX)
+  elseif(WIN32)
+    set_property(TARGET TULIP::Core APPEND PROPERTY INTERFACE_COMPILE_DEFINITIONS _WIN32 WIN32 _USE_MATH_DEFINES)
+  elseif(APPLE)
+    set_property(TARGET TULIP::Core APPEND PROPERTY INTERFACE_COMPILE_DEFINITIONS __APPLE__ GL_SILENCE_DEPRECATION)
+  endif()
+  set(TULIP_WITH_OPENMP @TULIP_WITH_OPENMP@)
+  if(TULIP_WITH_OPENMP)
+    find_package(OpenMP COMPONENTS CXX QUIET)
+    set_property(TARGET TULIP::Core APPEND PROPERTY INTERFACE_LINK_LIBRARIES OpenMP::OpenMP_CXX)
+  endif(TULIP_WITH_OPENMP)
+endif(TARGET TULIP::Core)
+
+if(TARGET TULIP::OGL)
+  set_property(TARGET TULIP::OGL APPEND PROPERTY INTERFACE_LINK_LIBRARIES TULIP::Core)
+endif()
+if(TARGET TULIP::GUI)
+  set_property(TARGET TULIP::GUI APPEND PROPERTY INTERFACE_LINK_LIBRARIES TULIP::OGL)
+endif()
+if(TARGET TULIP::Python)
+  set_property(TARGET TULIP::Python APPEND PROPERTY INTERFACE_LINK_LIBRARIES TULIP::Core)
+endif()
+
+set(TULIP_LIBRARIES)
+foreach(_t TULIP::Core TULIP::OGL TULIP::GUI)
+  if(TARGET ${_t})
+    list(APPEND TULIP_LIBRARIES ${_t})
+  endif()
+endforeach()
+
+mark_as_advanced(
+  TULIP_DIR TULIP_INCLUDE_DIR TULIP_LIBRARIES_DIR TULIP_PLUGINS_DIR
+  TULIP_GLYPH_PLUGINS_DIR TULIP_INTERACTOR_PLUGINS_DIR TULIP_VIEW_PLUGINS_DIR TULIP_PERSPECTIVE_PLUGINS_DIR
+  TULIP_CORE_LIBRARY TULIP_OGL_LIBRARY TULIP_GUI_LIBRARY TULIP_PYTHON_LIBRARY
+)
