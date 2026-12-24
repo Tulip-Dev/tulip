@@ -29,7 +29,7 @@ QTX_WRAP_CPP(LIB_MOC_SRCS
 ADD_LIBRARY(GeographicView-${Tulip_VERSION} SHARED ${LIB_SRCS} ${LIB_UI_HEADERS} ${LIB_MOC_SRCS} ${LIB_RCC_SRCS})
 TARGET_INCLUDE_DIRECTORIES(GeographicView-${Tulip_VERSION} PUBLIC ${CMAKE_CURRENT_BINARY_DIR})
 TARGET_LINK_LIBRARIES(GeographicView-${Tulip_VERSION}
-    PUBLIC ${LibTulipCoreName} ${LibTulipOGLName} ${LibTulipGUIName} ${QT_LIBRARIES}
+    PUBLIC ${LibTulipCoreName} ${LibTulipOGLName} ${LibTulipGUIName}
                                                  INTERFACE OpenGL::GL)
 
 TULIP_INSTALL_PLUGIN(GeographicView-${Tulip_VERSION} ${TulipViewPluginsInstallDir})

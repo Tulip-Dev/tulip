@@ -43,11 +43,9 @@ the ``CMakeLists.txt`` file below is sufficient:
 
 .. code-block:: cmake
 
-  CMAKE_MINIMUM_REQUIRED(VERSION 2.8)
+  CMAKE_MINIMUM_REQUIRED(VERSION 3.30)
 
   FIND_PACKAGE(TULIP REQUIRED)
-
-  TULIP_SET_COMPILER_OPTIONS()
 
   SET(PLUGIN_NAME MyTulipPlugin-${TULIP_VERSION})
   SET(PLUGIN_SRCS MyTulipPlugin.cpp)

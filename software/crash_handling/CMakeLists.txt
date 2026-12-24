@@ -42,7 +42,7 @@ IF(BFD_FOUND)
   target_include_directories(crash_handling BEFORE PUBLIC ${BFD_INCLUDE_DIR})
 ENDIF(BFD_FOUND)
 
-target_INCLUDE_DIRECTORIES(crash_handling BEFORE PUBLIC ${TulipCoreBuildInclude} ${TulipCoreInclude})
+target_INCLUDE_DIRECTORIES(crash_handling BEFORE PUBLIC ${CMAKE_CURRENT_SOURCE_DIR} ${TulipCoreBuildInclude} ${TulipCoreInclude})
 
 TARGET_LINK_LIBRARIES(crash_handling ${CMAKE_DL_LIBS})
 

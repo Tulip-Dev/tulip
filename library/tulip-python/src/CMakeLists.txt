@@ -50,6 +50,6 @@ TARGET_INCLUDE_DIRECTORIES(${LibTulipPythonName}-${Tulip_VERSION}
 IF(WIN32)
   TARGET_COMPILE_DEFINITIONS(${LibTulipPythonName}-${Tulip_VERSION} PUBLIC "DLL_TULIP_PYTHON")
 ENDIF(WIN32)
-TARGET_LINK_LIBRARIES(${LibTulipPythonName}-${Tulip_VERSION} ${LibTulipCoreName} ${LibTulipGUIName} ${QT_LIBRARIES} ${Python_LIBRARIES})
+TARGET_LINK_LIBRARIES(${LibTulipPythonName}-${Tulip_VERSION} ${LibTulipCoreName} ${LibTulipGUIName} ${Python_LIBRARIES})
 
 TULIP_INSTALL_PLUGIN(${LibTulipPythonName}-${Tulip_VERSION} ${TulipPluginsInstallDir})

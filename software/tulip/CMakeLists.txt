@@ -9,81 +9,67 @@ QTX_WRAP_CPP(MOC_SRCS
   include/TulipPerspectiveMainWindow.h
 )
 
-SET(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${Qt6Widgets_EXECUTABLE_COMPILE_FLAGS}")
+add_executable(tulip ${SRCS} ${MOC_SRCS})
 
-IF(WIN32)
+if(WIN32)
+  string(TIMESTAMP CURRENT_YEAR "%Y")
+  include(generate_product_version)
+  generate_product_version(
+    VersionFiles
+    NAME ${PROJECT_NAME}
+    ICON "${PROJECT_SOURCE_DIR}/library/tulip-gui/resources/icons/tulip.ico"
+    VERSION_MAJOR ${PROJECT_VERSION_MAJOR}
+    VERSION_MINOR ${PROJECT_VERSION_MINOR}
+    VERSION_PATCH ${PROJECT_VERSION_PATCH}
+    COMPANY_NAME "LaBRI, University of Bordeaux"
+    COMPANY_COPYRIGHT "(C) Copyright ${CURRENT_YEAR} David Auber and the Tulip development Team"
+    ORIGINAL_FILENAME "tulip.exe"
+  )
+  target_sources(tulip PRIVATE ${VersionFiles})
+  set_target_properties(tulip PROPERTIES WIN32_EXECUTABLE TRUE)
+endif()
 
-STRING(TIMESTAMP CURRENT_YEAR "%Y")
-
-INCLUDE(generate_product_version)
-generate_product_version(
-   VersionFiles
-   NAME ${CMAKE_PROJECT_NAME}
-   ICON ${PROJECT_SOURCE_DIR}/library/tulip-gui/resources/icons/tulip.ico
-   VERSION_MAJOR ${PROJECT_VERSION_MAJOR}
-   VERSION_MINOR ${PROJECT_VERSION_MINOR}
-   VERSION_PATCH ${PROJECT_VERSION_PATCH}
-   COMPANY_NAME "LaBRI, University of Bordeaux"
-   COMPANY_COPYRIGHT "(C) Copyright ${CURRENT_YEAR} David Auber and the Tulip development Team"
-   ORIGINAL_FILENAME "tulip.exe"
-)
-
-SET(SRCS ${SRCS} ${VersionFiles})
-ADD_EXECUTABLE(tulip WIN32 ${SRCS} ${MOC_SRCS})
-ELSE(WIN32)
-    ADD_EXECUTABLE(tulip ${SRCS} ${MOC_SRCS})
-ENDIF(WIN32)
-
-TARGET_INCLUDE_DIRECTORIES(tulip PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/../crash_handling ${CMAKE_CURRENT_SOURCE_DIR}/include/)
-TARGET_LINK_LIBRARIES(tulip crash_handling ${LibTulipCoreName} ${LibTulipOGLName} ${LibTulipGUIName} ${QT_LIBRARIES})
+TARGET_INCLUDE_DIRECTORIES(tulip PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include/)
+TARGET_LINK_LIBRARIES(tulip crash_handling ${LibTulipCoreName} ${LibTulipOGLName} ${LibTulipGUIName})
 
 INSTALL(TARGETS tulip
   RUNTIME DESTINATION ${TulipBinInstallDir} COMPONENT tulip_app
   LIBRARY DESTINATION ${TulipLibInstallDir} COMPONENT tulip_app
   ARCHIVE DESTINATION ${TulipLibInstallDir} COMPONENT tulip_app)
 
-IF(WIN32)
-  SET(TULIP_FIXUP_BUNDLE ON CACHE BOOL "Enable / disable the gathering and copy of Tulip DLL dependencies into the install bin folder")
-  # That simple install command does the magic of gathering all required dll dependencies
-  # in order to run Tulip and copy them to the bin install folder (thanks to the CMake module named BundleUtilities)
-  # In the case where a dll dependency is not automatically found, you must add its path to the CMAKE_LIBRARY_PATH variable.
-  IF(TULIP_FIXUP_BUNDLE)
-    # copy required Qt plugins
-    INSTALL(DIRECTORY ${QT_PLUGINS_DIR}/imageformats DESTINATION ${TulipBinInstallDir})
-    INSTALL(DIRECTORY ${QT_PLUGINS_DIR}/platforms DESTINATION ${TulipBinInstallDir})
-    IF(EXISTS ${QT_PLUGINS_DIR}/tls)
-      INSTALL(DIRECTORY ${QT_PLUGINS_DIR}/tls DESTINATION ${TulipBinInstallDir})
-    ENDIF(EXISTS ${QT_PLUGINS_DIR}/tls)
-    IF(EXISTS ${QT_PLUGINS_DIR}/styles)
-      INSTALL(DIRECTORY ${QT_PLUGINS_DIR}/styles DESTINATION ${TulipBinInstallDir})
-    ENDIF(EXISTS ${QT_PLUGINS_DIR}/styles)
-
-    # then schedule a call to FIXUP_BUNDLE at the end of the CMake install process
-    # this process is configured here instead in the root CMakeLists.txt as
-    # CMake inserts install commands before the ones defined in sub directories
-    # and we need Tulip to be fully installed before running the bundle fixing process
-    SET(APP "\${CMAKE_INSTALL_PREFIX}/bin/tulip.exe")
-    SET(LIB_DIRS ${QT_BINARY_DIR} ${CMAKE_LIBRARY_PATH})
-    STRING(REPLACE ";" "\;" LIB_DIRS "${LIB_DIRS}")
-    INSTALL(CODE
-            "INCLUDE(BundleUtilities)
-             FIXUP_BUNDLE(\"${APP}\" \"\" \"${LIB_DIRS}\")"
+if(WIN32)
+  option(TULIP_FIXUP_BUNDLE "Gather and copy Tulip and Qt DLL dependencies into the install folder" ON)
+  if(TULIP_FIXUP_BUNDLE)
+    qt_generate_deploy_app_script(
+      TARGET tulip
+      OUTPUT_SCRIPT deploy_script
+      NO_UNSUPPORTED_PLATFORM_ERROR
     )
-    # When generating Tulip installers using MSYS2, we need to bundle OpenSSL
-    # libraries in order for the Geographic view to work correctly.
-    # As Qt5 does not link directly to OpenSSL for license issue and thus use
-    # a dynamic loading approach, we are forced to use the following trick to copy
-    # the needed dlls into the Tulip install folder.
-    FIND_PROGRAM(OPENSSL openssl.exe)
-    IF(MINGW AND OPENSSL)
-      INSTALL(CODE
-              "INCLUDE(BundleUtilities)
-               FILE(COPY ${OPENSSL} DESTINATION \"\${CMAKE_INSTALL_PREFIX}/bin/\")
-               FIXUP_BUNDLE(\"${CMAKE_INSTALL_PREFIX}/bin/openssl.exe\" \"\" \"${LIB_DIRS}\")"
+    install(SCRIPT ${deploy_script})
+
+    install(CODE [[
+      file(GLOB_RECURSE _tulip_binaries
+        "${CMAKE_INSTALL_PREFIX}/bin/*.exe"
+        "${CMAKE_INSTALL_PREFIX}/bin/*.dll"
+        "${TulipPluginsInstallDir}/*.dll"
       )
-    ENDIF(MINGW AND OPENSSL)
-  ENDIF(TULIP_FIXUP_BUNDLE)
-ENDIF(WIN32)
+      file(GET_RUNTIME_DEPENDENCIES
+        RESOLVED_DEPENDENCIES_VAR _resolved_deps
+        UNRESOLVED_DEPENDENCIES_VAR _unresolved_deps
+        EXECUTABLES "${CMAKE_INSTALL_PREFIX}/bin/tulip.exe"
+        LIBRARIES ${_tulip_binaries}
+        DIRECTORIES "${CMAKE_PREFIX_PATH}/bin" ${CMAKE_LIBRARY_PATH}
+        PRE_EXCLUDE_REGEXES "api-ms-.*" "ext-ms-.*"
+        POST_EXCLUDE_REGEXES ".*system32/.*\\.dll"
+      )
+      file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/bin"
+        TYPE SHARED_LIBRARY
+        FOLLOW_SYMLINK_CHAIN
+        FILES ${_resolved_deps}
+      )
+    ]])
+  endif()
+endif()
 
 IF(LINUX)
 
@@ -128,7 +114,6 @@ IF(LINUX)
     INSTALL(FILES ${CMAKE_CURRENT_SOURCE_DIR}/linux_desktop/tulip-file-icon.png
             RENAME application-x-tulip.png
             DESTINATION ${DESKTOP_CONFIG_INSTALL_PREFIX}/share/icons)
-
 
     INSTALL(CODE
       "EXECUTE_PROCESS(COMMAND update-desktop-database ${DESKTOP_CONFIG_INSTALL_PREFIX}/share/applications

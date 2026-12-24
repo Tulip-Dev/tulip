@@ -11,32 +11,26 @@ message(STATUS "Configuring ${CMAKE_PROJECT_NAME} ${Tulip_VERSION}")
 MESSAGE(STATUS "Using CMake ${CMAKE_VERSION}")
 
 #Check if we are in a Conda environment
-IF(DEFINED ENV{CONDA_PREFIX})
-        IF(NOT "$ENV{CONDA_PREFIX}" STREQUAL "")
-                MESSAGE(STATUS "Conda detected. Adding $ENV{CONDA_PREFIX} to CMAKE_PREFIX_PATH")
-                SET(CMAKE_PREFIX_PATH $ENV{CONDA_PREFIX} ${CMAKE_PREFIX_PATH})
-        ENDIF(NOT "$ENV{CONDA_PREFIX}" STREQUAL "")
-ENDIF(DEFINED ENV{CONDA_PREFIX})
+if(NOT "$ENV{CONDA_PREFIX}" STREQUAL "")
+  message(STATUS "Conda detected. Adding $ENV{CONDA_PREFIX} to CMAKE_PREFIX_PATH")
+  list(PREPEND CMAKE_PREFIX_PATH "$ENV{CONDA_PREFIX}")
+endif()
 
 # enable the use of ccache for Tulip developers to speed up the build process
-OPTION(TULIP_USE_CCACHE "Do you want to use ccache to speed up the build process during Tulip development ? [OFF|ON]" OFF)
-FIND_PROGRAM(CCACHE_PROGRAM ccache)
-IF(TULIP_USE_CCACHE AND CCACHE_PROGRAM)
-    SET(CMAKE_CXX_COMPILER_LAUNCHER "${CCACHE_PROGRAM}")
-    SET(CMAKE_C_COMPILER_LAUNCHER "${CCACHE_PROGRAM}")
-ENDIF(TULIP_USE_CCACHE AND CCACHE_PROGRAM)
+include(CMakeDependentOption)
+find_program(CCACHE_PROGRAM ccache)
+cmake_dependent_option(TULIP_USE_CCACHE "Use ccache to speed up the build process" ON "CCACHE_PROGRAM" OFF)
+if(TULIP_USE_CCACHE)
+  set(CMAKE_CXX_COMPILER_LAUNCHER "${CCACHE_PROGRAM}")
+  set(CMAKE_C_COMPILER_LAUNCHER "${CCACHE_PROGRAM}")
+endif()
 
 SET(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} ${PROJECT_SOURCE_DIR}/cmake)
 
-#convert CMAKE_INSTALL_PREFIX path into a cmake style path with unix /
-#this is to avoid a path with a '\' as the last character which may be seen as
-#an escape character (e.g. \")
-FILE(TO_CMAKE_PATH "${CMAKE_INSTALL_PREFIX}" CMAKE_INSTALL_PREFIX)
-
 # Force build type to release with debug info if none has been provided
-IF("${CMAKE_BUILD_TYPE}" STREQUAL "")
-  SET(CMAKE_BUILD_TYPE "RelWithDebInfo" CACHE STRING "" FORCE)
-ENDIF("${CMAKE_BUILD_TYPE}" STREQUAL "")
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+  set(CMAKE_BUILD_TYPE "RelWithDebInfo" CACHE STRING "" FORCE)
+endif()
 
 ## ========================================================
 ## Consider *BSD as Linux
@@ -104,19 +98,65 @@ SET(TulipLibs ${LibTulipCoreName} ${LibTulipOGLName} ${LibTulipGUIName})
 ## Compiler-specific options
 ## ========================================================
 
-TULIP_SET_COMPILER_OPTIONS()
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+if(LINUX)
+  add_compile_definitions(_LINUX)
+elseif(WIN32)
+  add_compile_definitions(_WIN32 WIN32 _USE_MATH_DEFINES)
+elseif(APPLE)
+  add_compile_definitions(__APPLE__ GL_SILENCE_DEPRECATION)
+endif()
+
+add_compile_options(-Wall -Wextra -Wunused -Wno-long-long)
+if(NOT APPLE)
+  add_compile_options(-pedantic)
+endif()
+
+add_compile_options($<$<COMPILE_LANGUAGE:CXX>:-Wold-style-cast>)
+if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+  add_compile_options($<$<COMPILE_LANGUAGE:CXX>:-Wno-dtor-name>)
+endif()
+
+if(BSD)
+  add_compile_options(-fno-omit-frame-pointer)
+  add_compile_definitions(_GLIBCXX_USE_C99)
+endif()
+
+# Multithreading (OpenMP or fallback std::thread)
+find_package(Threads REQUIRED)
+
+string(TOLOWER "${CMAKE_BUILD_TYPE}" _build_type_lower)
+cmake_dependent_option(TULIP_ENABLE_MULTI_THREADING "Do you want to enable multithreaded code?" ON "NOT _build_type_lower STREQUAL \"debug\"" OFF)
+
+if(TULIP_ENABLE_MULTI_THREADING)
+  if(NOT TULIP_CXX_THREADS)
+    find_package(OpenMP COMPONENTS C CXX)
+    if(OpenMP_FOUND)
+      set(OpenMP_FOUND TRUE CACHE INTERNAL "")
+      add_compile_options($<$<COMPILE_LANGUAGE:CXX>:${OpenMP_CXX_FLAGS}>)
+      link_libraries(OpenMP::OpenMP_CXX Threads::Threads)
+    else(OpenMP_FOUND)
+      set(OpenMP_FOUND FALSE CACHE INTERNAL "")
+      message(STATUS "OpenMP not found: Multithreaded code will use C++17 threads")
+      link_libraries(Threads::Threads)
+    endif(OpenMP_FOUND)
+  else()
+    message(STATUS "Multithreaded code will use C++17 threads")
+    link_libraries(Threads::Threads)
+  endif()
+else()
+  message(STATUS "Multithreaded code is disabled")
+  add_compile_definitions(TLP_NO_THREADS)
+endif()
 
 ## ========================================================
 ## CORE ONLY
 ## this used to have a minimal build of Tulip without
 ## any of the opengl, qt or python components
 ## ========================================================
-IF(NOT EXISTS ${PROJECT_SOURCE_DIR}/cmake/FindQtX.cmake)
-  SET(TULIP_BUILD_CORE_ONLY ON)
-  MESSAGE(STATUS "You can only configure a core build of Tulip.")
-ELSE()
-  SET(TULIP_BUILD_CORE_ONLY OFF CACHE BOOL "Do you want a minimal build of Tulip (no OpenGL rendering, no Qt gui, no documentation) ? [ON|OFF]")
-ENDIF()
+SET(TULIP_BUILD_CORE_ONLY OFF CACHE BOOL "Do you want a minimal build of Tulip (no OpenGL rendering, no Qt gui, no documentation) ? [ON|OFF]")
 
 IF(TULIP_BUILD_CORE_ONLY AND LINUX)
 # the macro ADD_CORE_FILES will be used
@@ -290,37 +330,27 @@ SET(TulipPythonInclude ${PROJECT_SOURCE_DIR}/library/tulip-python/include)
 ## ========================================================
 ## Point RPATH to lib folder
 ## ========================================================
-FUNCTION(ADD_LIBRARY name)
-  _ADD_LIBRARY(${name} ${ARGN})
-  IF(APPLE)
-    # relative locations of Tulip dylibs dependencies are not the sames when generating Python wheel
-    IF(TULIP_ACTIVATE_PYTHON_WHEEL_TARGET)
-      SET_TARGET_PROPERTIES(${name} PROPERTIES INSTALL_RPATH "@loader_path/;@loader_path/../")
-    ELSE(TULIP_ACTIVATE_PYTHON_WHEEL_TARGET)
-      SET_TARGET_PROPERTIES(${name} PROPERTIES INSTALL_RPATH "@loader_path/../lib;@loader_path/../Frameworks;${QT_FRAMEWORKS_DIR}")
-    ENDIF(TULIP_ACTIVATE_PYTHON_WHEEL_TARGET)
-  ELSE(APPLE)
-    # CMake >= 3.1.0 does not allow to set the INSTALL_RPATH property on INTERFACE_LIBRARY target type
-    GET_TARGET_PROPERTY(TARGET_TYPE ${name} TYPE)
-    IF(NOT "${TARGET_TYPE}" STREQUAL "INTERFACE_LIBRARY")
-      SET_TARGET_PROPERTIES(${name} PROPERTIES INSTALL_RPATH "$ORIGIN:$ORIGIN/../:$ORIGIN/../../")
-    ENDIF(NOT "${TARGET_TYPE}" STREQUAL "INTERFACE_LIBRARY")
-  ENDIF(APPLE)
-  IF(TULIP_ACTIVATE_PYTHON_WHEEL_TARGET)
-    ADD_DEPENDENCIES(wheel ${name})
-  ENDIF(TULIP_ACTIVATE_PYTHON_WHEEL_TARGET)
-ENDFUNCTION()
-
-FUNCTION(ADD_EXECUTABLE name)
-  _ADD_EXECUTABLE(${name} ${ARGN})
-  IF(APPLE)
-    SET_TARGET_PROPERTIES(${name} PROPERTIES INSTALL_RPATH "@loader_path/../${CMAKE_INSTALL_LIBDIR};@loader_path/../Frameworks;${QT_FRAMEWORKS_DIR}")
-  ELSEIF(LINUX)
-    SET_TARGET_PROPERTIES(${name} PROPERTIES INSTALL_RPATH "$ORIGIN/../${CMAKE_INSTALL_LIBDIR}")
-  ELSE()
-    SET_TARGET_PROPERTIES(${name} PROPERTIES INSTALL_RPATH "$ORIGIN")
-  ENDIF()
-ENDFUNCTION()
+if(APPLE)
+  if(TULIP_ACTIVATE_PYTHON_WHEEL_TARGET)
+    set(CMAKE_INSTALL_RPATH "@loader_path/;@loader_path/../")
+  else()
+    set(CMAKE_INSTALL_RPATH
+      "@loader_path/../${CMAKE_INSTALL_LIBDIR}"
+      "@loader_path/../lib"
+      "@loader_path/../Frameworks"
+      "${QT_FRAMEWORKS_DIR}"
+    )
+  endif()
+elseif(LINUX)
+  set(CMAKE_INSTALL_RPATH
+    "$ORIGIN"
+    "$ORIGIN/../"
+    "$ORIGIN/../../"
+    "$ORIGIN/../${CMAKE_INSTALL_LIBDIR}"
+  )
+elseif(UNIX)
+  set(CMAKE_INSTALL_RPATH "$ORIGIN:$ORIGIN/../:$ORIGIN/../../")
+endif()
 
 ## ========================================================
 ## Tests
@@ -330,14 +360,8 @@ SET(TULIP_BUILD_TESTS OFF CACHE BOOL "Do you want to build the unit tests (targe
 ## ========================================================
 ## Create library/tulip/include/tulip/TulipRelease.h based on TulipRelease.h.in
 ## ========================================================
-STRING(COMPARE EQUAL "${CMAKE_BUILD_TYPE}" "Release" result1)
-STRING(COMPARE EQUAL "${CMAKE_BUILD_TYPE}" "RelWithDebInfo" result2)
-IF(${result1} OR ${result2})
-  SET(TulipBuildIsRelease 1)
-ELSE()
-  SET(TulipBuildIsRelease 0)
-ENDIF()
-CONFIGURE_FILE("library/tulip-core/include/tulip/TulipRelease.h.in" "library/tulip-core/include/tulip/TulipRelease.h")
+string(REGEX MATCH "^(Release|RelWithDebInfo)$" TULIP_BUILD_RELEASE "${CMAKE_BUILD_TYPE}")
+configure_file("library/tulip-core/include/tulip/TulipRelease.h.in" "${CMAKE_CURRENT_BINARY_DIR}/library/tulip-core/include/tulip/TulipRelease.h")
 
 ## ========================================================
 ## Configure file for uninstall target

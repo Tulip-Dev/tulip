@@ -19,7 +19,8 @@ MACRO(UNIT_TEST)
       "${CMAKE_CURRENT_SOURCE_DIR}"
     )
     TARGET_LINK_LIBRARIES(${TEST_NAME} PUBLIC ${LibTulipCoreName}
-                                      PRIVATE PkgConfig::CppUnit ${QT_LIBRARIES})
+                                        PUBLIC ${LibTulipGUIName}
+                                      PRIVATE PkgConfig::CppUnit)
     ADD_DEPENDENCIES(runTests ${TEST_NAME})
     ADD_TEST(NAME ${TEST_NAME} COMMAND ${TEST_NAME} ${TEST_NAME})
     SET(TARGET_FOR_DLLS ${TEST_NAME})

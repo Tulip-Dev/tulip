@@ -220,7 +220,8 @@ TARGET_INCLUDE_DIRECTORIES(${LibTulipGUIName}
   ${CMAKE_CURRENT_BINARY_DIR} ${OGDFInclude} ${OGDFBuildInclude}
   ${SIP_H_DIR} ${Python_INCLUDE_DIRS}
   INTERFACE libzip::zip)
-TARGET_LINK_LIBRARIES(${LibTulipGUIName} ${QT_LIBRARIES} ${LibTulipCoreName} ${LibTulipOGLName} libzip::zip)
+TARGET_LINK_LIBRARIES(${LibTulipGUIName} PUBLIC  Qt::Widgets  Qt::Network
+  Qt::OpenGL Qt::OpenGLWidgets ${LibTulipCoreName} ${LibTulipOGLName} libzip::zip)
 
 INSTALL(TARGETS ${LibTulipGUIName}
   RUNTIME DESTINATION ${TulipBinInstallDir} COMPONENT tulip_gui
