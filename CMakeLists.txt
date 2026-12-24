@@ -1,8 +1,8 @@
-CMAKE_MINIMUM_REQUIRED(VERSION 3.30...4.3)
+CMAKE_MINIMUM_REQUIRED(VERSION 3.30...4.5)
 
 #Setting project name and version (W.X.Y.Z if necessary)
 PROJECT(Tulip
-    VERSION 6.1.0
+    VERSION 7.0.0
     DESCRIPTION "Large graphs analysis and drawing"
     HOMEPAGE_URL "https://tulip.labri.fr")
 message(STATUS "Configuring ${CMAKE_PROJECT_NAME} ${Tulip_VERSION}")
