@@ -1,74 +1,69 @@
-SET(LIB_SRCS
-    CrashHandling.cpp
-    StackWalker.cpp)
+set(LIB_SRCS
+  CrashHandling.cpp
+  StackWalker.cpp
+)
 
-IF(LINUX OR MINGW)
+if(UNIX)
+  list(APPEND LIB_SRCS UnixSignalInterposer.cpp)
+endif()
 
-  FIND_PACKAGE(Bfd)
-  IF(BFD_FOUND)
-    SET(LIB_SRCS ${LIB_SRCS} BfdWrapper.cpp)
-  ELSE(BFD_FOUND)
-    MESSAGE(WARNING "Install GNU binutils development package to get a detailed stack trace when Tulip crashes.")
-  ENDIF(BFD_FOUND)
+if(LINUX OR MINGW)
+  find_package(Bfd)
+  if(BFD_FOUND)
+    list(APPEND LIB_SRCS BfdWrapper.cpp)
+    find_package(Iberty)
+    find_library(SFRAME_LIBRARY sframe)
+    mark_as_advanced(SFRAME_LIBRARY)
 
-  FIND_PACKAGE(Iberty)
+    if(MINGW)
+      find_package(Intl)
+      find_package(Zstd)
+    endif()
+  else()
+    message(WARNING "Install GNU binutils development package to get a detailed stack trace when Tulip crashes.")
+  endif()
+endif()
 
-  #libsframe from binutils is required. It is only given as a static lib for MINGW or anaconda under linux so we need to search for it
-  FIND_LIBRARY(SFRAME_LIBRARY sframe REQUIRED)
-  MARK_AS_ADVANCED(SFRAME_LIBRARY)
+add_library(crash_handling STATIC ${LIB_SRCS})
 
-  IF(MINGW)
-    # Check if libintl is present in the MinGW build environment
-    FIND_PACKAGE(Intl)
-    # the switch from binutils 2.39 to 2.40 added the two dependencies below
-    # for libbfd.a which is needed by crashandling static library
-    FIND_PACKAGE(Zstd)
+target_include_directories(crash_handling PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}" )
 
-  ENDIF(MINGW)
+target_link_libraries(crash_handling
+  PRIVATE ${LibTulipCoreName}
+  PUBLIC ${CMAKE_DL_LIBS}
+)
 
-ENDIF(LINUX OR MINGW)
-
-IF(UNIX)
-  SET(LIB_SRCS ${LIB_SRCS} UnixSignalInterposer.cpp)
-ENDIF(UNIX)
-
-ADD_LIBRARY(crash_handling STATIC ${LIB_SRCS})
-
-IF(BFD_FOUND)
-  target_COMPILE_DEFINITIONS(crash_handling PUBLIC HAVE_BFD)
-  # workaround for latest versions of GNU binutils
-  target_COMPILE_DEFINITIONS(crash_handling PUBLIC PACKAGE)
-  target_COMPILE_DEFINITIONS(crash_handling PUBLIC PACKAGE_VERSION)
+if(BFD_FOUND)
+  target_compile_definitions(crash_handling PUBLIC
+    HAVE_BFD
+    PACKAGE
+    PACKAGE_VERSION
+  )
   target_include_directories(crash_handling BEFORE PUBLIC ${BFD_INCLUDE_DIR})
-ENDIF(BFD_FOUND)
+  target_link_libraries(crash_handling PUBLIC ${BFD_LIBRARY})
 
-target_INCLUDE_DIRECTORIES(crash_handling BEFORE PUBLIC ${CMAKE_CURRENT_SOURCE_DIR} ${TulipCoreBuildInclude} ${TulipCoreInclude})
+  if(IBERTY_LIBRARY)
+    target_link_libraries(crash_handling PUBLIC ${IBERTY_LIBRARY})
+  endif()
 
-TARGET_LINK_LIBRARIES(crash_handling ${CMAKE_DL_LIBS})
+  if(Intl_FOUND)
+    target_link_libraries(crash_handling PUBLIC ${Intl_LIBRARIES})
+  endif()
 
-IF(BFD_FOUND)
+  if(SFRAME_LIBRARY)
+    target_link_libraries(crash_handling PUBLIC ${SFRAME_LIBRARY} ZLIB::ZLIB)
+    if(TARGET zstd::libzstd_shared)
+      target_link_libraries(crash_handling PUBLIC zstd::libzstd_shared)
+    elseif(TARGET zstd::libzstd_static)
+      target_link_libraries(crash_handling PUBLIC zstd::libzstd_static)
+    elseif(ZSTD_LIBRARIES)
+      target_link_libraries(crash_handling PUBLIC ${ZSTD_LIBRARIES})
+    else()
+      target_link_libraries(crash_handling PUBLIC zstd)
+    endif()
+  endif()
+endif()
 
-  TARGET_LINK_LIBRARIES(crash_handling ${BFD_LIBRARY})
-
-  # some build environments requires the need to link against the intl library
-  IF(Intl_FOUND)
-    TARGET_LINK_LIBRARIES(crash_handling ${Intl_LIBRARIES})
-  ENDIF(Intl_FOUND)
-
-  # sframe, zlib and zstd libraries may be needed
-  # since the switch from binutils 2.39 to 2.40
-  IF(SFRAME_LIBRARY)
-    TARGET_LINK_LIBRARIES(crash_handling ${SFRAME_LIBRARY} z zstd)
-  ENDIF(SFRAME_LIBRARY)
-
-ENDIF(BFD_FOUND)
-
-IF(IBERTY_LIBRARY)
-
-  TARGET_LINK_LIBRARIES(crash_handling ${IBERTY_LIBRARY})
-
-ENDIF(IBERTY_LIBRARY)
-
-IF(MINGW)
-  TARGET_LINK_LIBRARIES(crash_handling imagehlp)
-ENDIF(MINGW)
+if(MINGW)
+  target_link_libraries(crash_handling PUBLIC imagehlp)
+endif()

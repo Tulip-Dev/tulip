@@ -5,11 +5,20 @@ SET(SRCS
   src/TulipPerspectiveMainWindow.cpp
 )
 
-QTX_WRAP_CPP(MOC_SRCS
+qt_add_executable(tulip ${SRCS})
+
+QT_WRAP_CPP(tulip
   include/TulipPerspectiveMainWindow.h
 )
 
-add_executable(tulip ${SRCS} ${MOC_SRCS})
+TARGET_INCLUDE_DIRECTORIES(tulip PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include/)
+target_link_libraries(tulip PRIVATE
+  crash_handling
+  ${LibTulipCoreName}
+  ${LibTulipOGLName}
+  ${LibTulipGUIName}
+  Qt6::Widgets
+)
 
 if(WIN32)
   string(TIMESTAMP CURRENT_YEAR "%Y")
@@ -29,9 +38,6 @@ if(WIN32)
   set_target_properties(tulip PROPERTIES WIN32_EXECUTABLE TRUE)
 endif()
 
-TARGET_INCLUDE_DIRECTORIES(tulip PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include/)
-TARGET_LINK_LIBRARIES(tulip crash_handling ${LibTulipCoreName} ${LibTulipOGLName} ${LibTulipGUIName})
-
 INSTALL(TARGETS tulip
   RUNTIME DESTINATION ${TulipBinInstallDir} COMPONENT tulip_app
   LIBRARY DESTINATION ${TulipLibInstallDir} COMPONENT tulip_app
@@ -47,21 +53,36 @@ if(WIN32)
     )
     install(SCRIPT ${deploy_script})
 
+    install(CODE "
+      set(TulipPluginsInstallDir \"${TulipPluginsInstallDir}\")
+      set(CMAKE_PREFIX_PATH \"${CMAKE_PREFIX_PATH}\")
+      set(CMAKE_LIBRARY_PATH \"${CMAKE_LIBRARY_PATH}\")
+    ")
+
     install(CODE [[
+      if(POLICY CMP0207)
+        cmake_policy(SET CMP0207 NEW)
+      endif()
+
+      message(STATUS "Gathering Tulip binaries...")
       file(GLOB_RECURSE _tulip_binaries
         "${CMAKE_INSTALL_PREFIX}/bin/*.exe"
         "${CMAKE_INSTALL_PREFIX}/bin/*.dll"
-        "${TulipPluginsInstallDir}/*.dll"
+        "${CMAKE_INSTALL_PREFIX}/${TulipPluginsInstallDir}/*.dll"
       )
+      list(LENGTH _tulip_binaries _nb_bins)
+      message(STATUS "Resolving runtime dependencies for ${_nb_bins} files...")
+
       file(GET_RUNTIME_DEPENDENCIES
         RESOLVED_DEPENDENCIES_VAR _resolved_deps
         UNRESOLVED_DEPENDENCIES_VAR _unresolved_deps
-        EXECUTABLES "${CMAKE_INSTALL_PREFIX}/bin/tulip.exe"
         LIBRARIES ${_tulip_binaries}
         DIRECTORIES "${CMAKE_PREFIX_PATH}/bin" ${CMAKE_LIBRARY_PATH}
-        PRE_EXCLUDE_REGEXES "api-ms-.*" "ext-ms-.*"
-        POST_EXCLUDE_REGEXES ".*system32/.*\\.dll"
+        PRE_EXCLUDE_REGEXES "api-ms-.*" "ext-ms-.*" "Qt6.*\\.dll"
+        POST_EXCLUDE_REGEXES ".*[Ss][Yy][Ss][Tt][Ee][Mm]32[/\\\\].*\\.[Dd][Ll][Ll]"
       )
+
+      message(STATUS "Installing resolved runtime dependencies...")
       file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/bin"
         TYPE SHARED_LIBRARY
         FOLLOW_SYMLINK_CHAIN
@@ -71,56 +92,58 @@ if(WIN32)
   endif()
 endif()
 
-IF(LINUX)
+if(LINUX)
+  option(TULIP_LINUX_DESKTOP_REGISTRATION "Register Tulip application and set file associations on Linux desktops" ON)
 
-  SET(TULIP_LINUX_DESKTOP_REGISTRATION ON CACHE BOOL "Register Tulip application and set file associations on Linux desktops ? [ON|OFF]")
+  if(TULIP_LINUX_DESKTOP_REGISTRATION)
+    include(GNUInstallDirs)
 
-  IF(TULIP_LINUX_DESKTOP_REGISTRATION)
+    # Fallback to CMAKE_INSTALL_DATADIR if DESKTOP_CONFIG_INSTALL_PREFIX is not set
+    if(NOT DESKTOP_CONFIG_INSTALL_PREFIX)
+      set(DESKTOP_CONFIG_INSTALL_PREFIX "${CMAKE_INSTALL_PREFIX}")
+    endif()
+    set(_desktop_data_dir "${DESKTOP_CONFIG_INSTALL_PREFIX}/${CMAKE_INSTALL_DATADIR}")
 
-    CONFIGURE_FILE(${CMAKE_CURRENT_SOURCE_DIR}/linux_desktop/Tulip.desktop.in
-                   ${CMAKE_CURRENT_BINARY_DIR}/Tulip-${Tulip_VERSION}.desktop)
-
-    INSTALL(CODE
-      "EXECUTE_PROCESS(COMMAND mkdir -p ${DESKTOP_CONFIG_INSTALL_PREFIX}/share/mime/packages
-                       COMMAND mkdir -p ${DESKTOP_CONFIG_INSTALL_PREFIX}/share/applications
-                       COMMAND mkdir -p ${DESKTOP_CONFIG_INSTALL_PREFIX}/share/pixmaps
-                       COMMAND mkdir -p ${DESKTOP_CONFIG_INSTALL_PREFIX}/share/icons)"
+    configure_file(
+      "${CMAKE_CURRENT_SOURCE_DIR}/linux_desktop/Tulip.desktop.in"
+      "${CMAKE_CURRENT_BINARY_DIR}/Tulip-${Tulip_VERSION}.desktop"
+      @ONLY
     )
 
-    INSTALL(FILES ${CMAKE_CURRENT_SOURCE_DIR}/linux_desktop/application-x-tulip-tlpx.xml
-                  ${CMAKE_CURRENT_SOURCE_DIR}/linux_desktop/application-x-tulip-tlp.xml
-                  ${CMAKE_CURRENT_SOURCE_DIR}/linux_desktop/application-x-tulip-tlpgz.xml
-                  ${CMAKE_CURRENT_SOURCE_DIR}/linux_desktop/application-x-tulip-tlpz.xml
-                  ${CMAKE_CURRENT_SOURCE_DIR}/linux_desktop/application-x-tulip-tlpb.xml
-                  ${CMAKE_CURRENT_SOURCE_DIR}/linux_desktop/application-x-tulip-tlpbgz.xml
-                  ${CMAKE_CURRENT_SOURCE_DIR}/linux_desktop/application-x-tulip-tlpbz.xml
-            DESTINATION ${DESKTOP_CONFIG_INSTALL_PREFIX}/share/mime/packages)
-
-    INSTALL(FILES ${CMAKE_CURRENT_BINARY_DIR}/Tulip-${Tulip_VERSION}.desktop
-            DESTINATION ${DESKTOP_CONFIG_INSTALL_PREFIX}/share/applications)
-
-    INSTALL(FILES ${CMAKE_CURRENT_SOURCE_DIR}/linux_desktop/tulip-icon.png
-            RENAME tulip.png
-            DESTINATION ${DESKTOP_CONFIG_INSTALL_PREFIX}/share/pixmaps)
-
-    INSTALL(FILES ${CMAKE_CURRENT_SOURCE_DIR}/linux_desktop/tulip-file-icon.png
-            RENAME application-x-tulip.png
-            DESTINATION ${DESKTOP_CONFIG_INSTALL_PREFIX}/share/pixmaps)
-
-    INSTALL(FILES ${CMAKE_CURRENT_SOURCE_DIR}/linux_desktop/tulip-icon.png
-            RENAME tulip.png
-            DESTINATION ${DESKTOP_CONFIG_INSTALL_PREFIX}/share/icons)
-
-    INSTALL(FILES ${CMAKE_CURRENT_SOURCE_DIR}/linux_desktop/tulip-file-icon.png
-            RENAME application-x-tulip.png
-            DESTINATION ${DESKTOP_CONFIG_INSTALL_PREFIX}/share/icons)
-
-    INSTALL(CODE
-      "EXECUTE_PROCESS(COMMAND update-desktop-database ${DESKTOP_CONFIG_INSTALL_PREFIX}/share/applications
-                       COMMAND update-mime-database ${DESKTOP_CONFIG_INSTALL_PREFIX}/share/mime
-                       OUTPUT_QUIET ERROR_QUIET)"
+    # Install MIME types
+    file(GLOB _tulip_mime_files "${CMAKE_CURRENT_SOURCE_DIR}/linux_desktop/application-x-tulip-*.xml")
+    install(FILES ${_tulip_mime_files}
+      DESTINATION "${_desktop_data_dir}/mime/packages"
     )
 
-  ENDIF(TULIP_LINUX_DESKTOP_REGISTRATION)
+    # Install .desktop entry
+    install(FILES "${CMAKE_CURRENT_BINARY_DIR}/Tulip-${Tulip_VERSION}.desktop"
+      DESTINATION "${_desktop_data_dir}/applications"
+    )
 
-ENDIF(LINUX)
+    # Install icons following FreeDesktop hicolor theme specification
+    install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/linux_desktop/tulip-icon.png"
+      RENAME tulip.png
+      DESTINATION "${_desktop_data_dir}/icons/hicolor/128x128/apps"
+    )
+    install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/linux_desktop/tulip-file-icon.png"
+      RENAME application-x-tulip.png
+      DESTINATION "${_desktop_data_dir}/icons/hicolor/128x128/mimetypes"
+    )
+
+    # Update desktop and MIME databases only when not staging for packaging (DESTDIR empty)
+    install(CODE "
+      if(\"\$ENV{DESTDIR}\" STREQUAL \"\")
+        find_program(UPDATE_DESKTOP_DB update-desktop-database)
+        if(UPDATE_DESKTOP_DB)
+          execute_process(COMMAND \"\${UPDATE_DESKTOP_DB}\" \"${_desktop_data_dir}/applications\" OUTPUT_QUIET ERROR_QUIET)
+        endif()
+
+        find_program(UPDATE_MIME_DB update-mime-database)
+        if(UPDATE_MIME_DB)
+          execute_process(COMMAND \"\${UPDATE_MIME_DB}\" \"${_desktop_data_dir}/mime\" OUTPUT_QUIET ERROR_QUIET)
+        endif()
+      endif()
+    ")
+  endif()
+endif()

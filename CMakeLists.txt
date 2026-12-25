@@ -270,7 +270,8 @@ IF(NOT TULIP_BUILD_CORE_ONLY)
   FIND_PACKAGE(Freetype REQUIRED)
 
   # Qt
-  FIND_PACKAGE(QtX)
+  find_package(Qt6 6.8 REQUIRED COMPONENTS Widgets Network OpenGL OpenGLWidgets )
+  include(cmake/qt_macros)
   # Display Qt detected version
   MESSAGE(STATUS "Using Qt version ${QT_FULL_VERSION}")
 
