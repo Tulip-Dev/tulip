@@ -18,7 +18,7 @@
  */
 
 #include "MouseLassoNodesSelector.h"
-#include "../../utils/PluginNames.h"
+#include <PluginNames.h>
 
 #include <QMouseEvent>
 

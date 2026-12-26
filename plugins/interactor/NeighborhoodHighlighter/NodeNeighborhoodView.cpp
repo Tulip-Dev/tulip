@@ -25,7 +25,7 @@
 #include <tulip/BooleanProperty.h>
 #include <tulip/DoubleProperty.h>
 
-#include "../../utils/PluginNames.h"
+#include <PluginNames.h>
 
 using namespace std;
 using namespace tlp;

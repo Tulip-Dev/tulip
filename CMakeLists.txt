@@ -5,15 +5,15 @@ PROJECT(Tulip
     VERSION 7.0.0
     DESCRIPTION "Large graphs analysis and drawing"
     HOMEPAGE_URL "https://tulip.labri.fr")
-message(STATUS "Configuring ${CMAKE_PROJECT_NAME} ${Tulip_VERSION}")
-
-# First display CMake version
-MESSAGE(STATUS "Using CMake ${CMAKE_VERSION}")
+include(FeatureSummary)
 
 #Check if we are in a Conda environment
 if(NOT "$ENV{CONDA_PREFIX}" STREQUAL "")
-  message(STATUS "Conda detected. Adding $ENV{CONDA_PREFIX} to CMAKE_PREFIX_PATH")
   list(PREPEND CMAKE_PREFIX_PATH "$ENV{CONDA_PREFIX}")
+  add_feature_info("Conda environment" _conda_detected "Prefix: $ENV{CONDA_PREFIX}")
+  set(_conda_detected TRUE)
+else()
+  set(_conda_detected FALSE)
 endif()
 
 # enable the use of ccache for Tulip developers to speed up the build process
@@ -132,23 +132,25 @@ cmake_dependent_option(TULIP_ENABLE_MULTI_THREADING "Do you want to enable multi
 
 if(TULIP_ENABLE_MULTI_THREADING)
   if(NOT TULIP_CXX_THREADS)
-    find_package(OpenMP COMPONENTS C CXX)
-    if(OpenMP_FOUND)
-      set(OpenMP_FOUND TRUE CACHE INTERNAL "")
-      add_compile_options($<$<COMPILE_LANGUAGE:CXX>:${OpenMP_CXX_FLAGS}>)
-      link_libraries(OpenMP::OpenMP_CXX Threads::Threads)
-    else(OpenMP_FOUND)
-      set(OpenMP_FOUND FALSE CACHE INTERNAL "")
-      message(STATUS "OpenMP not found: Multithreaded code will use C++17 threads")
-      link_libraries(Threads::Threads)
-    endif(OpenMP_FOUND)
+    find_package(OpenMP COMPONENTS C CXX QUIET)
+    set_package_properties(OpenMP PROPERTIES
+      DESCRIPTION "Parallel programming API for graph and layout algorithms"
+      TYPE RECOMMENDED
+    )
+  endif()
+
+  if(NOT TULIP_CXX_THREADS AND OpenMP_FOUND)
+    set(OpenMP_FOUND TRUE CACHE INTERNAL "")
+    link_libraries(OpenMP::OpenMP_CXX Threads::Threads)
+    add_feature_info("Multithreading" TRUE "Enabled via OpenMP (${OpenMP_CXX_VERSION})")
   else()
-    message(STATUS "Multithreaded code will use C++17 threads")
+    set(OpenMP_FOUND FALSE CACHE INTERNAL "")
     link_libraries(Threads::Threads)
+    add_feature_info("Multithreading" TRUE "Enabled via C++17 std::thread")
   endif()
 else()
-  message(STATUS "Multithreaded code is disabled")
   add_compile_definitions(TLP_NO_THREADS)
+  add_feature_info("Multithreading" FALSE "Disabled (TLP_NO_THREADS)")
 endif()
 
 ## ========================================================
@@ -215,13 +217,20 @@ ENDIF()
     SET(CMAKE_BUILD_WITH_INSTALL_RPATH ON)
     IF(LINUX)
         #check we are running under manylinux
-        execute_process(
-            COMMAND manylinux-interpreters list
+        find_program(MANYLINUX_INTERPRETERS_EXE manylinux-interpreters)
+        if(MANYLINUX_INTERPRETERS_EXE)
+          execute_process(
+            COMMAND "${MANYLINUX_INTERPRETERS_EXE}" list
             RESULT_VARIABLE EXIT_CODE
             OUTPUT_QUIET
+            ERROR_QUIET
     )
-    if (NOT ${EXIT_CODE} EQUAL 0)
-        MESSAGE(FATAL_ERROR "Python binary wheels for Linux platform must be compiled using manylinux from the Python Packaging Authority.\nSee https://github.com/pypa/manylinux for more details.")
+      endif()
+    if(NOT MANYLINUX_INTERPRETERS_EXE OR NOT EXIT_CODE EQUAL 0)
+      message(FATAL_ERROR
+        "Python binary wheels for Linux platform must be compiled using manylinux from the Python Packaging Authority.\n"
+        "See https://github.com/pypa/manylinux for more details."
+      )
     endif()
     ENDIF(LINUX)
   ENDIF(TULIP_ACTIVATE_PYTHON_WHEEL_TARGET)
@@ -234,21 +243,33 @@ ENDIF()
 
 # Python (need to put this here to initialize Qhull properly when compiling Python wheels
 #qhull libs from manylinux-2.28 (Almalinux 8) does not work. Package cmeel-qhull should be used instead
-IF(TULIP_ACTIVATE_PYTHON_WHEEL_TARGET)
-# When building tulip wheels we make a loop of cmake builds,
-# with only a change of Python_EXECUTABLE CMake variable;
-# so we need to unset the previous values of the CMake Python cache variables
-# to force their recomputation
-  UNSET(Python_FOUND CACHE)
-  #force to rediscover Qhull for each build (use the cmeel package from the same Python version)
-  UNSET(PKG_CONFIG_ARGN CACHE)
-  UNSET(Qhull_FOUND CACHE)
-  UNSET(Qhull_LIBDIR CACHE)
-  SET(PYTHON_COMPONENTS Interpreter Development.Module)
-ELSE(TULIP_ACTIVATE_PYTHON_WHEEL_TARGET)
-  SET(PYTHON_COMPONENTS Interpreter Development)
-ENDIF(TULIP_ACTIVATE_PYTHON_WHEEL_TARGET)
+if(TULIP_ACTIVATE_PYTHON_WHEEL_TARGET)
+  # When building tulip wheels we make a loop of cmake builds,
+  # with only a change of Python_EXECUTABLE CMake variable;
+  # so we need to unset the previous values of the CMake Python cache variables
+  # to force their recomputation (while keeping user-provided overrides)
+  get_cmake_property(_cache_vars CACHE_VARIABLES)
+  foreach(_var IN LISTS _cache_vars)
+    if(_var MATCHES "^_?Python_" AND NOT _var STREQUAL "Python_EXECUTABLE" AND NOT _var STREQUAL "Python_INCLUDE_DIRS")
+      unset(${_var} CACHE)
+    endif()
+  endforeach()
+
+  # force to rediscover Qhull for each build (use the cmeel package from the same Python version)
+  unset(PKG_CONFIG_ARGN CACHE)
+  unset(Qhull_FOUND CACHE)
+  unset(Qhull_LIBDIR CACHE)
+
+  set(PYTHON_COMPONENTS Interpreter Development.Module)
+else()
+  set(PYTHON_COMPONENTS Interpreter Development)
+endif()
 FIND_PACKAGE(Python 3.11...<3.16 REQUIRED COMPONENTS ${PYTHON_COMPONENTS})
+set_package_properties(Python PROPERTIES
+  DESCRIPTION "Python interpreter and development headers"
+  TYPE REQUIRED
+)
+add_feature_info("Python ${Python_VERSION}" TRUE "Executable: ${Python_EXECUTABLE}")
 
 FIND_PACKAGE(PkgConfig REQUIRED)
 IF(LINUX AND TULIP_ACTIVATE_PYTHON_WHEEL_TARGET)
@@ -271,12 +292,16 @@ IF(NOT TULIP_BUILD_CORE_ONLY)
 
   # Qt
   find_package(Qt6 6.8 REQUIRED COMPONENTS Widgets Network OpenGL OpenGLWidgets )
-  include(cmake/qt_macros)
-  # Display Qt detected version
-  MESSAGE(STATUS "Using Qt version ${QT_FULL_VERSION}")
+  set_package_properties(Qt6 PROPERTIES
+    DESCRIPTION "GUI and application framework"
+    TYPE REQUIRED
+  )
+  add_feature_info("Qt ${Qt6_VERSION}" TRUE "GUI framework (required >= 6.8)")
 
   FIND_PACKAGE(libzip REQUIRED)
-
+  set_package_properties(OpenGL PROPERTIES DESCRIPTION "3D graph rendering" TYPE REQUIRED)
+  set_package_properties(Freetype PROPERTIES DESCRIPTION "Font rendering for OpenGL" TYPE REQUIRED)
+  set_package_properties(libzip PROPERTIES DESCRIPTION "TLPX archive support" TYPE REQUIRED)
 ENDIF(NOT TULIP_BUILD_CORE_ONLY)
 
 ## ========================================================
@@ -311,13 +336,13 @@ if(utf8cpp_FOUND)
     add_library(utf8cpp::utf8cpp ALIAS utf8cpp) # Gentoo Linux exposes 'utf8cpp' without namespace
   endif()
   get_target_property(UTF8CppInclude utf8cpp::utf8cpp INTERFACE_INCLUDE_DIRECTORIES)
-  message(STATUS "Using the system utf8cpp header files located in ${UTF8CppInclude}")
+  add_feature_info("System utf8cpp" TRUE "Headers: ${UTF8CppInclude}")
 else()
   set(UTF8_TESTS OFF CACHE BOOL "" FORCE)
   set(UTF8_SAMPLES OFF CACHE BOOL "" FORCE)
   set(UTF8_INSTALL OFF CACHE BOOL "" FORCE)
   add_subdirectory("${PROJECT_SOURCE_DIR}/thirdparty/utf8-cpp" EXCLUDE_FROM_ALL)
-  message(STATUS "Using utf8cpp from the thirdparty directory")
+  add_feature_info("Bundled utf8cpp" TRUE "Using thirdparty/utf8-cpp")
 endif()
 
 SET(TulipCoreInclude ${PROJECT_SOURCE_DIR}/library/tulip-core/include/)
@@ -367,16 +392,7 @@ configure_file("library/tulip-core/include/tulip/TulipRelease.h.in" "${CMAKE_CUR
 ## ========================================================
 ## Configure file for uninstall target
 ## ========================================================
-
-IF(LINUX)
-  IF("${CMAKE_INSTALL_PREFIX}" MATCHES "^/home.*$")
-    SET(DESKTOP_CONFIG_INSTALL_PREFIX "$ENV{HOME}/.local")
-  ELSE("${CMAKE_INSTALL_PREFIX}" MATCHES "^/home.*$")
-    SET(DESKTOP_CONFIG_INSTALL_PREFIX "${CMAKE_INSTALL_PREFIX}")
-  ENDIF("${CMAKE_INSTALL_PREFIX}" MATCHES "^/home.*$")
-ENDIF(LINUX)
-
-CONFIGURE_FILE("${CMAKE_CURRENT_SOURCE_DIR}/cmake/cmake_uninstall.cmake.in" "${CMAKE_CURRENT_BINARY_DIR}/cmake_uninstall.cmake" IMMEDIATE @ONLY)
+CONFIGURE_FILE("${CMAKE_CURRENT_SOURCE_DIR}/cmake/cmake_uninstall.cmake.in" "${CMAKE_CURRENT_BINARY_DIR}/cmake_uninstall.cmake" @ONLY)
 ADD_CUSTOM_TARGET(uninstall COMMAND ${CMAKE_COMMAND} -P ${CMAKE_CURRENT_BINARY_DIR}/cmake_uninstall.cmake VERBATIM)
 
 ADD_SUBDIRECTORY(thirdparty)
@@ -421,18 +437,16 @@ install(FILES "${CMAKE_CURRENT_BINARY_DIR}/TULIPConfig.cmake"
 )
 
 include(CMakePackageConfigHelpers)
-
 write_basic_package_version_file(
   "${CMAKE_CURRENT_BINARY_DIR}/TULIPConfigVersion.cmake"
-  VERSION "${Tulip_VERSION}"
-  COMPATIBILITY AnyNewerVersion
+  COMPATIBILITY SameMajorVersion
 )
 
 install(FILES "${CMAKE_CURRENT_BINARY_DIR}/TULIPConfigVersion.cmake"
   DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/TULIP"
 )
 
-  IF(NOT TULIP_BUILD_CORE_ONLY)
+IF(NOT TULIP_BUILD_CORE_ONLY)
     ADD_SUBDIRECTORY(bundlers)
     IF(WIN32)
       GET_FILENAME_COMPONENT(NSIS_PATH "[HKEY_LOCAL_MACHINE\\SOFTWARE\\NSIS]" ABSOLUTE)
@@ -530,3 +544,11 @@ echo archive \${TAR_FILE} successfully generated" OUTPUT_FILE ${make_tar_file})
   ENDIF(LINUX)
 
 ENDIF(NOT TULIP_BUILD_CORE_ONLY)
+
+set_package_properties(ZLIB PROPERTIES DESCRIPTION "Compression library" TYPE REQUIRED)
+set_package_properties(utf8cpp PROPERTIES DESCRIPTION "UTF-8 string handling library" TYPE REQUIRED)
+
+add_feature_info("Tulip ${Tulip_VERSION}" TRUE "Build type: ${CMAKE_BUILD_TYPE}, Prefix: ${CMAKE_INSTALL_PREFIX}")
+add_feature_info("CMake ${CMAKE_VERSION}" TRUE "Build system generator: ${CMAKE_GENERATOR}")
+
+feature_summary(WHAT ALL INCLUDE_QUIET_PACKAGES FATAL_ON_MISSING_REQUIRED_PACKAGES)

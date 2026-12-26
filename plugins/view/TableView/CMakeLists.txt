@@ -4,22 +4,23 @@ PropertiesEditor.cpp
 navigabletableview.cpp
 )
 
-QTX_WRAP_UI(UI_SRCS
+QT_ADD_RESOURCES(RCC_SRCS TableView.qrc)
+
+QT_ADD_LIBRARY(TableView-${Tulip_VERSION} SHARED ${LIB_SRCS} ${RCC_SRCS})
+
+QT_ADD_UI(TableView-${Tulip_VERSION} SOURCES
 TableView.ui
 PropertiesEditor.ui
 )
 
-QTX_WRAP_CPP(MOC_SRCS
+QT_WRAP_CPP(TableView-${Tulip_VERSION}
 TableView.h
 PropertiesEditor.h
 navigabletableview.h
 )
 
-QTX_ADD_RESOURCES(RCC_SRCS TableView.qrc)
-
-ADD_LIBRARY(TableView-${Tulip_VERSION} SHARED ${LIB_SRCS} ${MOC_SRCS} ${UI_SRCS} ${RCC_SRCS})
-TARGET_INCLUDE_DIRECTORIES(TableView-${Tulip_VERSION} PUBLIC ${CMAKE_CURRENT_BINARY_DIR} ${CMAKE_CURRENT_SOURCE_DIR})
-TARGET_LINK_LIBRARIES(TableView-${Tulip_VERSION} ${LibTulipCoreName} ${LibTulipOGLName} ${LibTulipGUIName})
+TARGET_LINK_LIBRARIES(TableView-${Tulip_VERSION} ${LibTulipOGLName} ${LibTulipGUIName})
+target_include_directories(TableView-${Tulip_VERSION} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 
 TULIP_INSTALL_PLUGIN(TableView-${Tulip_VERSION} ${TulipViewPluginsInstallDir})
 

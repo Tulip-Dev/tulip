@@ -22,22 +22,21 @@ SET(LIB_SRCS
     POLIB/ZOrderLayout.cpp
 )
 
-QTX_WRAP_UI(LIB_UI_HEADERS
+QT_ADD_RESOURCES(RCC_SRCS PixelOrientedView.qrc)
+
+QT_ADD_LIBRARY(PixelOrientedView-${Tulip_VERSION} SHARED ${LIB_SRCS} ${RCC_SRCS})
+
+QT_ADD_UI(PixelOrientedView-${Tulip_VERSION} SOURCES
     PixelOrientedOptionsWidget.ui
 )
 
-QTX_WRAP_CPP(LIB_MOC_SRCS
+QT_WRAP_CPP(PixelOrientedView-${Tulip_VERSION}
     PixelOrientedView.h
     PixelOrientedOptionsWidget.h
     PixelOrientedViewQuickAccessBar.h
 )
 
-QTX_ADD_RESOURCES(RCC_SRCS PixelOrientedView.qrc)
-
-ADD_LIBRARY(PixelOrientedView-${Tulip_VERSION} SHARED ${LIB_SRCS} ${LIB_UI_HEADERS} ${LIB_MOC_SRCS} ${RCC_SRCS})
-TARGET_INCLUDE_DIRECTORIES(PixelOrientedView-${Tulip_VERSION} PUBLIC ${CMAKE_CURRENT_BINARY_DIR})
 TARGET_LINK_LIBRARIES(PixelOrientedView-${Tulip_VERSION}
-        PUBLIC ${LibTulipCoreName} ${LibTulipOGLName} ${LibTulipGUIName}
-        INTERFACE OpenGL::GL)
+        PRIVATE ${LibTulipOGLName} ${LibTulipGUIName} tulip_plugins_utils)
 
 TULIP_INSTALL_PLUGIN(PixelOrientedView-${Tulip_VERSION} ${TulipViewPluginsInstallDir})

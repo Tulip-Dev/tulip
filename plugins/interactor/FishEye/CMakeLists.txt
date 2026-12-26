@@ -3,19 +3,17 @@ SET(LIB_SRCS
     FishEyeConfigWidget.cpp
 )
 
-QTX_WRAP_UI(LIB_UI_HEADERS
-    FishEyeConfigWidget.ui  
-)
-
-QTX_WRAP_CPP(LIB_MOC_SRCS
-)
-
-QTX_ADD_RESOURCES(LIB_RCC_SRCS
+QT_ADD_RESOURCES(LIB_RCC_SRCS
     FishEyeInteractorResource.qrc
 )
 
-ADD_LIBRARY(FishEyeInteractor-${Tulip_VERSION} SHARED ${LIB_SRCS} ${LIB_UI_HEADERS} ${LIB_MOC_SRCS} ${LIB_RCC_SRCS})
-TARGET_INCLUDE_DIRECTORIES(FishEyeInteractor-${Tulip_VERSION} PUBLIC ${CMAKE_CURRENT_BINARY_DIR})
-TARGET_LINK_LIBRARIES(FishEyeInteractor-${Tulip_VERSION} ${LibTulipCoreName} ${LibTulipOGLName} ${LibTulipGUIName})
+QT_ADD_LIBRARY(FishEyeInteractor-${Tulip_VERSION} SHARED ${LIB_SRCS} ${LIB_RCC_SRCS})
+
+QT_ADD_UI(FishEyeInteractor-${Tulip_VERSION} SOURCES
+    FishEyeConfigWidget.ui  
+)
+
+TARGET_LINK_LIBRARIES(FishEyeInteractor-${Tulip_VERSION}
+    PRIVATE ${LibTulipOGLName} ${LibTulipGUIName} tulip_plugins_utils)
 
 TULIP_INSTALL_PLUGIN(FishEyeInteractor-${Tulip_VERSION} ${TulipInteractorPluginsInstallDir})

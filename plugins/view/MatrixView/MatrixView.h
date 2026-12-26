@@ -24,7 +24,7 @@
 #include <set>
 #include "MatrixViewConfigurationWidget.h"
 
-#include "../../utils/PluginNames.h"
+#include <PluginNames.h>
 
 namespace tlp {
 class IntegerVectorProperty;

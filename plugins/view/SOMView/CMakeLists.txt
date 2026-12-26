@@ -16,13 +16,19 @@ SET(LIB_SRCS
     ZoomUtils.cpp
 )
 
-QTX_WRAP_UI(LIB_UI_HEADERS
+QT_ADD_RESOURCES(LIB_RCC_SRCS
+    SOMViewResource.qrc
+)
+
+QT_ADD_LIBRARY(SOMView-${Tulip_VERSION} SHARED ${LIB_SRCS} ${LIB_RCC_SRCS})
+
+QT_ADD_UI(SOMView-${Tulip_VERSION} SOURCES
     ComputeSOMWidget.ui
     SOMPropertiesWidget.ui
     SOMWidget.ui
 )
 
-QTX_WRAP_CPP(LIB_MOC_SRCS
+QT_WRAP_CPP(SOMView-${Tulip_VERSION}
     ColorScalePreview.h
     ComputeSOMWidget.h
     SOMPropertiesWidget.h
@@ -30,15 +36,7 @@ QTX_WRAP_CPP(LIB_MOC_SRCS
     SOMView.h
 )
 
-QTX_ADD_RESOURCES(LIB_RCC_SRCS
-    SOMViewResource.qrc
-)
-
-ADD_LIBRARY(SOMView-${Tulip_VERSION} SHARED ${LIB_SRCS} ${LIB_UI_HEADERS} ${LIB_MOC_SRCS} ${LIB_RCC_SRCS})
-TARGET_INCLUDE_DIRECTORIES(SOMView-${Tulip_VERSION} PUBLIC ${CMAKE_CURRENT_BINARY_DIR}
-                                                    PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/SOMLIB/)
 TARGET_LINK_LIBRARIES(SOMView-${Tulip_VERSION}
-    PUBLIC som ${LibTulipCoreName} ${LibTulipOGLName} ${LibTulipGUIName}
-    INTERFACE OpenGL::GL)
+    PRIVATE som ${LibTulipOGLName} ${LibTulipGUIName} tulip_plugins_utils)
 
 TULIP_INSTALL_PLUGIN(SOMView-${Tulip_VERSION} ${TulipViewPluginsInstallDir})

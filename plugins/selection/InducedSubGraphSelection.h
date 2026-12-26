@@ -20,7 +20,7 @@
 #define Tulip_InducedSubGraphSelection_H
 
 #include <tulip/BooleanProperty.h>
-#include "../utils/PluginNames.h"
+#include <PluginNames.h>
 
 /** \addtogroup selection */
 

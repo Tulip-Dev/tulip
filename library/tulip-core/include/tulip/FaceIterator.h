@@ -34,7 +34,7 @@ namespace tlp {
 
 class PlanarConMap;
 
-class TLP_SCOPE FaceIterator : public Iterator<Face> {
+class TLP_SCOPE FaceIterator final : public Iterator<Face> {
 public:
   FaceIterator(PlanarConMap *m);
   ~FaceIterator() override {}
@@ -49,7 +49,7 @@ private:
 
 //============================================================
 /// Adjacente Face iterator for PlanarConMap
-class TLP_SCOPE FaceAdjIterator : public Iterator<Face> {
+class TLP_SCOPE FaceAdjIterator final : public Iterator<Face> {
 public:
   FaceAdjIterator(PlanarConMap *m, const node n);
   ~FaceAdjIterator() override {}
@@ -64,7 +64,7 @@ private:
 
 //============================================================
 /// Node of face iterator for PlanarConMap
-class TLP_SCOPE NodeFaceIterator : public Iterator<node> {
+class TLP_SCOPE NodeFaceIterator final : public Iterator<node> {
 public:
   NodeFaceIterator(PlanarConMap *m, const Face);
   ~NodeFaceIterator() override {}

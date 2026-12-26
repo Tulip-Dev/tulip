@@ -20,7 +20,7 @@
 #include <glad/gl.h>
 
 #include "MouseMagnifyingGlass.h"
-#include "../../utils/PluginNames.h"
+#include <PluginNames.h>
 
 #include <tulip/GlRect.h>
 #include <tulip/GlMainView.h>

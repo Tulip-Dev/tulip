@@ -36,7 +36,7 @@
 #include "GeolocalisationConfigWidget.h"
 #include "GeographicViewGraphicsView.h"
 
-#include "../../utils/PluginNames.h"
+#include <PluginNames.h>
 
 namespace tlp {
 

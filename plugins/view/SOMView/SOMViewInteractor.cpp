@@ -25,7 +25,7 @@
 #include "EditColorScaleInteractor.h"
 #include "ThresholdInteractor.h"
 
-#include "../../utils/PluginNames.h"
+#include <PluginNames.h>
 
 using namespace std;
 using namespace tlp;

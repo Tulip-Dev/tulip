@@ -28,21 +28,21 @@ TARGET_LINK_LIBRARIES(CliqueEnumeration-${Tulip_VERSION} ${LibTulipCoreName})
 
 ##----------------------------------------------------------------------------------------------------------------------------
 IF(NOT TULIP_BUILD_CORE_ONLY)
-QTX_WRAP_UI(ConvolutionClustering_UI_SRCS
-  ConvolutionClusteringSetup.ui)
-
-QTX_WRAP_CPP(ConvolutionClustering_MOC_SRCS
-  ConvolutionClusteringSetup.h)
-
 SET(ConvolutionClustering_SRCS
   ConvolutionClustering.h
   ConvolutionClustering.cpp
   ConvolutionClusteringSetup.cpp
   ConvolutionClusteringSetup.h)
 
-ADD_LIBRARY(ConvolutionClustering-${Tulip_VERSION} SHARED ${ConvolutionClustering_SRCS} ${ConvolutionClustering_UI_SRCS} ${ConvolutionClustering_MOC_SRCS})
+QT_ADD_LIBRARY(ConvolutionClustering-${Tulip_VERSION} SHARED ${ConvolutionClustering_SRCS})
+QT_ADD_UI(ConvolutionClustering-${Tulip_VERSION} SOURCES
+  ConvolutionClusteringSetup.ui)
+
+QT_WRAP_CPP(ConvolutionClustering-${Tulip_VERSION}
+  ConvolutionClusteringSetup.h)
+
 TARGET_LINK_LIBRARIES(ConvolutionClustering-${Tulip_VERSION} PRIVATE ${LibTulipCoreName}  ${LibTulipGUIName})
-  TARGET_INCLUDE_DIRECTORIES(ConvolutionClustering-${Tulip_VERSION} PUBLIC ${CMAKE_CURRENT_BINARY_DIR})
+
 ENDIF(NOT TULIP_BUILD_CORE_ONLY)
 ##----------------------------------------------------------------------------------------------------------------------------
 SET(EqualValueClustering_SRCS

@@ -14,11 +14,13 @@ src/PreferencesDialog.cpp
 src/SearchWidget.cpp
 )
 
-QTX_ADD_RESOURCES(RCC_SRCS
+QT_ADD_RESOURCES(RCC_SRCS
 resources/GraphPerspective.qrc
 OPTIONS -name GraphPerspective)
 
-QTX_WRAP_UI(UI_SRCS
+QT_ADD_LIBRARY(GraphPerspective-${Tulip_VERSION} SHARED ${LIB_SRCS} ${RCC_SRCS})
+
+QT_ADD_UI(GraphPerspective-${Tulip_VERSION} SOURCES
 designer/GraphPerspectiveLogger.ui
 designer/AlgorithmRunner.ui
 designer/AlgorithmRunnerItem.ui
@@ -33,7 +35,7 @@ designer/SearchWidget.ui
 designer/PluginDocDialog.ui
 )
 
-QTX_WRAP_CPP(MOC_SRCS
+QT_WRAP_CPP(GraphPerspective-${Tulip_VERSION}
 include/AlgorithmRunner.h
 include/AlgorithmRunnerItem.h
 include/ExpandableGroupBox.h
@@ -48,9 +50,7 @@ include/PreferencesDialog.h
 include/SearchWidget.h
 )
 
-ADD_LIBRARY(GraphPerspective-${Tulip_VERSION} SHARED ${LIB_SRCS} ${RCC_SRCS} ${UI_SRCS} ${MOC_SRCS})
-TARGET_INCLUDE_DIRECTORIES(GraphPerspective-${Tulip_VERSION} PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/include ${CMAKE_CURRENT_BINARY_DIR})
-TARGET_LINK_LIBRARIES(GraphPerspective-${Tulip_VERSION} ${LibTulipCoreName} ${LibTulipOGLName} ${LibTulipGUIName})
+TARGET_INCLUDE_DIRECTORIES(GraphPerspective-${Tulip_VERSION} PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+TARGET_LINK_LIBRARIES(GraphPerspective-${Tulip_VERSION} PRIVATE ${LibTulipOGLName} ${LibTulipGUIName} tulip_plugins_utils)
 
 TULIP_INSTALL_PLUGIN(GraphPerspective-${Tulip_VERSION} ${TulipPerspectivePluginsInstallDir})

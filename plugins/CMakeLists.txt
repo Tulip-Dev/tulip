@@ -1,5 +1,10 @@
 ADD_CORE_FILES(CMakeLists.txt)
 
+add_library(tulip_plugins_utils INTERFACE)
+target_include_directories(tulip_plugins_utils INTERFACE
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/utils>
+)
+
 ADD_SUBDIRECTORY(clustering)
 ADD_SUBDIRECTORY(export)
 ADD_SUBDIRECTORY(general)

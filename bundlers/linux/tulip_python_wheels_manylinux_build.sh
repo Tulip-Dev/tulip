@@ -56,8 +56,11 @@ do
   popd
   CPYINC=/opt/python/$CPYDIR/include/$(ls ${CPYBIN}/../include)
   # configure and build python wheel with specific Python version
-  cmake -S ${TULIP_SRC} -DCMAKE_BUILD_TYPE=Release -DCMAKE_INCLUDE_PATH=${CPYINC} -DCMAKE_INSTALL_PREFIX=/tmp/tulip_install -DTULIP_WHEELS_PREFIX=${TULIP_WHEELS_PREFIX} -DPython_EXECUTABLE=${CPYBIN}/python -DPython_INCLUDE_DIRS=${CPYINC} -DTULIP_ACTIVATE_PYTHON_WHEEL_TARGET=ON -DTULIP_USE_CCACHE=ON
-  TULIP_VERSION=$(cmake -P "${TULIP_SRC}/cmake/GetTulipVersion.cmake" 2>&1)
+  cmake -S ${TULIP_SRC} -B. -DCMAKE_BUILD_TYPE=Release -DCMAKE_INCLUDE_PATH=${CPYINC} \
+        -DCMAKE_INSTALL_PREFIX=/tmp/tulip_install -DTULIP_WHEELS_PREFIX=${TULIP_WHEELS_PREFIX} \
+        -DPython_EXECUTABLE=${CPYBIN}/python -DPython_INCLUDE_DIRS=${CPYINC} -DTULIP_ACTIVATE_PYTHON_WHEEL_TARGET=ON \
+        -DTULIP_USE_CCACHE=ON
+  TULIP_VERSION=$(sed -n 's/^set(PACKAGE_VERSION "\([^"]*\)").*/\1/p' ./TULIPConfigVersion.cmake)
   cmake --build . -t wheel -j4
   if [ $? -ne 0 ]
   then

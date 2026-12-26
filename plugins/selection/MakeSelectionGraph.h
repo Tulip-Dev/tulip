@@ -22,7 +22,7 @@
 
 #include <tulip/BooleanProperty.h>
 #include <tulip/GraphTest.h>
-#include "../utils/PluginNames.h"
+#include <PluginNames.h>
 
 /** \addtogroup selection */
 

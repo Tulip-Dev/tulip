@@ -30,7 +30,7 @@
 #include "ScatterPlot2D.h"
 #include "ScatterPlotCorrelCoeffSelectorOptionsWidget.h"
 
-#include "../../utils/PluginNames.h"
+#include <PluginNames.h>
 
 using namespace std;
 

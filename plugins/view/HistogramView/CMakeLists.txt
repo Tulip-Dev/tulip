@@ -11,14 +11,20 @@ SET(LIB_SRCS
     GlyphScaleConfigDialog.cpp
 )
 
-QTX_WRAP_UI(LIB_UI_HEADERS
+QT_ADD_RESOURCES(LIB_RCC_SRCS
+    HistogramResource.qrc
+)
+
+QT_ADD_LIBRARY(HistogramView-${Tulip_VERSION} SHARED ${LIB_SRCS} ${LIB_RCC_SRCS})
+
+QT_ADD_UI(HistogramView-${Tulip_VERSION} SOURCES
 	HistoStatsConfigWidget.ui
 	HistoOptionsWidget.ui
 	SizeScaleConfigDialog.ui
 	GlyphScaleConfigDialog.ui
 )
 
-QTX_WRAP_CPP(LIB_MOC_SRCS
+QT_WRAP_CPP(HistogramView-${Tulip_VERSION}
       HistogramView.h
       HistogramStatistics.h
       HistoOptionsWidget.h
@@ -27,14 +33,7 @@ QTX_WRAP_CPP(LIB_MOC_SRCS
       HistoStatsConfigWidget.h
 )
 
-QTX_ADD_RESOURCES(LIB_RCC_SRCS
-HistogramResource.qrc
-)
-
-ADD_LIBRARY(HistogramView-${Tulip_VERSION} SHARED ${LIB_SRCS} ${LIB_UI_HEADERS} ${LIB_MOC_SRCS} ${LIB_RCC_SRCS})
-TARGET_INCLUDE_DIRECTORIES(HistogramView-${Tulip_VERSION} PUBLIC ${CMAKE_CURRENT_BINARY_DIR})
 TARGET_LINK_LIBRARIES(HistogramView-${Tulip_VERSION}
-    PUBLIC ${LibTulipCoreName} ${LibTulipOGLName} ${LibTulipGUIName}
-    INTERFACE OpenGL::GL)
+    PRIVATE ${LibTulipOGLName} ${LibTulipGUIName} tulip_plugins_utils)
 
 TULIP_INSTALL_PLUGIN(HistogramView-${Tulip_VERSION} ${TulipViewPluginsInstallDir})

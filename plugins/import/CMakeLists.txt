@@ -89,10 +89,11 @@ ADD_LIBRARY(FileSystem-${Tulip_VERSION} SHARED ${FileSystem_SRCS})
 TARGET_LINK_LIBRARIES(FileSystem-${Tulip_VERSION} PRIVATE ${LibTulipCoreName} ${LibTulipGUIName})
 
 ##----------------------------------------------------------------------------------------------------------------------------
-SET(WebImport_SRCS WebImport.cpp)
-QTX_WRAP_CPP(WebImport_MOC_SRCS WebImport.h)
-ADD_LIBRARY(WebImport-${Tulip_VERSION} SHARED ${WebImport_SRCS} ${WebImport_MOC_SRCS})
-TARGET_LINK_LIBRARIES(WebImport-${Tulip_VERSION} PRIVATE ${LibTulipCoreName} ${LibTulipGUIName})
+QT_ADD_LIBRARY(WebImport-${Tulip_VERSION} SHARED WebImport.cpp)
+TARGET_LINK_LIBRARIES(WebImport-${Tulip_VERSION} PRIVATE ${LibTulipGUIName})
+QT_WRAP_CPP(WebImport-${Tulip_VERSION} WebImport.h)
+
+
 ##----------------------------------------------------------------------------------------------------------------------------
 ADD_LIBRARY(GEXFImport-${Tulip_VERSION} SHARED GEXFImport.cpp)
 TARGET_LINK_LIBRARIES(GEXFImport-${Tulip_VERSION} PRIVATE ${LibTulipCoreName} ${LibTulipGUIName})

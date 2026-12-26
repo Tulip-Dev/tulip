@@ -26,7 +26,7 @@
 #include <SOMAlgorithm.h>
 #include <InputSample.h>
 
-#include "../../utils/PluginNames.h"
+#include <PluginNames.h>
 
 class QGraphicsProxyWidget;
 

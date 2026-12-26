@@ -1,6 +1,6 @@
 # CMake script to test that external Tulip plugins can be
 # successfully configured and built using the distributed
-# Tulip CMake modules or the tulip-config script
+# Tulip CMake modules
 
 # Temporary Tulip installation directory
 SET(TULIP_INSTALL_DIR "${CMAKE_SOURCE_DIR}/tulip_install")

@@ -21,7 +21,7 @@
 
 #include "ui_ElementInformationWidget.h"
 #include "GeographicViewInteractors.h"
-#include "../../utils/PluginNames.h"
+#include <PluginNames.h>
 
 #include <tulip/MouseInteractors.h>
 #include <tulip/NodeLinkDiagramComponentInteractor.h>

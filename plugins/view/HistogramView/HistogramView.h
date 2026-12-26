@@ -25,7 +25,7 @@
 #include <vector>
 #include <tulip/tuliphash.h>
 
-#include "../../utils/PluginNames.h"
+#include <PluginNames.h>
 #include "Histogram.h"
 
 

@@ -23,7 +23,6 @@
 #include <cassert>
 #include <list>
 #include <set>
-#include <tuple>
 #include <vector>
 
 #include <tulip/tulipconf.h>
@@ -114,7 +113,7 @@ private:
       }
     }
 
-    virtual ~iterator_t() {
+    ~iterator_t() {
       if (_iteratorStatus != End) {
         delete _it;
       }

@@ -22,13 +22,9 @@ To develop a plug-in, you need to create a new class that will inherits from a s
 Plug-ins build setup
 ====================
 
-Tulip provides two ways to easily setup the build configuration for a C++ plug-in:
+Tulip uses CMake to easily setup the build configuration for a C++ plug-in.
 
-  * using the CMake tool to generate the build files (recommended way)
-
-  * using a simple Makefile and the ``tulip-config`` script
-
-In the sub-sections below, we will consider that your plug-in implementation
+In the sub-sections below, we will consider your plug-in implementation
 is contained in a file named ``MyTulipPlugin.cpp`` and that ``<tulip_install_dir>``
 corresponds to the root directory of your Tulip local installation.
 
@@ -64,59 +60,6 @@ following commands inside the plugin source folder:
   $ cmake -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_PREFIX_PATH=<tulip_install_dir>/lib/cmake .
   $ make
   $ make install
-
-Using ``tulip-config`` in a Makefile
-------------------------------------
-
-The legacy way for building a plug-in using a Makefile and the ``tulip-config``
-script can also still be used on Unix based systems.
-
-You will need the following Makefile and ensures that the path ``<tulip_install_dir>/bin``
-is contained in your ``PATH`` environment variable.
-
-.. code-block:: makefile
-
-  CXX = g++
-  CXXFLAGS = $(shell tulip-config --cxxflags --plugincxxflags)
-  LDFLAGS = $(shell tulip-config --lib_tulip --pluginldflags)
-
-  PLUGIN_NAME = MyTulipPlugin
-  TULIP_VERSION = $(shell tulip-config --version)
-  LIB_EXTENSION = $(shell tulip-config --pluginextension)
-
-  TARGET_LIB = lib${PLUGIN_NAME}-${TULIP_VERSION}.${LIB_EXTENSION}
-
-  SRCS = MyTulipPlugin.cpp
-  OBJS = $(SRCS:.cpp=.o)
-
-  .PHONY: all
-  all: ${TARGET_LIB}
-
-  $(TARGET_LIB): $(OBJS)
-    $(CXX) ${CXXFLAGS} -o $@ ${LDFLAGS} $^
-
-  $(SRCS:.cpp=.d):%.d:%.cpp
-    $(CXX) $(CXXFLAGS) -MM $< >$@
-
-  include $(SRCS:.cpp=.d)
-
-  .PHONY: clean
-  clean:
-    rm -f ${TARGET_LIB} ${OBJS} $(SRCS:.cpp=.d)
-
-  .PHONY: install
-  install:
-    cp ${TARGET_LIB} $(shell tulip-config --pluginpath)
-
-Put that Makefile inside your plug-in source folder, then use the classical make
-commands to build and install the plug-in:
-
-.. code-block:: bash
-
-  $ make
-  $ make install
-
-.. _plugins_property:
 
 The PropertyAlgorithm class
 ===========================

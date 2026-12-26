@@ -21,12 +21,18 @@ SET(LIB_SRCS
       src/ParallelCoordinatesViewQuickAccessbar.cpp
 )
 
-QTX_WRAP_UI(LIB_UI_HEADERS
+QT_ADD_RESOURCES(LIB_RCC_SRCS
+      resources/ParallelResource.qrc
+)
+
+QT_ADD_LIBRARY(ParallelCoordinatesView-${Tulip_VERSION} SHARED ${LIB_SRCS} ${LIB_RCC_SRCS})
+
+QT_ADD_UI(ParallelCoordinatesView-${Tulip_VERSION} SOURCES
     designer/ParallelCoordsDrawConfigWidget.ui
     designer/AxisSlidersOptions.ui
 )
 
-QTX_WRAP_CPP(LIB_MOC_SRCS
+QT_WRAP_CPP(ParallelCoordinatesView-${Tulip_VERSION}
       include/ParallelCoordinatesView.h
       include/AxisConfigDialogs.h
       include/ParallelCoordsDrawConfigWidget.h
@@ -34,12 +40,8 @@ QTX_WRAP_CPP(LIB_MOC_SRCS
       include/ParallelCoordinatesInteractors.h
 )
 
-QTX_ADD_RESOURCES(LIB_RCC_SRCS
-resources/ParallelResource.qrc
-)
-
-ADD_LIBRARY(ParallelCoordinatesView-${Tulip_VERSION} SHARED ${LIB_SRCS} ${LIB_UI_HEADERS} ${LIB_MOC_SRCS} ${LIB_RCC_SRCS})
-TARGET_INCLUDE_DIRECTORIES(ParallelCoordinatesView-${Tulip_VERSION} PUBLIC ${CMAKE_CURRENT_BINARY_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/include ${CMAKE_CURRENT_SOURCE_DIR})
-TARGET_LINK_LIBRARIES(ParallelCoordinatesView-${Tulip_VERSION} ${LibTulipCoreName} ${LibTulipOGLName} ${LibTulipGUIName})
+TARGET_INCLUDE_DIRECTORIES(ParallelCoordinatesView-${Tulip_VERSION} PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+TARGET_LINK_LIBRARIES(ParallelCoordinatesView-${Tulip_VERSION}
+      PRIVATE ${LibTulipOGLName} ${LibTulipGUIName} tulip_plugins_utils)
 
 TULIP_INSTALL_PLUGIN(ParallelCoordinatesView-${Tulip_VERSION} ${TulipViewPluginsInstallDir})
