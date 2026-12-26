@@ -43,7 +43,7 @@ if(SIP_MODULE_OUTPUT VERSION_LESS SIP_VERSION)
   )
 endif()
 
-add_feature_info("SIP ${SIP_MODULE_OUTPUT}" TRUE "Bindings generator (required >= ${SIP_VERSION})")
+add_feature_info("SIP ${SIP_MODULE_OUTPUT}" SIP_MODULE_OUTPUT "Bindings generator (required >= ${SIP_VERSION})")
 
 ##########################################################
 if(TULIP_ACTIVATE_PYTHON_WHEEL_TARGET)

@@ -79,7 +79,7 @@ TLPBImport.cpp
 )
 
 ADD_LIBRARY(${LibTulipCoreName} SHARED ${tulip_LIB_SRCS})
-TARGET_LINK_LIBRARIES(${LibTulipCoreName} PRIVATE utf8cpp::utf8cpp ${GZStreamLibrary} PkgConfig::Yajl ${Qhull_LINK_LIBRARIES} ${CMAKE_DL_LIBS})
+TARGET_LINK_LIBRARIES(${LibTulipCoreName} PRIVATE utf8cpp::utf8cpp ${GZStreamLibrary} PkgConfig::Yajl PkgConfig::Qhull ${CMAKE_DL_LIBS})
 TARGET_INCLUDE_DIRECTORIES(${LibTulipCoreName}
   PUBLIC
     ${TulipCoreBuildInclude}

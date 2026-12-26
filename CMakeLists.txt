@@ -142,15 +142,15 @@ if(TULIP_ENABLE_MULTI_THREADING)
   if(NOT TULIP_CXX_THREADS AND OpenMP_FOUND)
     set(OpenMP_FOUND TRUE CACHE INTERNAL "")
     link_libraries(OpenMP::OpenMP_CXX Threads::Threads)
-    add_feature_info("Multithreading" TRUE "Enabled via OpenMP (${OpenMP_CXX_VERSION})")
+    add_feature_info("Multithreading" OpenMP_FOUND "Enabled via OpenMP (${OpenMP_CXX_VERSION})")
   else()
     set(OpenMP_FOUND FALSE CACHE INTERNAL "")
     link_libraries(Threads::Threads)
-    add_feature_info("Multithreading" TRUE "Enabled via C++17 std::thread")
+    add_feature_info("Multithreading" OpenMP_FOUND "Enabled via C++17 std::thread")
   endif()
 else()
   add_compile_definitions(TLP_NO_THREADS)
-  add_feature_info("Multithreading" FALSE "Disabled (TLP_NO_THREADS)")
+  add_feature_info("Multithreading" OpenMP_FOUND "Disabled (TLP_NO_THREADS)")
 endif()
 
 ## ========================================================
@@ -240,6 +240,7 @@ ENDIF()
   ## ========================================================
 
   FIND_PACKAGE(ZLIB REQUIRED)
+  set_package_properties(ZLIB PROPERTIES DESCRIPTION "Compression library")
 
 # Python (need to put this here to initialize Qhull properly when compiling Python wheels
 #qhull libs from manylinux-2.28 (Almalinux 8) does not work. Package cmeel-qhull should be used instead
@@ -266,10 +267,8 @@ else()
 endif()
 FIND_PACKAGE(Python 3.11...<3.16 REQUIRED COMPONENTS ${PYTHON_COMPONENTS})
 set_package_properties(Python PROPERTIES
-  DESCRIPTION "Python interpreter and development headers"
-  TYPE REQUIRED
-)
-add_feature_info("Python ${Python_VERSION}" TRUE "Executable: ${Python_EXECUTABLE}")
+  DESCRIPTION "Python interpreter and development headers")
+add_feature_info("Python ${Python_VERSION}" Python_VERSION "Executable: ${Python_EXECUTABLE}")
 
 FIND_PACKAGE(PkgConfig REQUIRED)
 IF(LINUX AND TULIP_ACTIVATE_PYTHON_WHEEL_TARGET)
@@ -296,12 +295,12 @@ IF(NOT TULIP_BUILD_CORE_ONLY)
     DESCRIPTION "GUI and application framework"
     TYPE REQUIRED
   )
-  add_feature_info("Qt ${Qt6_VERSION}" TRUE "GUI framework (required >= 6.8)")
+  add_feature_info("Qt ${Qt6_VERSION}" Qt6_VERSION "GUI framework (required >= 6.8)")
 
   FIND_PACKAGE(libzip REQUIRED)
-  set_package_properties(OpenGL PROPERTIES DESCRIPTION "3D graph rendering" TYPE REQUIRED)
-  set_package_properties(Freetype PROPERTIES DESCRIPTION "Font rendering for OpenGL" TYPE REQUIRED)
-  set_package_properties(libzip PROPERTIES DESCRIPTION "TLPX archive support" TYPE REQUIRED)
+  set_package_properties(OpenGL PROPERTIES DESCRIPTION "3D graph rendering")
+  set_package_properties(Freetype PROPERTIES DESCRIPTION "Font rendering for OpenGL")
+  set_package_properties(libzip PROPERTIES DESCRIPTION "TLPX archive support")
 ENDIF(NOT TULIP_BUILD_CORE_ONLY)
 
 ## ========================================================
@@ -335,14 +334,20 @@ if(utf8cpp_FOUND)
   if(TARGET utf8cpp AND NOT TARGET utf8cpp::utf8cpp)
     add_library(utf8cpp::utf8cpp ALIAS utf8cpp) # Gentoo Linux exposes 'utf8cpp' without namespace
   endif()
+  set_package_properties(utf8cpp PROPERTIES DESCRIPTION "UTF-8 string handling library" TYPE REQUIRED)
   get_target_property(UTF8CppInclude utf8cpp::utf8cpp INTERFACE_INCLUDE_DIRECTORIES)
-  add_feature_info("System utf8cpp" TRUE "Headers: ${UTF8CppInclude}")
+  add_feature_info("System utf8cpp" utf8cpp_FOUND "Headers: ${UTF8CppInclude}")
 else()
+  # Remove utf8cpp from PACKAGES_NOT_FOUND since the bundled version is used
+  get_property(_not_found_pkgs GLOBAL PROPERTY PACKAGES_NOT_FOUND)
+  list(REMOVE_ITEM _not_found_pkgs "utf8cpp")
+  set_property(GLOBAL PROPERTY PACKAGES_NOT_FOUND "${_not_found_pkgs}")
+
   set(UTF8_TESTS OFF CACHE BOOL "" FORCE)
   set(UTF8_SAMPLES OFF CACHE BOOL "" FORCE)
   set(UTF8_INSTALL OFF CACHE BOOL "" FORCE)
   add_subdirectory("${PROJECT_SOURCE_DIR}/thirdparty/utf8-cpp" EXCLUDE_FROM_ALL)
-  add_feature_info("Bundled utf8cpp" TRUE "Using thirdparty/utf8-cpp")
+  add_feature_info("Bundled utf8cpp" CMAKE_VERSION "Using thirdparty/utf8-cpp")
 endif()
 
 SET(TulipCoreInclude ${PROJECT_SOURCE_DIR}/library/tulip-core/include/)
@@ -545,10 +550,7 @@ echo archive \${TAR_FILE} successfully generated" OUTPUT_FILE ${make_tar_file})
 
 ENDIF(NOT TULIP_BUILD_CORE_ONLY)
 
-set_package_properties(ZLIB PROPERTIES DESCRIPTION "Compression library" TYPE REQUIRED)
-set_package_properties(utf8cpp PROPERTIES DESCRIPTION "UTF-8 string handling library" TYPE REQUIRED)
-
-add_feature_info("Tulip ${Tulip_VERSION}" TRUE "Build type: ${CMAKE_BUILD_TYPE}, Prefix: ${CMAKE_INSTALL_PREFIX}")
-add_feature_info("CMake ${CMAKE_VERSION}" TRUE "Build system generator: ${CMAKE_GENERATOR}")
+add_feature_info("Tulip ${Tulip_VERSION}" Tulip_VERSION "Build type: ${CMAKE_BUILD_TYPE}, Prefix: ${CMAKE_INSTALL_PREFIX}")
+add_feature_info("CMake ${CMAKE_VERSION}" CMAKE_VERSION "Build system generator: ${CMAKE_GENERATOR}")
 
 feature_summary(WHAT ALL INCLUDE_QUIET_PACKAGES FATAL_ON_MISSING_REQUIRED_PACKAGES)
