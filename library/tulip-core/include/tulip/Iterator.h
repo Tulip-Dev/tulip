@@ -114,7 +114,7 @@ private:
       }
     }
 
-    ~iterator_t() {
+    virtual ~iterator_t() {
       if (_iteratorStatus != End) {
         delete _it;
       }
