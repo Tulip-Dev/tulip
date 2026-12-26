@@ -8,7 +8,7 @@ ENDIF(WIN32)
 
 # Fix an encoding issue on Mac OS
 IF(APPLE)
-  SET(ENV{LC_ALL} "en_EN.UTF-8")
+  SET(ENV{LC_ALL} "en_US.UTF-8")
 ENDIF(APPLE)
 
 EXECUTE_PROCESS(COMMAND ${SPHINX_EXECUTABLE} -c ${BIN_DIR} -b html -E -d ${BIN_DIR}/doctrees ${SRC_DIR} ${BIN_DIR}/html)

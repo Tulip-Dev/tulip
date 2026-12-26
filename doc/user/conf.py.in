@@ -21,12 +21,7 @@ sphinxVersion = float(sphinxVersionStr[:sphinxVersionStr.rfind('.')])
 extensions = ['sphinx.ext.autodoc', 'sphinx.ext.doctest',
               'sphinx.ext.intersphinx', 'sphinx.ext.todo',
               'sphinx.ext.coverage', 'sphinx.ext.ifconfig',
-              'sphinx.ext.viewcode']
-if sphinxVersion < 1.4:
-    extensions.append('sphinx.ext.pngmath')
-    extensions.append('sphinx.ext.mathjax'),
-else:
-    extensions.append('sphinx.ext.imgmath')
+              'sphinx.ext.viewcode','sphinx.ext.imgmath']
 
 # Add any paths that contain templates here, relative to this directory.
 templates_path = ["@CMAKE_CURRENT_SOURCE_DIR@/../common/_templates"]

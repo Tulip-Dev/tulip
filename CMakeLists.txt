@@ -411,15 +411,14 @@ IF(NOT TULIP_BUILD_CORE_ONLY)
     ADD_SUBDIRECTORY(software)
 ENDIF(NOT TULIP_BUILD_CORE_ONLY)
 
-IF(TULIP_BUILD_TESTS)
-  INCLUDE(CTest)
-  IF(CMAKE_CONFIGURATION_TYPES)
-    ADD_CUSTOM_TARGET(runTests COMMAND ${CMAKE_CTEST_COMMAND} --force-new-ctest-process --output-on-failure --build-config "$<CONFIGURATION>")
-  ELSE(CMAKE_CONFIGURATION_TYPES)
-    ADD_CUSTOM_TARGET(runTests COMMAND ${CMAKE_CTEST_COMMAND} --force-new-ctest-process --output-on-failure)
-  ENDIF(CMAKE_CONFIGURATION_TYPES)
-  ADD_SUBDIRECTORY(tests)
-ENDIF(TULIP_BUILD_TESTS)
+if(TULIP_BUILD_TESTS)
+  include(CTest)
+  add_custom_target(runTests
+    COMMAND "${CMAKE_CTEST_COMMAND}" --output-on-failure --build-config "$<CONFIG>"
+    USES_TERMINAL
+  )
+  add_subdirectory(tests)
+endif()
 
 INSTALL(FILES AUTHORS
               COPYING.LESSER
