@@ -98,17 +98,17 @@ depending on your system configuration.
 The following dependencies are required to build Tulip:
 
   * [CMake](https://cmake.org) >= 3.30
-  * A [C++17](https://en.wikipedia.org/wiki/C%2B%2B11) compiler : [GCC](https://gcc.gnu.org/) >= 9.0,
-  [Clang](https://clang.llvm.org/) >= 9.0
+  * A [C++17](https://en.wikipedia.org/wiki/C%2B%2B17) compiler : [GCC](https://gcc.gnu.org/) >= 11,
+  [Clang](https://clang.llvm.org/) >= 14 (or AppleClang >= 15)
   * [FreeType](https://www.freetype.org) 
   * [zlib](https://zlib.net)
   * [Qt](https://www.qt.io) >= 6.8
-  * [OpenGL](https://www.opengl.org) >= 2.0
+  * [OpenGL](https://www.opengl.org) >= 2.1
   * [Python](https://www.python.org) >= 3.11 up to 3.15
   * [Pip](https://pypi.org/project/pip/)
   * [SIP](https://github.com/Python-SIP/sip) >= 6.10 (to be installed via pip or with Debian/Ubuntu package sipbuild)
   * [libzip](https://libzip.org)
-  * [Qhull](http://www.qhull.org/)
+  * [Qhull](https://www.qhull.org/) >= 8.0
   * [yajl](https://lloyd.github.io/yajl/) >= 2.0  
   
 In order to generate the documentation, the following tools must be installed:
@@ -120,7 +120,7 @@ If you are a Linux user, all these dependencies can be installed with the packag
 
 If you are a MacOS user, we recommend to use [MacPorts](https://www.macports.org/) or [Homebrew](https://brew.sh/) in order to easily install all these dependencies. Hints on how to build Tulip for these two environments can also be found in the old continuous integration setup file [.travis.yml](travis.yml). A dedicated script is also available for MacPorts [macports_build.sh](bundlers/mac/macports_build.sh).
 
-If you are a Windows user, we recommend to use the UCRT version of [MSYS2](http://www.msys2.org/) as it greatly facilitates the build of Tulip on
+If you are a Windows user, we recommend to use the UCRT64 version of [MSYS2](http://www.msys2.org/) as it greatly facilitates the build of Tulip on
 that platform (notably by providing up to date compilers and precompiled dependencies). A dedicated batch file [msys2_build.bat](bundlers/win/msys2_build.bat) is available for MSYS2 build.
 For windows, the use a Python distribution from the official site is recommended 
 (do not use the Python bundled with MSYS2). Sphinx must use the same Python distribution as the one used to compile Tulip (use pip to install it).

@@ -24,17 +24,17 @@ depending on your system configuration.
 The following dependencies are required to build Tulip:
 
 * `CMake <https://cmake.org>`_ >= 3.30
-* A `C++17 <https://en.wikipedia.org/wiki/C%2B%2B17>`_ compiler : `GCC <https://gcc.gnu.org/>`_ > 9.0 or
-  `Clang <https://clang.llvm.org/>`_ > 9.0
+* A `C++17 <https://en.wikipedia.org/wiki/C%2B%2B17>`_ compiler : `GCC <https://gcc.gnu.org/>`_ >= 11 or
+  `Clang <https://clang.llvm.org/>`_ >= 14  (or AppleClang >= 15)
 * `FreeType <https://www.freetype.org>`_ 
 * `zlib <https://zlib.net>`_
 * `libzip <https://libzip.org/>`_
 * `Qt <https://www.qt.io>`_ >= 6.8
-* `OpenGL <https://www.opengl.org>`_ >= 2.0
+* `OpenGL <https://www.opengl.org>`_ >= 2.1
 * `Python <https://www.python.org>`_ >= 3.11 up to 3.15
 * `SIP Python Module <https://github.com/Python-SIP/sip>`_ >= 6.10
 * `Pip Python module <https://pypi.org/project/pip/>`_
-* `Qhull <http://www.qhull.org/>`_
+* `Qhull <https://www.qhull.org/>`_ >= 8.0
 * `yajl <https://lloyd.github.io/yajl/>`_ >= 2.0
 
 In order to generate the documentation, the following tools must be installed:
