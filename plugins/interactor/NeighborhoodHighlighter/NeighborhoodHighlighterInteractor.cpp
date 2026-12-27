@@ -42,7 +42,7 @@
 #include <tulip/GlLayer.h>
 
 #include "NeighborhoodHighlighterInteractor.h"
-#include "../../utils/PluginNames.h"
+#include <PluginNames.h>
 
 #include <algorithm>
 

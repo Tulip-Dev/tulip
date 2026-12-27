@@ -18,7 +18,7 @@
  */
 #include "PanelSelectionWizard.h"
 #include "ui_PanelSelectionWizard.h"
-#include "../../../utils/PluginNames.h"
+#include <PluginNames.h>
 
 #include <QAbstractButton>
 #include <QMessageBox>

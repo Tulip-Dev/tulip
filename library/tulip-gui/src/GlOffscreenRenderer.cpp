@@ -17,19 +17,13 @@
  *
  */
 
-#include <GL/glew.h>
+#include <tulip/GlOffscreenRenderer.h>
 
-// remove warnings about qt5/glew incompatibility
-// as we do not rely on QOpenGLFunctions for rendering
-#undef __GLEW_H__
 #include <QOpenGLContext>
 #include <QOpenGLFramebufferObject>
-#define __GLEW_H__
-
 #include <QOffscreenSurface>
 
 #include <tulip/Camera.h>
-#include <tulip/GlOffscreenRenderer.h>
 #include <tulip/GlMainWidget.h>
 #include <tulip/GlVertexArrayManager.h>
 #include <tulip/GlGraphComposite.h>
@@ -224,8 +218,7 @@ QImage GlOffscreenRenderer::getImage(bool alpha) {
 GLuint GlOffscreenRenderer::getGLTexture(const bool generateMipMaps) {
 
   makeOpenGLContextCurrent();
-  bool canUseMipmaps = OpenGlConfigManager::isExtensionSupported("GL_ARB_framebuffer_object") ||
-                       OpenGlConfigManager::isExtensionSupported("GL_EXT_framebuffer_object");
+  bool canUseMipmaps = GLAD_GL_VERSION_3_0 || GLAD_GL_ARB_framebuffer_object || GLAD_GL_EXT_framebuffer_object;
   GLuint textureId = 0;
   glGenTextures(1, &textureId);
   glEnable(GL_TEXTURE_2D);

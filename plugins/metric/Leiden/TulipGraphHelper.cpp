@@ -394,7 +394,6 @@ Graph *Graph::collapse_graph(MutableVertexPartition *partition) {
   vector<vector<size_t>> community_memberships = partition->get_communities();
 
   vector<double> collapsed_weights;
-  double total_collapsed_weight = 0.0;
 
   vector<double> edge_weight_to_community(n_collapsed, 0.0);
   vector<bool> neighbour_comm_added(n_collapsed, false);
@@ -436,7 +435,6 @@ Graph *Graph::collapse_graph(MutableVertexPartition *partition) {
       // add edge to new graph
       n_graph->addEdge(tlp::node(v_comm), tlp::node(u_comm));
       collapsed_weights.push_back(edge_weight_to_community[u_comm]);
-      total_collapsed_weight += edge_weight_to_community[u_comm];
 
       // reset edge_weight_to_community to all 0.0 and neighbour_comm_added to all false
       edge_weight_to_community[u_comm] = 0.0;

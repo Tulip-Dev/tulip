@@ -1,44 +1,57 @@
-CONFIGURE_FILE(${CMAKE_CURRENT_SOURCE_DIR}/conf.py.in ${CMAKE_CURRENT_BINARY_DIR}/conf.py)
+configure_file(
+                                                         "${CMAKE_CURRENT_SOURCE_DIR}/conf.py.in"
+                                                         "${CMAKE_CURRENT_BINARY_DIR}/conf.py"
+                                                         @ONLY
+)
 
-# On windows, it is required that the paths to the dll dependencies (e.g. zlib, libpng, ...) are contained
-# in the CMAKE_LIBRARY_PATH variable (especially with Visual Studio).
-# Some warnings will be output when configuring the whole project if it is not the case.
-# Otherwise, the Python API documentation will not be generated as the import of the tulip modules will fail.
+# Copy helper .py files into the build directory without polluting the source tree with __pycache__
+file(GLOB _sphinx_py_files CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/*.py")
+foreach(_py_file IN LISTS _sphinx_py_files)
+                                                         cmake_path(GET _py_file FILENAME _py_filename)
+                                                         configure_file("${_py_file}" "${CMAKE_CURRENT_BINARY_DIR}/${_py_filename}" COPYONLY)
+endforeach()
 
-# Turn CMAKE_LIBRARY_PATH list into a string in order to pass all its contents to the CMake command generating the doc,
-# only the first list entry is transferred otherwise.
-STRING(REPLACE ";" "," CMAKE_LIBRARY_PATH_STR "${CMAKE_LIBRARY_PATH}")
+# Pass CMAKE_LIBRARY_PATH as a comma-separated string so all entries survive -D CLI forwarding
+string(REPLACE ";" "," _library_path_str "${CMAKE_LIBRARY_PATH}")
+if(CMAKE_GENERATOR MATCHES "MSYS")
+                                                         file(TO_CMAKE_PATH "${_library_path_str}" _library_path_str)
+endif()
 
-# Ensure that libraries paths are in MSYS format when using MSYS Makefiles,
-# otherwise the documentation fails to build
-IF("${CMAKE_GENERATOR}" MATCHES ".*MSYS.*")
-  file(TO_CMAKE_PATH "${CMAKE_LIBRARY_PATH_STR}" CMAKE_LIBRARY_PATH_STR)
-ENDIF("${CMAKE_GENERATOR}" MATCHES ".*MSYS.*")
+# Resolve Qt6 DLL directory cleanly from imported target (replaces legacy QT_BINARY_DIR)
+set(_qt_bin_dir "")
+if(TARGET Qt6::Core)
+                                                         set(_qt_bin_dir "$<TARGET_FILE_DIR:Qt6::Core>")
+endif()
 
-# copy .py files in CMAKE_CURRENT_BINARY_DIR
-# in order to avoid polluting the source tree with python .pyc files
-FILE(GLOB PYFILES *.py)
-FILE(COPY ${PYFILES} DESTINATION .)
-
-ADD_CUSTOM_TARGET(pythonBindingsDoc ALL ${CMAKE_COMMAND} -DSPHINX_EXECUTABLE=${SPHINX_EXECUTABLE}
+add_custom_target(pythonBindingsDoc ALL
+                                                         COMMAND "${CMAKE_COMMAND}"
+                                                         -DSPHINX_EXECUTABLE=${SPHINX_EXECUTABLE}
                                                          -DPython_EXECUTABLE=${Python_EXECUTABLE}
                                                          -DSRC_DIR=${CMAKE_CURRENT_SOURCE_DIR}
                                                          -DBIN_DIR=${CMAKE_CURRENT_BINARY_DIR}
-                                                         -DTULIP_SOURCE_DIR=${CMAKE_SOURCE_DIR}
-                                                         -DTULIP_BUILD_DIR=${CMAKE_BINARY_DIR}
-                                                         -DQT_BIN_DIR=${QT_BINARY_DIR}
-                                                         -DAPPLE=${APPLE} -DWIN32=${WIN32}
-                                                         -DCMAKE_LIBRARY_PATH=${CMAKE_LIBRARY_PATH_STR}
-                                                         -P ${CMAKE_CURRENT_SOURCE_DIR}/genSphinxDoc.cmake
-                                    DEPENDS ${LibTulipCorePythonBindingsName}
-                                            ${LibTulipGUIPythonBindingsName}
-                                            ${TULIP_PLUGIN_TARGETS}
-                                            copyTulipPythonPlugins
-					    copyTulipPluginsPyInBuild
-                                    VERBATIM)
+                                                         -DTULIP_SOURCE_DIR=${PROJECT_SOURCE_DIR}
+                                                         -DTULIP_BUILD_DIR=${PROJECT_BINARY_DIR}
+                                                         -DTULIP_PYTHON_NATIVE_FOLDER=${TULIP_PYTHON_NATIVE_FOLDER}
+                                                         -DQT_BIN_DIR=${_qt_bin_dir}
+                                                         -DAPPLE=${APPLE}
+                                                         -DWIN32=${WIN32}
+                                                         -DCMAKE_LIBRARY_PATH=${_library_path_str}
+                                                         -P "${CMAKE_CURRENT_SOURCE_DIR}/genSphinxDoc.cmake"
+                                                         WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}"
+                                                         DEPENDS
+                                                                ${LibTulipCorePythonBindingsName}
+                                                                ${LibTulipGUIPythonBindingsName}
+                                                                ${TULIP_PLUGIN_TARGETS}
+                                                                copyTulipPythonPlugins
+                                                                copyTulipPluginsPyInBuild
+                                                         COMMENT "Generating Tulip Python API documentation with Sphinx"
+                                                         VERBATIM
+)
 
-SET_DIRECTORY_PROPERTIES(PROPERTIES ADDITIONAL_CLEAN_FILES "doc;doctrees")
+set_directory_properties(PROPERTIES ADDITIONAL_CLEAN_FILES "html;doctrees")
 
-INSTALL(DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/html 
-        DESTINATION ${CMAKE_INSTALL_DOCDIR}/tulip-python
-        COMPONENT tulip_python_doc)
+install(DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/html"
+                                                         DESTINATION "${CMAKE_INSTALL_DOCDIR}/tulip-python"
+                                                         COMPONENT tulip_python_doc
+                                                         OPTIONAL
+)

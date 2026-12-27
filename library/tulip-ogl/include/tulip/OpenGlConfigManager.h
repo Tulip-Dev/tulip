@@ -24,7 +24,6 @@
 #include <tulip/tulipconf.h>
 
 #include <string>
-#include <tulip/tuliphash.h>
 
 #define BUFFER_OFFSET(bytes) (reinterpret_cast<GLubyte *>(bytes))
 
@@ -43,15 +42,9 @@ public:
   static double getOpenGLVersion();
 
   static void initExtensions();
+  static void terminate();
 
   static std::string getGlslVersionHeader();
-
-  /**
-   * Checks if an OpenGL extension is supported by the driver installed on the host system.
-   * \param extensionName the name of the OpenGL extension to check in the form "GL_.*" (for
-   * instance "GL_ARB_vertex_buffer_object")
-   */
-  static bool isExtensionSupported(const std::string &extensionName);
 
   /**
    * Returns if vertex buffer objects can be used on the host system.
@@ -93,10 +86,9 @@ public:
   static int maxNumberOfSamples();
 
 private:
-  static bool _glewIsInit;
+  static bool _gladIsInit;
   static bool _antialiased;
   static double _openglVersion;
-  static tlp_hash_map<std::string, bool> _checkedExtensions;
 };
 } // namespace tlp
 

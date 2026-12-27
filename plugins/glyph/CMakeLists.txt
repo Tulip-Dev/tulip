@@ -1,8 +1,6 @@
-INCLUDE_DIRECTORIES(${TulipCoreBuildInclude} ${TulipCoreInclude} ${TulipOGLInclude} ${GLEW_INCLUDE_DIRS} ${FTGLInclude} ${FREETYPE_INCLUDE_DIRS})
-
 MACRO(GLYPH name source)
   ADD_LIBRARY(${name}-${Tulip_VERSION} SHARED ${source})
-  TARGET_LINK_LIBRARIES(${name}-${Tulip_VERSION} ${LibTulipCoreName} ${LibTulipOGLName})
+  TARGET_LINK_LIBRARIES(${name}-${Tulip_VERSION} PRIVATE ${LibTulipOGLName})
   TULIP_INSTALL_PLUGIN(${name}-${Tulip_VERSION} ${TulipGlyphPluginsInstallDir})
 ENDMACRO(GLYPH)
 

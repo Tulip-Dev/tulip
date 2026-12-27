@@ -22,7 +22,7 @@
 #pragma GCC diagnostic ignored "-Wold-style-cast"
 #endif
 
-#include <GL/glew.h>
+#include <glad/gl.h>
 
 // libtess2
 #include <tesselator.h>

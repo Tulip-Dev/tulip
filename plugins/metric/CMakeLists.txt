@@ -2,8 +2,6 @@ ADD_CORE_FILES(.)
 
 ADD_SUBDIRECTORY(Leiden)
 
-INCLUDE_DIRECTORIES(${TulipCoreBuildInclude} ${TulipCoreInclude})
-
 ##----------------------------------------------------------------------------------------------------------------------------
 ADD_LIBRARY(Eccentricity-${Tulip_VERSION} SHARED Eccentricity.h Eccentricity.cpp)
 TARGET_LINK_LIBRARIES(Eccentricity-${Tulip_VERSION} ${LibTulipCoreName})

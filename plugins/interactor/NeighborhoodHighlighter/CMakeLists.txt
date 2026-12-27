@@ -1,29 +1,25 @@
-
-INCLUDE_DIRECTORIES(BEFORE ${TulipCoreBuildInclude})
-INCLUDE_DIRECTORIES(${CMAKE_CURRENT_BINARY_DIR} ${CMAKE_CURRENT_SOURCE_DIR} ${OPENGL_INCLUDE_DIR} ${TulipCoreInclude} ${TulipOGLInclude} ${TulipGUIInclude})
- 
 SET(LIB_SRCS
   NeighborhoodHighlighterConfigWidget.cpp
   NeighborhoodHighlighterInteractor.cpp
   NodeNeighborhoodView.cpp
 )
 
-QTX_WRAP_UI(LIB_UI_HEADERS
+QT_ADD_LIBRARY(NeighborhoodHighlighter-${Tulip_VERSION} SHARED ${LIB_SRCS})
+
+QT_ADD_UI(NeighborhoodHighlighter-${Tulip_VERSION} SOURCES
 NeighborhoodHighlighterConfigWidget.ui  
 )
 
-QTX_WRAP_CPP(LIB_MOC_SRCS
+QT_ADD_RESOURCES(NeighborhoodHighlighter-${Tulip_VERSION} "icons"
+  FILES i_neighborhood_highlighter.png
+)
+
+QT_WRAP_CPP(NeighborhoodHighlighter-${Tulip_VERSION}
 NeighborhoodHighlighterInteractor.h
 NeighborhoodHighlighterConfigWidget.h
 )
 
-QTX_ADD_RESOURCES(LIB_RCC_SRCS
-NeighborhoodHighlighterResource.qrc
-)
-
-ADD_LIBRARY(NeighborhoodHighlighter-${Tulip_VERSION} SHARED ${LIB_SRCS} ${LIB_UI_HEADERS} ${LIB_MOC_SRCS} ${LIB_RCC_SRCS})
 TARGET_LINK_LIBRARIES(NeighborhoodHighlighter-${Tulip_VERSION}
-    PUBLIC ${LibTulipCoreName} ${LibTulipOGLName} ${LibTulipGUIName}
-    INTERFACE OpenGL::GL)
+    PRIVATE ${LibTulipOGLName} ${LibTulipGUIName} tulip_plugins_utils)
 
 TULIP_INSTALL_PLUGIN(NeighborhoodHighlighter-${Tulip_VERSION} ${TulipInteractorPluginsInstallDir})

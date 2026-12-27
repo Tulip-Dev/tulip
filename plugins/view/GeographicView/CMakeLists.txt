@@ -1,8 +1,3 @@
-INCLUDE_DIRECTORIES(${TulipCoreBuildInclude} ${TulipCoreInclude} ${TulipOGLInclude} ${TulipGUIInclude}
-                    ${TulipUIGUIInclude} ${CMAKE_CURRENT_BINARY_DIR} ${CMAKE_CURRENT_SOURCE_DIR} ${GLEW_INCLUDE_DIRS})
-
-QTX_SET_INCLUDES_AND_DEFINITIONS()
-
 SET(LIB_SRCS
     GeographicView.cpp
     GeographicViewConfigWidget.cpp
@@ -14,16 +9,19 @@ SET(LIB_SRCS
     GeographicViewShowElementInfo.cpp
     NominatimGeocoder.cpp)
 
-QTX_WRAP_UI(LIB_UI_HEADERS
+QT_ADD_RESOURCES(GeographicView-QRC
+    GeographicViewResource.qrc)
+
+qt_ADD_LIBRARY(GeographicView-${Tulip_VERSION} SHARED ${LIB_SRCS} ${GeographicView-QRC})
+
+QT_ADD_UI(GeographicView-${Tulip_VERSION} SOURCES
             GeolocalisationConfigWidget.ui
             GeographicViewConfigWidget.ui
-            AddressSelectionDialog.ui)
-
-QTX_ADD_RESOURCES(LIB_RCC_SRCS
-                  GeographicViewResource.qrc)
+            AddressSelectionDialog.ui
+            "${PROJECT_SOURCE_DIR}/library/tulip-gui/designer/ElementInformationWidget.ui")
 
 
-QTX_WRAP_CPP(LIB_MOC_SRCS
+QT_WRAP_CPP(GeographicView-${Tulip_VERSION}
              GeographicView.h
              GeographicViewGraphicsView.h
              GeographicViewConfigWidget.h
@@ -31,9 +29,7 @@ QTX_WRAP_CPP(LIB_MOC_SRCS
              GeolocalisationConfigWidget.h
              GeoMapWidget.h)
 
-ADD_LIBRARY(GeographicView-${Tulip_VERSION} SHARED ${LIB_SRCS} ${LIB_UI_HEADERS} ${LIB_MOC_SRCS} ${LIB_RCC_SRCS})
 TARGET_LINK_LIBRARIES(GeographicView-${Tulip_VERSION}
-    PUBLIC ${LibTulipCoreName} ${LibTulipOGLName} ${LibTulipGUIName} ${QT_LIBRARIES}
-                                                 INTERFACE OpenGL::GL)
+    PRIVATE ${LibTulipOGLName} ${LibTulipGUIName} tulip_plugins_utils)
 
 TULIP_INSTALL_PLUGIN(GeographicView-${Tulip_VERSION} ${TulipViewPluginsInstallDir})

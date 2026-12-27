@@ -24,7 +24,7 @@
 #include <tulip/NodeLinkDiagramComponent.h>
 #include <tulip/StandardInteractorPriority.h>
 
-#include "../utils/PluginNames.h"
+#include <PluginNames.h>
 
 using namespace tlp;
 

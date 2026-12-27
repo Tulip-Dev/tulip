@@ -29,7 +29,7 @@
 #include "HistoStatsConfigWidget.h"
 #include "HistogramView.h"
 
-#include "../../utils/PluginNames.h"
+#include <PluginNames.h>
 
 namespace tlp {
 

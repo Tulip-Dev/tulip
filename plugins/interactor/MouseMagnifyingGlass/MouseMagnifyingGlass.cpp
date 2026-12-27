@@ -17,10 +17,10 @@
  *
  */
 
-#include <GL/glew.h>
+#include <glad/gl.h>
 
 #include "MouseMagnifyingGlass.h"
-#include "../../utils/PluginNames.h"
+#include <PluginNames.h>
 
 #include <tulip/GlRect.h>
 #include <tulip/GlMainView.h>
@@ -157,12 +157,11 @@ void MouseMagnifyingGlassInteractorComponent::generateMagnifyingGlassTexture(
 
   bool antialiased = false;
 
-  bool canUseMultisampleFbo = OpenGlConfigManager::isExtensionSupported("GL_ARB_framebuffer_object") ||
-      OpenGlConfigManager::isExtensionSupported("GL_EXT_framebuffer_multisample");
-
-  if (QOpenGLFramebufferObject::hasOpenGLFramebufferBlit() && canUseMultisampleFbo) {
+  if (QOpenGLFramebufferObject::hasOpenGLFramebufferBlit() &&
+      (GLAD_GL_VERSION_3_0 || GLAD_GL_ARB_framebuffer_object || GLAD_GL_EXT_framebuffer_multisample)) {
     antialiased = true;
   }
+
 
   int fboSize = int(radius * 2);
 

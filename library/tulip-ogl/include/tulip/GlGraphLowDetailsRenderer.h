@@ -21,8 +21,6 @@
 #ifndef Tulip_GLGRAPHLOWDETAILSRENDERER_H
 #define Tulip_GLGRAPHLOWDETAILSRENDERER_H
 
-#include <tulip/OpenGlIncludes.h>
-
 #include <vector>
 
 #include <tulip/Observable.h>

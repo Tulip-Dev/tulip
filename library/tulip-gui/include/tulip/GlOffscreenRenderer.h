@@ -25,8 +25,6 @@
 #include <tulip/Coord.h>
 #include <tulip/GlScene.h>
 
-#include <tulip/OpenGlIncludes.h>
-
 #include <QImage>
 
 class QOpenGLContext;

@@ -1,5 +1,3 @@
-QTX_SET_INCLUDES_AND_DEFINITIONS()
-
 SET(LibTulipPythonName "tulip-python")
 
 SET(${LibTulipPythonName}_LIB_SRCS
@@ -20,7 +18,12 @@ SET(${LibTulipPythonName}_LIB_SRCS
     PythonPluginCreationDialog.cpp
 )
 
-SET(${LibTulipPythonName}_UI
+QT_ADD_LIBRARY(${LibTulipPythonName}-${Tulip_VERSION} SHARED ${${LibTulipPythonName}_LIB_SRCS})
+TARGET_INCLUDE_DIRECTORIES(${LibTulipPythonName}-${Tulip_VERSION}
+    PUBLIC ${Python_INCLUDE_DIRS} ${TulipPythonInclude}
+)
+
+QT_ADD_UI(${LibTulipPythonName}-${Tulip_VERSION} SOURCES
     ../designer/FindReplaceDialog.ui
     ../designer/PythonPluginCreationDialog.ui
     ../designer/PythonIDE.ui
@@ -28,7 +31,7 @@ SET(${LibTulipPythonName}_UI
     ../designer/PythonPanel.ui
 )
 
-SET(${LibTulipPythonName}_MOC
+QT_WRAP_CPP(${LibTulipPythonName}-${Tulip_VERSION}
     ConsoleHandlers.h
     ../include/tulip/PythonShellWidget.h
     ../include/tulip/PythonCodeEditor.h
@@ -39,19 +42,9 @@ SET(${LibTulipPythonName}_MOC
     ../include/tulip/PythonPluginCreationDialog.h
 )
 
-QTX_WRAP_UI(${LibTulipPythonName}_UI_SRCS ${${LibTulipPythonName}_UI})
-QTX_WRAP_CPP(${LibTulipPythonName}_MOC_SRCS ${${LibTulipPythonName}_MOC})
-
-ADD_LIBRARY(${LibTulipPythonName}-${Tulip_VERSION} SHARED ${${LibTulipPythonName}_LIB_SRCS} ${${LibTulipPythonName}_MOC_SRCS} ${${LibTulipPythonName}_UI_SRCS})
-TARGET_INCLUDE_DIRECTORIES(${LibTulipPythonName}-${Tulip_VERSION}
-    PUBLIC ${Python_INCLUDE_DIRS} ${SIP_H_DIR}
-    PUBLIC ${TulipCoreBuildInclude}
-    PUBLIC ${TulipCoreInclude} ${TulipOGLInclude} ${TulipGUIInclude} ${TulipPythonInclude}
-    ${CMAKE_CURRENT_BINARY_DIR}
-)
 IF(WIN32)
   TARGET_COMPILE_DEFINITIONS(${LibTulipPythonName}-${Tulip_VERSION} PUBLIC "DLL_TULIP_PYTHON")
 ENDIF(WIN32)
-TARGET_LINK_LIBRARIES(${LibTulipPythonName}-${Tulip_VERSION} ${LibTulipCoreName} ${LibTulipGUIName} ${QT_LIBRARIES} ${Python_LIBRARIES})
+TARGET_LINK_LIBRARIES(${LibTulipPythonName}-${Tulip_VERSION} ${LibTulipGUIName} ${Python_LIBRARIES} SIP::SIP)
 
 TULIP_INSTALL_PLUGIN(${LibTulipPythonName}-${Tulip_VERSION} ${TulipPluginsInstallDir})

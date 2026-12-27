@@ -32,7 +32,7 @@
 #include "ParallelCoordinatesView.h"
 #include "ParallelCoordsAxisSpacer.h"
 
-#include "../../utils/PluginNames.h"
+#include <PluginNames.h>
 
 #include <tulip/View.h>
 

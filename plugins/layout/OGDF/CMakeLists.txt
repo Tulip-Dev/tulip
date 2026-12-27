@@ -1,5 +1,3 @@
-INCLUDE_DIRECTORIES(${CMAKE_CURRENT_SOURCE_DIR} ${TulipCoreBuildInclude} ${TulipCoreInclude} ${OGDFInclude} ${OGDFBuildInclude})
-
 SET(PLUGINS_SRCS
 tulip2ogdf/OGDFLayoutPluginBase.cpp
 tulip2ogdf/TulipToOGDF.cpp
@@ -30,6 +28,7 @@ OGDFNodeRespecter.cpp
 TULIP_DISABLE_COMPILER_WARNINGS()
 
 ADD_LIBRARY(OGDFPlugins-${Tulip_VERSION} SHARED ${PLUGINS_SRCS})
+TARGET_INCLUDE_DIRECTORIES(OGDFPlugins-${Tulip_VERSION} PUBLIC ${OGDFInclude} ${CMAKE_CURRENT_SOURCE_DIR})
 TARGET_LINK_LIBRARIES(OGDFPlugins-${Tulip_VERSION} ${LibTulipCoreName} ${OGDFLibrary})
 
 TULIP_INSTALL_PLUGIN(OGDFPlugins-${Tulip_VERSION} ${TulipPluginsInstallDir})

@@ -17,16 +17,10 @@
  *
  */
 
-#include <GL/glew.h>
-
 #include <tulip/GlMainWidget.h>
 
-// remove warnings about qt5/glew incompatibility
-// as we do not rely on QOpenGLFunctions for rendering
-#undef __GLEW_H__
 #include <QOpenGLContext>
 #include <QOpenGLFramebufferObject>
-#define __GLEW_H__
 
 #include <QSurfaceFormat>
 
@@ -47,8 +41,7 @@ using namespace std;
 
 namespace tlp {
 
-#if defined(__APPLE__)
-// needed to fix OpenGL selection failure on MACOS since Qt 5.10
+// needed to fix OpenGL selection failure
 class GlBufferBinder {
   QOpenGLFramebufferObject *glFrameBuf;
 
@@ -64,9 +57,6 @@ public:
 };
 
 #define GL_BIND_BUFFER(glbuf) GlBufferBinder _glbb(glbuf)
-#else
-#define GL_BIND_BUFFER(glbuf)
-#endif
 
 bool GlMainWidget::inRendering = false;
 
@@ -81,14 +71,12 @@ GlMainWidget::GlMainWidget(QWidget *parent, View *view)
   grabGesture(Qt::PinchGesture);
   grabGesture(Qt::PanGesture);
   grabGesture(Qt::SwipeGesture);
-  QOpenGLWidget::makeCurrent();
   QSurfaceFormat format;
-  format.setSamples(OpenGlConfigManager::maxNumberOfSamples());
+  format.setRenderableType(QSurfaceFormat::OpenGL); // Force OpenGL Desktop
+  format.setProfile(QSurfaceFormat::CompatibilityProfile);
   format.setSwapBehavior(QSurfaceFormat::DoubleBuffer);
   setFormat(format);
   getScene()->setViewOrtho(TulipSettings::isViewOrtho());
-  OpenGlConfigManager::initExtensions();
-  QOpenGLWidget::doneCurrent();
   // To ensure devicePixelRatio() returned value is 'correct',
   // we get it from the host window system ancestor, if there is one;
   // if not, we get the value from the main window.
@@ -126,6 +114,7 @@ void GlMainWidget::createFramebuffers(int width, int height) {
 
   if (!glFrameBuf || glFrameBuf->size().width() != width || glFrameBuf->size().height() != height) {
     makeCurrent();
+    OpenGlConfigManager::initExtensions();
     deleteFramebuffers();
     QOpenGLFramebufferObjectFormat fboFormat;
     fboFormat.setAttachment(QOpenGLFramebufferObject::CombinedDepthStencil);

@@ -1,7 +1,5 @@
 ADD_CORE_DIRECTORY_EXCEPT(ConvolutionClustering*.*)
 
-INCLUDE_DIRECTORIES(${TulipCoreBuildInclude} ${TulipCoreInclude} ${TulipGUIInclude} ${CMAKE_CURRENT_BINARY_DIR})
-
 ADD_SUBDIRECTORY(Delaunay)
 
 ##----------------------------------------------------------------------------------------------------------------------------
@@ -10,7 +8,7 @@ SET(StrengthClustering_SRCS
   StrengthClustering.cpp)
 
 ADD_LIBRARY(StrengthClustering-${Tulip_VERSION} SHARED ${StrengthClustering_SRCS})
-TARGET_LINK_LIBRARIES(StrengthClustering-${Tulip_VERSION} ${LibTulipCoreName})
+TARGET_LINK_LIBRARIES(StrengthClustering-${Tulip_VERSION} PRIVATE ${LibTulipCoreName})
 
 ##----------------------------------------------------------------------------------------------------------------------------
 SET(HierarchicalClustering_SRCS
@@ -18,7 +16,7 @@ SET(HierarchicalClustering_SRCS
   HierarchicalClustering.h)
 
 ADD_LIBRARY(HierarchicalClustering-${Tulip_VERSION} SHARED ${HierarchicalClustering_SRCS})
-TARGET_LINK_LIBRARIES(HierarchicalClustering-${Tulip_VERSION} ${LibTulipCoreName})
+TARGET_LINK_LIBRARIES(HierarchicalClustering-${Tulip_VERSION} PRIVATE ${LibTulipCoreName})
 
 ##----------------------------------------------------------------------------------------------------------------------------
 SET(CliqueEnumeration_SRCS
@@ -26,26 +24,25 @@ SET(CliqueEnumeration_SRCS
   CliqueEnumeration.h)
 
 ADD_LIBRARY(CliqueEnumeration-${Tulip_VERSION} SHARED ${CliqueEnumeration_SRCS})
-TARGET_LINK_LIBRARIES(CliqueEnumeration-${Tulip_VERSION} ${LibTulipCoreName})
+TARGET_LINK_LIBRARIES(CliqueEnumeration-${Tulip_VERSION} PRIVATE ${LibTulipCoreName})
 
 ##----------------------------------------------------------------------------------------------------------------------------
 IF(NOT TULIP_BUILD_CORE_ONLY)
-QTX_SET_INCLUDES_AND_DEFINITIONS()
-
-QTX_WRAP_UI(ConvolutionClustering_UI_SRCS
-  ConvolutionClusteringSetup.ui)
-
-QTX_WRAP_CPP(ConvolutionClustering_MOC_SRCS
-  ConvolutionClusteringSetup.h)
-
 SET(ConvolutionClustering_SRCS
   ConvolutionClustering.h
   ConvolutionClustering.cpp
   ConvolutionClusteringSetup.cpp
   ConvolutionClusteringSetup.h)
 
-ADD_LIBRARY(ConvolutionClustering-${Tulip_VERSION} SHARED ${ConvolutionClustering_SRCS} ${ConvolutionClustering_UI_SRCS} ${ConvolutionClustering_MOC_SRCS})
-TARGET_LINK_LIBRARIES(ConvolutionClustering-${Tulip_VERSION} ${LibTulipCoreName}  ${LibTulipGUIName} ${QT_LIBRARIES})
+QT_ADD_LIBRARY(ConvolutionClustering-${Tulip_VERSION} SHARED ${ConvolutionClustering_SRCS})
+QT_ADD_UI(ConvolutionClustering-${Tulip_VERSION} SOURCES
+  ConvolutionClusteringSetup.ui)
+
+QT_WRAP_CPP(ConvolutionClustering-${Tulip_VERSION}
+  ConvolutionClusteringSetup.h)
+
+TARGET_LINK_LIBRARIES(ConvolutionClustering-${Tulip_VERSION} PRIVATE ${LibTulipGUIName})
+
 ENDIF(NOT TULIP_BUILD_CORE_ONLY)
 ##----------------------------------------------------------------------------------------------------------------------------
 SET(EqualValueClustering_SRCS
@@ -53,7 +50,7 @@ SET(EqualValueClustering_SRCS
   EqualValueClustering.cpp)
 
 ADD_LIBRARY(EqualValueClustering-${Tulip_VERSION} SHARED ${EqualValueClustering_SRCS})
-TARGET_LINK_LIBRARIES(EqualValueClustering-${Tulip_VERSION} ${LibTulipCoreName})
+TARGET_LINK_LIBRARIES(EqualValueClustering-${Tulip_VERSION} PRIVATE ${LibTulipCoreName})
 
 ##----------------------------------------------------------------------------------------------------------------------------
 SET(QuotientClustering_SRCS
@@ -61,7 +58,7 @@ SET(QuotientClustering_SRCS
 )
 
 ADD_LIBRARY(QuotientClustering-${Tulip_VERSION} SHARED ${QuotientClustering_SRCS})
-TARGET_LINK_LIBRARIES(QuotientClustering-${Tulip_VERSION} ${LibTulipCoreName})
+TARGET_LINK_LIBRARIES(QuotientClustering-${Tulip_VERSION} PRIVATE ${LibTulipCoreName})
 
 ##----------------------------------------------------------------------------------------------------------------------------
 TULIP_INSTALL_PLUGIN(StrengthClustering-${Tulip_VERSION} ${TulipPluginsInstallDir})

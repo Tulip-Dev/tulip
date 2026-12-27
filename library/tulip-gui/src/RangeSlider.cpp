@@ -41,6 +41,10 @@ RangeSlider::RangeSlider(Qt::Orientation orientation, QWidget *parent)
   connect(this, SIGNAL(sliderReleased()), this, SLOT(movePressedHandle()));
 }
 
+void RangeSlider::initStyleOption(QStyleOptionSlider *option) const {
+  initStyleOption(option, UpperHandle);
+}
+
 void RangeSlider::initStyleOption(QStyleOptionSlider *option, RangeHandle handle) const {
   if (!option)
     return;

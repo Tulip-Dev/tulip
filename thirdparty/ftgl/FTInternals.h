@@ -48,42 +48,42 @@
 #endif
 
 
-#ifdef _WIN32
+// #ifdef _WIN32
 
-    // Under windows avoid including <windows.h> is overrated.
-    // Sure, it can be avoided and "name space pollution" can be
-    // avoided, but why? It really doesn't make that much difference
-    // these days.
-    #define  WIN32_LEAN_AND_MEAN
-    #include <windows.h>
+//     // Under windows avoid including <windows.h> is overrated.
+//     // Sure, it can be avoided and "name space pollution" can be
+//     // avoided, but why? It really doesn't make that much difference
+//     // these days.
+//     #define  WIN32_LEAN_AND_MEAN
+//     #include <windows.h>
 
-    #ifndef __gl_h_
-        #include <GL/gl.h>
-        #include <GL/glu.h>
-    #endif
+//     #ifndef __gl_h_
+//         #include <GL/gl.h>
+//         #include <GL/glu.h>
+//     #endif
 
-#else
+// #else
 
-    // Non windows platforms - don't require nonsense as seen above :-)
-    #ifndef __gl_h_
-        #ifdef SDL_main
-            #include "SDL_opengl.h"
-        #elif defined(__APPLE_CC__)
-            #include <OpenGL/gl.h>
-            #include <OpenGL/glu.h>
-        #else
-            #include <GL/gl.h>
-            #include <GL/glu.h>
-        #endif
+//     // Non windows platforms - don't require nonsense as seen above :-)
+//     #ifndef __gl_h_
+//         #ifdef SDL_main
+//             #include "SDL_opengl.h"
+//         #elif defined(__APPLE_CC__)
+//             #include <OpenGL/gl.h>
+//             #include <OpenGL/glu.h>
+//         #else
+//             #include <GL/gl.h>
+//             #include <GL/glu.h>
+//         #endif
 
-    #endif
+//     #endif
 
-    // Required for compatibility with glext.h style function definitions of
-    // OpenGL extensions, such as in src/osg/Point.cpp.
-    #ifndef APIENTRY
-        #define APIENTRY
-    #endif
-#endif
+//     // Required for compatibility with glext.h style function definitions of
+//     // OpenGL extensions, such as in src/osg/Point.cpp.
+//     #ifndef APIENTRY
+//         #define APIENTRY
+//     #endif
+// #endif
 
 FTGL_BEGIN_C_DECLS
 

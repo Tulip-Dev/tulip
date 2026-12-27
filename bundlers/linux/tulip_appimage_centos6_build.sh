@@ -31,7 +31,6 @@ fi
 
 # install tulip deps
 yum -y install zlib-devel cppunit-devel
-yum -y install freetype-devel glew-devel
 
 # needed for generating the AppImage
 yum -y install fuse fuse-libs
@@ -44,9 +43,9 @@ else
 fi
 
 if [ "$3" == "" ]; then
-  # install qt5
-  yum install -y qt5-qtbase-devel
-  QT_PATH=$USR_LIB/qt5
+  # install qt6
+  yum install -y qt6-qtbase-devel
+  QT_PATH=$USR_LIB/qt6
 else
   # we can use our own build of qt5
   QT_PATH=$3
@@ -76,6 +75,7 @@ $PYTHON_EXECUTABLE -m ensurepip --upgrade
 $PYTHON_EXECUTABLE -m pip install sip
 
 cmake $COMPILER_DEFINES -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=$PWD/install -DCMAKE_PREFIX_PATH=$QT_PATH -DPython_EXECUTABLE=$PYTHON_EXECUTABLE -DTULIP_USE_CCACHE=$CCACHE -DTULIP_BUILD_FOR_APPIMAGE=ON -DTULIP_BUILD_TESTS=$RUN_TESTS ..
+TULIP_VERSION=$(sed -n 's/^set(PACKAGE_VERSION "\([^"]*\)").*/\1/p' ./TULIPConfigVersion.cmake)
 make -j4 install
 
 # run unit tests
@@ -98,4 +98,4 @@ wget "https://github.com/probonopd/AppImageKit/releases/download/12/appimagetool
 chmod a+x appimagetool-$(uname -p).AppImage
 
 # finally build the portable app
-./appimagetool-$(uname -p).AppImage $PERSPECTIVE.AppDir $PERSPECTIVE-$(sh tulip-config --version)-$(uname -p).AppImage
+./appimagetool-$(uname -p).AppImage $PERSPECTIVE.AppDir $PERSPECTIVE-$TULIP_VERSION-$(uname -p).AppImage

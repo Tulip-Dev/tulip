@@ -21,7 +21,7 @@
 #define SOMVIEWINTERACTOR_H_
 
 #include <tulip/NodeLinkDiagramComponentInteractor.h>
-#include "../../utils/PluginNames.h"
+#include <PluginNames.h>
 
 namespace tlp {
 

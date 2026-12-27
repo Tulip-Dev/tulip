@@ -17,16 +17,15 @@
  *
  */
 
-#include "tulip/GlMainWidgetGraphicsItem.h"
+#include <tulip/GlMainWidget.h>
+#include <tulip/GlMainWidgetGraphicsItem.h>
+#include <tulip/GlOffscreenRenderer.h>
 
 #include <QGraphicsSceneMouseEvent>
 #include <QApplication>
 #include <QGraphicsProxyWidget>
 #include <QContextMenuEvent>
 #include <QPainter>
-
-#include <tulip/GlMainWidget.h>
-#include <tulip/GlOffscreenRenderer.h>
 
 using namespace std;
 using namespace tlp;

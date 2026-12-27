@@ -22,12 +22,10 @@
 
 #ifndef DOXYGEN_NOTFOR_DEVEL
 
-#include <tulip/OpenGlIncludes.h>
-
 #include "ParallelCoordinatesDrawing.h"
 #include "ParallelCoordinatesGraphProxy.h"
 
-#include "../../utils/PluginNames.h"
+#include <PluginNames.h>
 
 #include <tulip/GlMainView.h>
 #include <tulip/Graph.h>

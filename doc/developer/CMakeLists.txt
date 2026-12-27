@@ -1,26 +1,36 @@
-CONFIGURE_FILE(${CMAKE_CURRENT_SOURCE_DIR}/conf.py.in ${CMAKE_CURRENT_BINARY_DIR}/conf.py)
+configure_file(
+  "${CMAKE_CURRENT_SOURCE_DIR}/conf.py.in"
+  "${CMAKE_CURRENT_BINARY_DIR}/conf.py"
+  @ONLY
+)
 
-# Turn CMAKE_LIBRARY_PATH list into a string in order to pass all its contents to the CMake command generating the doc,
-# only the first list entry is transferred otherwise.
-STRING(REPLACE ";" "," CMAKE_LIBRARY_PATH_STR "${CMAKE_LIBRARY_PATH}")
+set(_sphinx_env)
+if(APPLE)
+  list(APPEND _sphinx_env "LC_ALL=en_US.UTF-8")
+elseif(WIN32 AND CMAKE_LIBRARY_PATH)
+  cmake_path(CONVERT "${CMAKE_LIBRARY_PATH}" TO_NATIVE_PATH_LIST _win_lib_path NORMALIZE)
+  list(APPEND _sphinx_env "PATH=${_win_lib_path};$ENV{PATH}")
+endif()
 
-# Ensure that libraries paths are in MSYS format when using MSYS Makefiles,
-# otherwise the documentation fails to build
-IF("${CMAKE_GENERATOR}" MATCHES ".*MSYS.*")
-  file(TO_CMAKE_PATH "${CMAKE_LIBRARY_PATH_STR}" CMAKE_LIBRARY_PATH_STR)
-ENDIF("${CMAKE_GENERATOR}" MATCHES ".*MSYS.*")
+add_custom_target(devDoc ALL
+  COMMAND "${CMAKE_COMMAND}" -E env ${_sphinx_env}
+  "${SPHINX_EXECUTABLE}"
+  -q
+  -c "${CMAKE_CURRENT_BINARY_DIR}"
+  -b html
+  -E
+  -d "${CMAKE_CURRENT_BINARY_DIR}/doctrees"
+  "${CMAKE_CURRENT_SOURCE_DIR}"
+  "${CMAKE_CURRENT_BINARY_DIR}/html"
+  WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}"
+  COMMENT "Generating Tulip developer documentation with Sphinx"
+  VERBATIM
+)
 
-ADD_CUSTOM_TARGET(devDoc ALL ${CMAKE_COMMAND} -DSPHINX_EXECUTABLE=${SPHINX_EXECUTABLE}
-                                              -c ${CMAKE_CURRENT_BINARY_DIR}
-                                              -DSRC_DIR=${CMAKE_CURRENT_SOURCE_DIR}
-                                              -DBIN_DIR=${CMAKE_CURRENT_BINARY_DIR}
-                                              -DAPPLE=${APPLE} -DWIN32=${WIN32}
-                                              -DCMAKE_LIBRARY_PATH=${CMAKE_LIBRARY_PATH_STR}
-                                              -P ${CMAKE_CURRENT_SOURCE_DIR}/genSphinxDoc.cmake
-                                              VERBATIM)
+set_directory_properties(PROPERTIES ADDITIONAL_CLEAN_FILES "html;doctrees")
 
-SET_DIRECTORY_PROPERTIES(PROPERTIES ADDITIONAL_CLEAN_FILES "doc;doctrees")
-
-INSTALL(DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/html 
-        DESTINATION ${CMAKE_INSTALL_DOCDIR}/tulip-dev
-        COMPONENT tulip_dev_doc)
+install(DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/html"
+  DESTINATION "${CMAKE_INSTALL_DOCDIR}/tulip-dev"
+  COMPONENT tulip_dev_doc
+  OPTIONAL
+)

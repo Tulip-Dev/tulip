@@ -1,6 +1,3 @@
-INCLUDE_DIRECTORIES(BEFORE ${TulipCoreBuildInclude})
-INCLUDE_DIRECTORIES(${CMAKE_CURRENT_BINARY_DIR}  ${CMAKE_CURRENT_SOURCE_DIR} ${OPENGL_INCLUDE_DIR} ${TulipCoreInclude} ${TulipOGLInclude} ${TulipGUIInclude})
-
 SET(LIB_SRCS
     PathFinder.cpp
     PathFinderComponent.cpp
@@ -13,22 +10,23 @@ SET(LIB_SRCS
     highlighters/ZoomAndPanHighlighter.cpp
 )
 
-QTX_WRAP_UI(LIB_UI_HEADERS
+QT_ADD_LIBRARY(PathFinder-${Tulip_VERSION} SHARED ${LIB_SRCS})
+
+QT_ADD_UI(PathFinder-${Tulip_VERSION} SOURCES
     designer/EnclosingCircleConfiguration.ui
     designer/PathFinderConfiguration.ui
 )
 
-QTX_WRAP_CPP(LIB_MOC_SRCS
+QT_WRAP_CPP(PathFinder-${Tulip_VERSION}
       PathFinderConfigurationWidget.h
       PathFinder.h
       highlighters/EnclosingCircleHighlighter.h
 )
 
-QTX_ADD_RESOURCES(LIB_RCC_SRCS
-	designer/resources.qrc
+QT_ADD_RESOURCES(PathFinder-${Tulip_VERSION} "icons"
+    FILES pathfinder.png
 )
 
-ADD_LIBRARY(PathFinder-${Tulip_VERSION} SHARED ${LIB_SRCS} ${LIB_UI_HEADERS} ${LIB_MOC_SRCS} ${LIB_RCC_SRCS})
-TARGET_LINK_LIBRARIES(PathFinder-${Tulip_VERSION} ${LibTulipCoreName} ${LibTulipOGLName} ${LibTulipGUIName})
+TARGET_LINK_LIBRARIES(PathFinder-${Tulip_VERSION} PRIVATE ${LibTulipOGLName} ${LibTulipGUIName})
 
 TULIP_INSTALL_PLUGIN(PathFinder-${Tulip_VERSION} ${TulipInteractorPluginsInstallDir})

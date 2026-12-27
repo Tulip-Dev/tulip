@@ -22,8 +22,7 @@
 #define CURVES_H
 #ifndef DOXYGEN_NOTFOR_DEVEL
 
-#include <tulip/OpenGlIncludes.h>
-
+#include <glad/gl.h>
 #include <tulip/Coord.h>
 #include <tulip/Color.h>
 #include <tulip/tulipconf.h>

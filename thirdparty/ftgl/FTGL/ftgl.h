@@ -27,6 +27,7 @@
 
 #ifndef __ftgl__
 #define __ftgl__
+#include <glad/gl.h>
 
 /* We need the Freetype headers */
 #include <ft2build.h>

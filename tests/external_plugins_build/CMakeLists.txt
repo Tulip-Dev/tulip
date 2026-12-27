@@ -1,5 +1,3 @@
-INCLUDE_DIRECTORIES(${TulipCoreInclude} ${TulipCoreBuildInclude})
-
 SET(TEST_EXTERNAL_PLUGINS_LOAD test_external_plugins_load)
 
 ADD_EXECUTABLE(${TEST_EXTERNAL_PLUGINS_LOAD} ../plugins/pluginsloadingtest.cpp)
@@ -22,3 +20,8 @@ ADD_TEST(NAME "ExternalPluginsBuildTest"
           -DTEST_EXTERNAL_PLUGINS_LOAD=${TEST_EXTERNAL_PLUGINS_LOAD}
           -P ${CMAKE_CURRENT_SOURCE_DIR}/build_and_test_plugin.cmake
          WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
+if(WIN32)
+          set_tests_properties("ExternalPluginsBuildTest" PROPERTIES
+                    ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:$<JOIN:$<TARGET_RUNTIME_DLL_DIRS:${TEST_EXTERNAL_PLUGINS_LOAD}>,\;>"
+          )
+endif()

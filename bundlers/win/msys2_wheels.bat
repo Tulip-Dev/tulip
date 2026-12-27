@@ -27,6 +27,7 @@ rem Install the relevant native dependencies
 pacman --noconfirm -S --needed mingw-w64-ucrt-x86_64-cmake
 pacman --noconfirm -S --needed mingw-w64-ucrt-x86_64-yajl
 pacman --noconfirm -S --needed mingw-w64-ucrt-x86_64-qhull
+pacman --noconfirm -S --needed mingw-w64-ucrt-x86_64-ninja
 
 rem wheel packages will be stored in the wheels directory
 rem build and wheels directory must already exist
@@ -34,20 +35,19 @@ set tulip_wheels_prefix="C:\Tulip6\wheels"
 set pyexe=C:\Tulip6\python\tools\python.exe
 PATH C:\Tulip6\python\tools;C:\Tulip6\python\Scripts;%PATH%
 
-
-for %%G in (3.11.9 3.12.10 3.13.17 3.14.10 3.15.2) do (
+setlocal EnableDelayedExpansion
+for %%G in (3.11.9 3.12.10 3.13.16 3.14.10 3.15.3) do (
 rem Install supported version of python with nuget
   nuget.exe install python -Version %%G -ExcludeVersion -OutputDirectory .
   %pyexe% -m pip install --upgrade pip
   %pyexe% -m pip install sip build delvewheel
-  setlocal EnableDelayedExpansion
   for /F "tokens=1,2 delims=." %%A in ('echo %%G') do set pymmver=%%A%%B
   cd build
-  cmake -G "MSYS Makefiles" -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=./install -DCMAKE_COLOR_MAKEFILE=OFF -DPython_EXECUTABLE=%pyexe% -DPython_INCLUDE_DIRS=..\python/include -DTULIP_WHEELS_PREFIX=!tulip_wheels_prefix! -DTULIP_ACTIVATE_PYTHON_WHEEL_TARGET=ON -DTULIP_USE_CCACHE=ON Z:
+  cmake -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=./install -DPython_ROOT_DIR=C:\Tulip6\python\tools -DTULIP_WHEELS_PREFIX=!tulip_wheels_prefix! -DTULIP_ACTIVATE_PYTHON_WHEEL_TARGET=ON -DTULIP_USE_CCACHE=ON Z:
   if !ERRORLEVEL! NEQ 0 exit /B 1
-  make -j4 wheel
+  cmake --build . -t wheel
   if !ERRORLEVEL! NEQ 0 exit /B 1
-  for /F %%F in ('dir /S /B %tulip_wheel_prefix%\*-cp!pymmver!*.whl /O:-D') do (
+  for /F %%F in ('dir /S /B %tulip_wheels_prefix%\*-cp!pymmver!*.whl /O:-D') do (
     %pyexe% -m pip install %%F
     if !ERRORLEVEL! NEQ 0 exit /B 1
     %pyexe% -c "from tulip import tlp; from platform import python_version; str = '===> Tulip ' + tlp.getTulipRelease() + ' successfully imported in Python ' + python_version(); print(str); l = tlp.getSizeAlgorithmPluginsList();exit(1) if not l else exit(0)"
@@ -58,7 +58,10 @@ rem Install supported version of python with nuget
   rem minimize contents removal for next wheel build
   del /q CMakeCache.txt
   rd /s /q library\tulip-python
-  cd ..
-  rem remove previous installed python
+  if exist CMakeFiles rd /s /q CMakeFiles
+  if exist library\tulip-python rd /s /q library\tulip-python
+  if exist thirdparty\sip rd /s /q thirdparty\sip
+
+  cd /d C:\Tulip6
   rd /s /q C:\Tulip6\python
 )

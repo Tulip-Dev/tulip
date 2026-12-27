@@ -1,4 +1,3 @@
-
 SET(SRCS
   InteractorConfigWidget.cpp
   ColorScaleConfigDialog.cpp
@@ -99,54 +98,23 @@ SET(SRCS
   PythonIDEInterface.cpp
 )
 
-QTX_SET_INCLUDES_AND_DEFINITIONS()
-
-ADD_COMPILE_DEFINITIONS(QT_DLL)
-ADD_COMPILE_DEFINITIONS(QT_THREAD_SUPPORT)
+QT_ADD_RESOURCES(TULIP_GUI_RCC_SRCS ../resources/TulipGUIResource.qrc)
 
 SET(TLPGUI_PYTHON_COMPILE_DEFINITIONS PYTHON_VERSION="${PYTHON_VERSION}" PYTHON_FULL_VERSION="${PYTHON_VERSION}.${Python_VERSION_PATCH}")
 
-INCLUDE_DIRECTORIES(${SIP_H_DIR} ${Python_INCLUDE_DIRS})
-IF(MSYS2_PYTHON)
-  SET(TLPGUI_PYTHON_COMPILE_DEFINITIONS ${TLPGUI_PYTHON_COMPILE_DEFINITIONS} MSYS2_PYTHON=1 PYTHON_HOME_PATH="${PYTHON_HOME_PATH}/../")
-ENDIF(MSYS2_PYTHON)
+if(MSYS2_PYTHON)
+  list(APPEND TLPGUI_PYTHON_COMPILE_DEFINITIONS
+    MSYS2_PYTHON=1
+    PYTHON_HOME_PATH="${PYTHON_HOME_PATH}/../"
+  )
+endif()
+
 SET_SOURCE_FILES_PROPERTIES(PythonIDEInterface.cpp
                               PROPERTIES COMPILE_DEFINITIONS "${TLPGUI_PYTHON_COMPILE_DEFINITIONS}")
 
-QTX_WRAP_UI(UI_HEADERS
-  ../designer/AboutTulipPage.ui
-  ../designer/ColorScaleConfigDialog.ui
-  ../designer/CoordEditor.ui
-  ../designer/CopyPropertyDialog.ui
-  ../designer/CSVGraphMappingConfigurationWidget.ui
-  ../designer/CSVImportConfigurationWidget.ui
-  ../designer/CSVImportWizard.ui
-  ../designer/CSVParserConfigurationWidget.ui
-  ../designer/CSVPropertyDialog.ui
-  ../designer/DoubleStringsListSelectionWidget.ui
-  ../designer/ElementInformationWidget.ui
-  ../designer/GridOptionsWidget.ui
-  ../designer/ManageGraphEltTooltipDialog.ui
-  ../designer/ShapeDialog.ui
-  ../designer/PropertyCreationDialog.ui
-  ../designer/QuickAccessBar.ui
-  ../designer/SceneConfigWidget.ui
-  ../designer/SceneLayersConfigWidget.ui
-  ../designer/SimplePluginProgressWidget.ui
-  ../designer/SimpleStringsListSelectionWidget.ui
-  ../designer/SnapshotDialog.ui
-  ../designer/StringsListSelectionDialog.ui
-  ../designer/TextureFileDialog.ui
-  ../designer/TulipFontDialog.ui
-  ../designer/TulipFontIconDialog.ui
-  ../designer/VectorEditor.ui
-  ../designer/Workspace.ui
-  ../designer/WorkspacePanel.ui
-  ../designer/InteractorConfigWidget.ui
-  ../designer/ViewGraphPropertiesSelectionWidget.ui
-)
+qt_add_library(${LibTulipGUIName} SHARED ${SRCS} ${TULIP_GUI_RCC_SRCS})
 
-QTX_WRAP_CPP(MOC_SRCS
+QT_WRAP_CPP(${LibTulipGUIName}
   ../include/tulip/AboutTulipPage.h
   ../include/tulip/CaptionGraphicsItem.h
   ../include/tulip/CaptionGraphicsSubItems.h
@@ -213,13 +181,60 @@ QTX_WRAP_CPP(MOC_SRCS
   ../include/tulip/ViewGraphPropertiesSelectionWidget.h
 )
 
-QTX_ADD_RESOURCES(RCC_SRCS ../resources/TulipGUIResource.qrc)
+QT_ADD_UI(${LibTulipGUIName} SOURCES
+  ../designer/AboutTulipPage.ui
+  ../designer/ColorScaleConfigDialog.ui
+  ../designer/CoordEditor.ui
+  ../designer/CopyPropertyDialog.ui
+  ../designer/CSVGraphMappingConfigurationWidget.ui
+  ../designer/CSVImportConfigurationWidget.ui
+  ../designer/CSVImportWizard.ui
+  ../designer/CSVParserConfigurationWidget.ui
+  ../designer/CSVPropertyDialog.ui
+  ../designer/DoubleStringsListSelectionWidget.ui
+  ../designer/ElementInformationWidget.ui
+  ../designer/GridOptionsWidget.ui
+  ../designer/ManageGraphEltTooltipDialog.ui
+  ../designer/ShapeDialog.ui
+  ../designer/PropertyCreationDialog.ui
+  ../designer/QuickAccessBar.ui
+  ../designer/SceneConfigWidget.ui
+  ../designer/SceneLayersConfigWidget.ui
+  ../designer/SimplePluginProgressWidget.ui
+  ../designer/SimpleStringsListSelectionWidget.ui
+  ../designer/SnapshotDialog.ui
+  ../designer/StringsListSelectionDialog.ui
+  ../designer/TextureFileDialog.ui
+  ../designer/TulipFontDialog.ui
+  ../designer/TulipFontIconDialog.ui
+  ../designer/VectorEditor.ui
+  ../designer/Workspace.ui
+  ../designer/WorkspacePanel.ui
+  ../designer/InteractorConfigWidget.ui
+  ../designer/ViewGraphPropertiesSelectionWidget.ui
+)
 
+target_include_directories(${LibTulipGUIName}
+  PUBLIC
+    $<BUILD_INTERFACE:${TulipGUIInclude}>
+    $<BUILD_INTERFACE:${TulipGUIBuildInclude}>
+  PRIVATE
+    "${OGDFInclude}"
+    "${OGDFBuildInclude}"
+    ${Python_INCLUDE_DIRS}
+)
 
-ADD_LIBRARY(${LibTulipGUIName} SHARED ${SRCS} ${MOC_SRCS} ${RCC_SRCS} ${UI_HEADERS})
-TARGET_INCLUDE_DIRECTORIES(${LibTulipGUIName} PUBLIC ${TulipGUIBuildInclude} ${TulipCoreBuildInclude} ${TulipCoreInclude} ${TulipOGLInclude} ${TulipGUIInclude} ${CMAKE_CURRENT_BINARY_DIR} ${ZLIB_INCLUDE_DIR} ${GLEW_INCLUDE_DIRS} ${OGDFInclude} ${OGDFBuildInclude}
-                                                INTERFACE libzip::zip)
-TARGET_LINK_LIBRARIES(${LibTulipGUIName} ${QT_LIBRARIES} ${LibTulipCoreName} ${LibTulipOGLName} libzip::zip)
+target_link_libraries(${LibTulipGUIName}
+  PUBLIC
+    ${LibTulipOGLName}
+    Qt6::Widgets
+    Qt6::Network
+    Qt6::OpenGL
+    Qt6::OpenGLWidgets
+  PRIVATE
+    libzip::zip
+    SIP::SIP
+)
 
 INSTALL(TARGETS ${LibTulipGUIName}
   RUNTIME DESTINATION ${TulipBinInstallDir} COMPONENT tulip_gui

@@ -20,11 +20,11 @@
 #ifndef Tulip_GLMAINWIDGET_H
 #define Tulip_GLMAINWIDGET_H
 
-#include <QOpenGLWidget>
-
 #include <tulip/tulipconf.h>
 #include <tulip/GlScene.h>
 #include <tulip/Graph.h>
+
+#include <QOpenGLWidget>
 
 class QOpenGLFramebufferObject;
 

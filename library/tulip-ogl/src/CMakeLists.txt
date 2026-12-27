@@ -70,24 +70,29 @@ SET(tulip-ogl_LIB_SRCS
   TulipMaterialDesignIcons.cpp
 )
 
-INCLUDE_DIRECTORIES(${TulipCoreBuildInclude} ${TulipCoreInclude} ${TulipOGLInclude} ${PROJECT_SOURCE_DIR} ${FTGLInclude} ${FREETYPE_INCLUDE_DIRS} ${UTF8CppInclude})
-INCLUDE_DIRECTORIES(${OPENGL_INCLUDE_DIR} ${GLEW_INCLUDE_DIRS} ${Tess2Include})
-IF(TULIP_BUILD_GL_TEX_LOADER)
-  INCLUDE_DIRECTORIES(${JPEG_INCLUDE_DIRS} ${PNG_INCLUDE_DIRS})
-ENDIF(TULIP_BUILD_GL_TEX_LOADER)
-
 ADD_LIBRARY (${LibTulipOGLName} SHARED ${tulip-ogl_LIB_SRCS})
 
-IF(TULIP_BUILD_GL_TEX_LOADER)
-  SET(JPEG_AND_PNG_LIBRARIES ${JPEG_LIBRARIES} ${PNG_LIBRARIES})
-ENDIF(TULIP_BUILD_GL_TEX_LOADER)
+if(MINGW)
+  target_link_options(${LibTulipOGLName} PRIVATE "-Wl,--export-all-symbols")
+endif()
+target_include_directories(${LibTulipOGLName}
+  PUBLIC
+    $<BUILD_INTERFACE:${TulipOGLInclude}>
+  PRIVATE
+    "${Tess2Include}"
+    "${FTGLInclude}"
+)
 
-TARGET_LINK_LIBRARIES(${LibTulipOGLName} PUBLIC ${FTGLLibrary}
-                      ${LibTulipCoreName}
-                      ${FREETYPE_LIBRARIES}
-                      ${JPEG_AND_PNG_LIBRARIES}
-                      INTERFACE GLEW::GLEW OpenGL::GL
-                  )
+target_link_libraries(${LibTulipOGLName}
+  PUBLIC
+    ${LibTulipCoreName}
+    glad
+  INTERFACE OpenGL::GL
+  PRIVATE
+    ${FTGLLibrary}
+    Freetype::Freetype
+    utf8cpp::utf8cpp
+)
 
 INSTALL(TARGETS ${LibTulipOGLName}
   RUNTIME DESTINATION ${TulipBinInstallDir} COMPONENT tulip_ogl

@@ -928,6 +928,13 @@ Face PlanarConMap::sameFace(node v, node n) {
 }
 
 //============================================================
+// Suppress GCC false-positive -Warray-bounds warning triggered by speculative
+// devirtualization when inlining Iterator<T>::iterator_t destruction
+#if defined(__GNUC__) && !defined(__clang__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Warray-bounds"
+#endif
+
 ostream &operator<<(ostream &os, PlanarConMap *sp) {
   os << "Faces : " << endl << endl;
 
@@ -971,6 +978,10 @@ ostream &operator<<(ostream &os, PlanarConMap *sp) {
   os << endl;
   return os;
 }
+
+#if defined(__GNUC__) && !defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
 
 tlp::PlanarConMap *tlp::computePlanarConMap(tlp::Graph *graph) {
   return (graph && ConnectedTest::isConnected(graph)) ? new PlanarConMap(graph) : nullptr;

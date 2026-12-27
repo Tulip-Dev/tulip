@@ -17,12 +17,9 @@
  *
  */
 
-#include <GL/glew.h>
+#include <glad/gl.h>
 
 #include <tulip/OpenGlConfigManager.h>
-#include <tulip/ParallelTools.h>
-#include <locale>
-#include <sstream>
 
 //====================================================
 
@@ -30,30 +27,28 @@ using namespace std;
 
 namespace tlp {
 
-bool OpenGlConfigManager::_glewIsInit = false;
+bool OpenGlConfigManager::_gladIsInit = false;
 bool OpenGlConfigManager::_antialiased = true;
-tlp_hash_map<std::string, bool> OpenGlConfigManager::_checkedExtensions;
 double OpenGlConfigManager::_openglVersion = 0.0;
 
 void OpenGlConfigManager::initExtensions() {
-  if (!_glewIsInit) {
-    glewExperimental = GL_TRUE;
-    GLenum err = glewInit();
-    if (err != GLEW_OK) {
-      tlp::error() << "Error when initialising GLEW : "
-                << reinterpret_cast<const char*>(glewGetErrorString(err))
-                << " (Code : " << err << ")" << std::endl;
+  if (!_gladIsInit) {
+    int version = gladLoaderLoadGL();
+    if (version == 0) {
+      tlp::error() << "Error: cannot initialize OpenGL via GLAD." << std::endl;
     }
     else {
-      _glewIsInit = true;
+      _gladIsInit = true;
       //get opengl version once and for all
-      auto glstring = reinterpret_cast<const char *>(glGetString(GL_VERSION));
-      if (glstring) {
-        std::istringstream iss(glstring);
-        iss.imbue(std::locale::classic());
-        iss >> _openglVersion;
-      }
+      _openglVersion = GLAD_VERSION_MAJOR(version) + GLAD_VERSION_MINOR(version) / 10.0;
     }
+  }
+}
+
+void OpenGlConfigManager::terminate() {
+  if (_gladIsInit) {
+    gladLoaderUnloadGL();
+    _gladIsInit = false;
   }
 }
 
@@ -67,25 +62,8 @@ string OpenGlConfigManager::getGlslVersionHeader() {
   return "#version 120\n";
 }
 
-bool OpenGlConfigManager::isExtensionSupported(const string &extensionName) {
-  if (!_glewIsInit)
-    return false;
-
-  bool supported = false;
-  TLP_LOCK_SECTION(OpenGlConfigManagerExtensionSupported) {
-    auto it = _checkedExtensions.find(extensionName);
-    if (it == _checkedExtensions.end()) {
-      supported = _checkedExtensions[extensionName] =
-          (glewIsSupported(extensionName.c_str()) == GL_TRUE);
-    } else
-      supported = it->second;
-  }
-  TLP_UNLOCK_SECTION(OpenGlConfigManagerExtensionSupported);
-  return supported;
-}
-
 bool OpenGlConfigManager::hasVertexBufferObject() {
-  return isExtensionSupported("GL_ARB_vertex_buffer_object");
+  return GLAD_GL_VERSION_1_5 || GLAD_GL_ARB_vertex_buffer_object;
 }
 
 void OpenGlConfigManager::activateAntiAliasing() {
@@ -100,10 +78,21 @@ void OpenGlConfigManager::deactivateAntiAliasing() {
 
 int OpenGlConfigManager::maxNumberOfSamples() {
   static int maxSamples = -1;
+  if (maxSamples >= 0) {
+    return maxSamples;
+  }
 
-  if (maxSamples < 0)
-    glGetIntegerv(GL_MAX_SAMPLES, &maxSamples);
+  if (!_gladIsInit) {
+    return 4;
+  }
 
-  return maxSamples / 4;
+  if (GLAD_GL_VERSION_3_0 || GLAD_GL_EXT_framebuffer_multisample || GLAD_GL_ARB_framebuffer_object) {
+    GLint val = 0;
+    glGetIntegerv(GL_MAX_SAMPLES, &val);
+    maxSamples = std::min(8, val / 4);
+  } else {
+    maxSamples = 0;
+  }
+  return maxSamples;
 }
 } // namespace tlp

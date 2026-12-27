@@ -17,11 +17,11 @@
  *
  */
 
-#include <GL/glew.h>
+#include <glad/gl.h>
 
 #include "FishEyeInteractor.h"
 #include "FishEyeConfigWidget.h"
-#include "../../utils/PluginNames.h"
+#include <PluginNames.h>
 
 #include <QMouseEvent>
 

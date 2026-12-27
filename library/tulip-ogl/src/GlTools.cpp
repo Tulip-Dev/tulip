@@ -28,7 +28,7 @@
 #endif
 #endif
 
-#include <GL/glew.h>
+#include <glad/gl.h>
 #ifdef __GNUC__
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wold-style-cast"

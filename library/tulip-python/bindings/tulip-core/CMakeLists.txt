@@ -1,160 +1,183 @@
-ADD_CORE_FILES(.)
+add_core_files(.)
 
-SET(TULIP_SIP_FILES
-    ${CMAKE_CURRENT_SOURCE_DIR}/AcyclicTest.sip
-    ${CMAKE_CURRENT_SOURCE_DIR}/AbstractProperty.sip.in
-    ${CMAKE_CURRENT_SOURCE_DIR}/Algorithm.sip
-    ${CMAKE_CURRENT_SOURCE_DIR}/BiconnectedTest.sip
-    ${CMAKE_CURRENT_SOURCE_DIR}/BooleanPropertySpecific.sip
-    ${CMAKE_CURRENT_SOURCE_DIR}/BoundingBox.sip
-    ${CMAKE_CURRENT_SOURCE_DIR}/ColorScale.sip
-    ${CMAKE_CURRENT_SOURCE_DIR}/Color.sip
-    ${CMAKE_CURRENT_SOURCE_DIR}/ConnectedTest.sip
-    ${CMAKE_CURRENT_SOURCE_DIR}/ConvexHull.sip
-    ${CMAKE_CURRENT_SOURCE_DIR}/DataSet.sip
-    ${CMAKE_CURRENT_SOURCE_DIR}/Delaunay.sip
-    ${CMAKE_CURRENT_SOURCE_DIR}/DoublePropertySpecific.sip
-    ${CMAKE_CURRENT_SOURCE_DIR}/DrawingTools.sip
-    ${CMAKE_CURRENT_SOURCE_DIR}/Edge.sip
-    ${CMAKE_CURRENT_SOURCE_DIR}/ExportModule.sip
-    ${CMAKE_CURRENT_SOURCE_DIR}/Graph.sip
-    ${CMAKE_CURRENT_SOURCE_DIR}/GraphEvent.sip
-    ${CMAKE_CURRENT_SOURCE_DIR}/GraphProperty.sip
-    ${CMAKE_CURRENT_SOURCE_DIR}/GraphMeasure.sip
-    ${CMAKE_CURRENT_SOURCE_DIR}/GraphTools.sip
-    ${CMAKE_CURRENT_SOURCE_DIR}/ImportModule.sip
-    ${CMAKE_CURRENT_SOURCE_DIR}/IntegerPropertySpecific.sip
-    ${CMAKE_CURRENT_SOURCE_DIR}/Iterator.sip
-    ${CMAKE_CURRENT_SOURCE_DIR}/LayoutPropertySpecific.sip
-    ${CMAKE_CURRENT_SOURCE_DIR}/MapIterator.sip
-    ${CMAKE_CURRENT_SOURCE_DIR}/Matrix.sip
-    ${CMAKE_CURRENT_SOURCE_DIR}/tulip.sip
-    ${CMAKE_CURRENT_SOURCE_DIR}/Node.sip
-    ${CMAKE_CURRENT_SOURCE_DIR}/NumericProperty.sip
-    ${CMAKE_CURRENT_SOURCE_DIR}/Observable.sip
-    ${CMAKE_CURRENT_SOURCE_DIR}/OuterPlanarTest.sip
-    ${CMAKE_CURRENT_SOURCE_DIR}/PlanarityTest.sip
-    ${CMAKE_CURRENT_SOURCE_DIR}/PluginContext.sip
-    ${CMAKE_CURRENT_SOURCE_DIR}/PluginLoader.sip
-    ${CMAKE_CURRENT_SOURCE_DIR}/PluginProgress.sip
-    ${CMAKE_CURRENT_SOURCE_DIR}/Plugin.sip
-    ${CMAKE_CURRENT_SOURCE_DIR}/PropertyAlgorithm.sip
-    ${CMAKE_CURRENT_SOURCE_DIR}/PropertyEvent.sip
-    ${CMAKE_CURRENT_SOURCE_DIR}/PropertyInterface.sip
-    ${CMAKE_CURRENT_SOURCE_DIR}/PropertyProxy.sip
-    ${CMAKE_CURRENT_SOURCE_DIR}/SimpleTest.sip
-    ${CMAKE_CURRENT_SOURCE_DIR}/SizePropertySpecific.sip
-    ${CMAKE_CURRENT_SOURCE_DIR}/Size.sip
-    ${CMAKE_CURRENT_SOURCE_DIR}/StringCollection.sip
-    ${CMAKE_CURRENT_SOURCE_DIR}/TlpTools.sip
-    ${CMAKE_CURRENT_SOURCE_DIR}/TreeTest.sip
-    ${CMAKE_CURRENT_SOURCE_DIR}/TriconnectedTest.sip
-    ${CMAKE_CURRENT_SOURCE_DIR}/TulipViewSettings.sip
-    ${CMAKE_CURRENT_SOURCE_DIR}/Vector.sip
-    ${CMAKE_CURRENT_SOURCE_DIR}/WithDependency.sip
-    ${CMAKE_CURRENT_SOURCE_DIR}/WithParameter.sip
-    ${CMAKE_CURRENT_SOURCE_DIR}/../stl/stl.sip
-    ${CMAKE_CURRENT_SOURCE_DIR}/../stl/std_vector.sip
-    ${CMAKE_CURRENT_SOURCE_DIR}/../stl/std_string.sip
-    ${CMAKE_CURRENT_SOURCE_DIR}/../stl/std_set.sip
-    ${CMAKE_CURRENT_SOURCE_DIR}/../stl/std_pair.sip
-    ${CMAKE_CURRENT_SOURCE_DIR}/../stl/std_ostream.sip
-    ${CMAKE_CURRENT_SOURCE_DIR}/../stl/std_map.sip
-    ${CMAKE_CURRENT_SOURCE_DIR}/../stl/std_list.sip
-
-    CACHE INTERNAL ""
+set(TULIP_SIP_FILES
+  "${CMAKE_CURRENT_SOURCE_DIR}/AcyclicTest.sip"
+  "${CMAKE_CURRENT_SOURCE_DIR}/AbstractProperty.sip.in"
+  "${CMAKE_CURRENT_SOURCE_DIR}/Algorithm.sip"
+  "${CMAKE_CURRENT_SOURCE_DIR}/BiconnectedTest.sip"
+  "${CMAKE_CURRENT_SOURCE_DIR}/BooleanPropertySpecific.sip"
+  "${CMAKE_CURRENT_SOURCE_DIR}/BoundingBox.sip"
+  "${CMAKE_CURRENT_SOURCE_DIR}/ColorScale.sip"
+  "${CMAKE_CURRENT_SOURCE_DIR}/Color.sip"
+  "${CMAKE_CURRENT_SOURCE_DIR}/ConnectedTest.sip"
+  "${CMAKE_CURRENT_SOURCE_DIR}/ConvexHull.sip"
+  "${CMAKE_CURRENT_SOURCE_DIR}/DataSet.sip"
+  "${CMAKE_CURRENT_SOURCE_DIR}/Delaunay.sip"
+  "${CMAKE_CURRENT_SOURCE_DIR}/DoublePropertySpecific.sip"
+  "${CMAKE_CURRENT_SOURCE_DIR}/DrawingTools.sip"
+  "${CMAKE_CURRENT_SOURCE_DIR}/Edge.sip"
+  "${CMAKE_CURRENT_SOURCE_DIR}/ExportModule.sip"
+  "${CMAKE_CURRENT_SOURCE_DIR}/Graph.sip"
+  "${CMAKE_CURRENT_SOURCE_DIR}/GraphEvent.sip"
+  "${CMAKE_CURRENT_SOURCE_DIR}/GraphProperty.sip"
+  "${CMAKE_CURRENT_SOURCE_DIR}/GraphMeasure.sip"
+  "${CMAKE_CURRENT_SOURCE_DIR}/GraphTools.sip"
+  "${CMAKE_CURRENT_SOURCE_DIR}/ImportModule.sip"
+  "${CMAKE_CURRENT_SOURCE_DIR}/IntegerPropertySpecific.sip"
+  "${CMAKE_CURRENT_SOURCE_DIR}/Iterator.sip"
+  "${CMAKE_CURRENT_SOURCE_DIR}/LayoutPropertySpecific.sip"
+  "${CMAKE_CURRENT_SOURCE_DIR}/MapIterator.sip"
+  "${CMAKE_CURRENT_SOURCE_DIR}/Matrix.sip"
+  "${CMAKE_CURRENT_SOURCE_DIR}/tulip.sip"
+  "${CMAKE_CURRENT_SOURCE_DIR}/Node.sip"
+  "${CMAKE_CURRENT_SOURCE_DIR}/NumericProperty.sip"
+  "${CMAKE_CURRENT_SOURCE_DIR}/Observable.sip"
+  "${CMAKE_CURRENT_SOURCE_DIR}/OuterPlanarTest.sip"
+  "${CMAKE_CURRENT_SOURCE_DIR}/PlanarityTest.sip"
+  "${CMAKE_CURRENT_SOURCE_DIR}/PluginContext.sip"
+  "${CMAKE_CURRENT_SOURCE_DIR}/PluginLoader.sip"
+  "${CMAKE_CURRENT_SOURCE_DIR}/PluginProgress.sip"
+  "${CMAKE_CURRENT_SOURCE_DIR}/Plugin.sip"
+  "${CMAKE_CURRENT_SOURCE_DIR}/PropertyAlgorithm.sip"
+  "${CMAKE_CURRENT_SOURCE_DIR}/PropertyEvent.sip"
+  "${CMAKE_CURRENT_SOURCE_DIR}/PropertyInterface.sip"
+  "${CMAKE_CURRENT_SOURCE_DIR}/PropertyProxy.sip"
+  "${CMAKE_CURRENT_SOURCE_DIR}/SimpleTest.sip"
+  "${CMAKE_CURRENT_SOURCE_DIR}/SizePropertySpecific.sip"
+  "${CMAKE_CURRENT_SOURCE_DIR}/Size.sip"
+  "${CMAKE_CURRENT_SOURCE_DIR}/StringCollection.sip"
+  "${CMAKE_CURRENT_SOURCE_DIR}/TlpTools.sip"
+  "${CMAKE_CURRENT_SOURCE_DIR}/TreeTest.sip"
+  "${CMAKE_CURRENT_SOURCE_DIR}/TriconnectedTest.sip"
+  "${CMAKE_CURRENT_SOURCE_DIR}/TulipViewSettings.sip"
+  "${CMAKE_CURRENT_SOURCE_DIR}/Vector.sip"
+  "${CMAKE_CURRENT_SOURCE_DIR}/WithDependency.sip"
+  "${CMAKE_CURRENT_SOURCE_DIR}/WithParameter.sip"
+  "${CMAKE_CURRENT_SOURCE_DIR}/../stl/stl.sip"
+  "${CMAKE_CURRENT_SOURCE_DIR}/../stl/std_vector.sip"
+  "${CMAKE_CURRENT_SOURCE_DIR}/../stl/std_string.sip"
+  "${CMAKE_CURRENT_SOURCE_DIR}/../stl/std_set.sip"
+  "${CMAKE_CURRENT_SOURCE_DIR}/../stl/std_pair.sip"
+  "${CMAKE_CURRENT_SOURCE_DIR}/../stl/std_ostream.sip"
+  "${CMAKE_CURRENT_SOURCE_DIR}/../stl/std_map.sip"
+  "${CMAKE_CURRENT_SOURCE_DIR}/../stl/std_list.sip"
+  CACHE INTERNAL ""
 )
 
-SET(TULIP_PYTHON_BINDINGS_SRC
-    ${CMAKE_CURRENT_BINARY_DIR}/build/_tulip/sip_tulippart0.cpp
-    ${CMAKE_CURRENT_BINARY_DIR}/build/_tulip/sip_tulippart1.cpp
-    ${CMAKE_CURRENT_BINARY_DIR}/build/_tulip/sip_tulippart2.cpp
-    ${CMAKE_CURRENT_BINARY_DIR}/build/_tulip/sip_tulippart3.cpp
-    ${CMAKE_CURRENT_BINARY_DIR}/build/_tulip/sip_tulippart4.cpp
-    ${CMAKE_CURRENT_BINARY_DIR}/build/_tulip/sip_tulippart5.cpp
-    ${CMAKE_CURRENT_BINARY_DIR}/build/_tulip/sip_tulippart6.cpp
-    ${CMAKE_CURRENT_BINARY_DIR}/build/_tulip/sip_tulippart7.cpp
-    ${CMAKE_CURRENT_BINARY_DIR}/build/_tulip/sip_tulippart8.cpp
-    ${CMAKE_CURRENT_BINARY_DIR}/build/_tulip/sip_tulippart9.cpp
-    ${CMAKE_CURRENT_BINARY_DIR}/build/_tulip/sip_tulippart10.cpp
-    ${CMAKE_CURRENT_BINARY_DIR}/build/_tulip/sip_tulippart11.cpp
+set(_sip_parts 0 1 2 3 4 5 6 7 8 9 10 11)
+list(TRANSFORM _sip_parts PREPEND "${CMAKE_CURRENT_BINARY_DIR}/build/_tulip/sip_tulippart")
+list(TRANSFORM _sip_parts APPEND ".cpp")
+
+configure_file(
+  "${CMAKE_CURRENT_SOURCE_DIR}/pyproject.toml.in"
+  "${CMAKE_CURRENT_BINARY_DIR}/pyproject.toml"
+  @ONLY
 )
 
-configure_file(${CMAKE_CURRENT_SOURCE_DIR}/pyproject.toml.in ${CMAKE_CURRENT_BINARY_DIR}/pyproject.toml @ONLY)
+add_custom_command(
+  OUTPUT ${_sip_parts} "${CMAKE_CURRENT_BINARY_DIR}/build/tulip.api"
+  COMMAND "${CMAKE_COMMAND}" -DSOURCE_DIR=${CMAKE_CURRENT_SOURCE_DIR} -DBINARY_DIR=${CMAKE_CURRENT_BINARY_DIR} -P "${CMAKE_CURRENT_SOURCE_DIR}/generatePropertiesBindings.cmake"
+  COMMAND ${SIP_BUILD} --verbose --protected-is-public --concatenate 12 --api-dir "${CMAKE_CURRENT_BINARY_DIR}"
+  WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}"
+  DEPENDS
+    ${TULIP_SIP_FILES}
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../include/tulip/PythonCppTypesConverter.h"
+  COMMENT "Generating Python bindings and API file for libtulip"
+  VERBATIM
+)
 
-ADD_CUSTOM_COMMAND(OUTPUT ${TULIP_PYTHON_BINDINGS_SRC}
-    COMMAND ${CMAKE_COMMAND} -DSOURCE_DIR=${CMAKE_CURRENT_SOURCE_DIR} -DBINARY_DIR=${CMAKE_CURRENT_BINARY_DIR} -P ${CMAKE_CURRENT_SOURCE_DIR}/generatePropertiesBindings.cmake
-    COMMAND ${SIP_BUILD} --verbose --protected-is-public --concatenate 12 --api-dir=${CMAKE_CURRENT_BINARY_DIR}
-    COMMENT "Generating Python Bindings and API file for libtulip"
-    DEPENDS ${TULIP_SIP_FILES} ${CMAKE_CURRENT_SOURCE_DIR}/../../include/tulip/PythonCppTypesConverter.h VERBATIM)
+Python_add_library(${LibTulipCorePythonBindingsName} MODULE WITH_SOABI
+  ${_sip_parts}
+  "${CMAKE_CURRENT_SOURCE_DIR}/../../src/PythonCppTypesConverter.cpp"
+)
 
-TULIP_DISABLE_COMPILER_WARNINGS_PYTHON()
+if(TULIP_ACTIVATE_PYTHON_WHEEL_TARGET)
+  add_dependencies(wheel ${LibTulipCorePythonBindingsName})
+endif()
 
-SET(TULIP_PYTHON_BINDINGS_SRC
-     ${TULIP_PYTHON_BINDINGS_SRC}
-     ${CMAKE_CURRENT_SOURCE_DIR}/../../src/PythonCppTypesConverter.cpp)
+target_compile_definitions(${LibTulipCorePythonBindingsName} PRIVATE
+  $<$<BOOL:${WIN32}>:DLL_TULIP_PYTHON>
+  "protected=public"
+  "SIP_PROTECTED_IS_PUBLIC"
+  "DYNAMIC_ANNOTATIONS_ENABLED=1"
+)
 
-Python_add_library(${LibTulipCorePythonBindingsName} MODULE WITH_SOABI ${TULIP_PYTHON_BINDINGS_SRC})
-IF(TULIP_ACTIVATE_PYTHON_WHEEL_TARGET)
-  ADD_DEPENDENCIES(wheel ${LibTulipCorePythonBindingsName})
-ENDIF(TULIP_ACTIVATE_PYTHON_WHEEL_TARGET)
+target_compile_options(${LibTulipCorePythonBindingsName} PRIVATE -w)
 
-IF(WIN32)
-  TARGET_COMPILE_DEFINITIONS(${LibTulipCorePythonBindingsName} PUBLIC "DLL_TULIP_PYTHON")
-ENDIF(WIN32)
-TARGET_COMPILE_DEFINITIONS(${LibTulipCorePythonBindingsName} PUBLIC "protected=public")
-TARGET_COMPILE_DEFINITIONS(${LibTulipCorePythonBindingsName} PUBLIC "SIP_PROTECTED_IS_PUBLIC")
-TARGET_COMPILE_DEFINITIONS(${LibTulipCorePythonBindingsName} PUBLIC "DYNAMIC_ANNOTATIONS_ENABLED=1")
-TARGET_INCLUDE_DIRECTORIES(${LibTulipCorePythonBindingsName}
-    PUBLIC ${CMAKE_CURRENT_BINARY_DIR}/build/ ${Python_INCLUDE_DIRS}
-    PUBLIC ${TulipCoreBuildInclude} ${TulipCoreInclude} ${TulipPythonInclude})
-SET_TARGET_PROPERTIES(${LibTulipCorePythonBindingsName} PROPERTIES LIBRARY_OUTPUT_DIRECTORY ${TULIP_PYTHON_NATIVE_FOLDER})
-SET_TARGET_PROPERTIES(${LibTulipCorePythonBindingsName} PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${TULIP_PYTHON_NATIVE_FOLDER})
-SET_TARGET_PROPERTIES(${LibTulipCorePythonBindingsName} PROPERTIES RUNTIME_OUTPUT_DIRECTORY_RELEASE ${TULIP_PYTHON_NATIVE_FOLDER})
-SET_TARGET_PROPERTIES(${LibTulipCorePythonBindingsName} PROPERTIES RUNTIME_OUTPUT_DIRECTORY_MINSIZEREL ${TULIP_PYTHON_NATIVE_FOLDER})
-SET_TARGET_PROPERTIES(${LibTulipCorePythonBindingsName} PROPERTIES RUNTIME_OUTPUT_DIRECTORY_RELWITHDEBINFO ${TULIP_PYTHON_NATIVE_FOLDER})
-SET_TARGET_PROPERTIES(${LibTulipCorePythonBindingsName} PROPERTIES RUNTIME_OUTPUT_DIRECTORY_DEBUG ${TULIP_PYTHON_NATIVE_FOLDER})
+target_include_directories(${LibTulipCorePythonBindingsName} PRIVATE
+  "${CMAKE_CURRENT_BINARY_DIR}/build"
+  ${TulipCoreBuildInclude}
+  ${TulipCoreInclude}
+  ${TulipPythonInclude}
+)
 
-configure_file(${CMAKE_CURRENT_SOURCE_DIR}/__init__.py.in ${TULIP_PYTHON_FOLDER}/__init__.py @ONLY)
+target_link_libraries(${LibTulipCorePythonBindingsName} PRIVATE
+  ${LibTulipCoreName}
+  SIP::SIP
+)
 
-IF(TULIP_ACTIVATE_PYTHON_WHEEL_TARGET)
-  CONFIGURE_FILE(packaging/pyproject.toml.in ${TULIP_PYTHON_FOLDER}/../pyproject.toml)
-  FILE(COPY packaging/setup.py DESTINATION ${TULIP_PYTHON_FOLDER}/../)
-  FILE(COPY packaging/README.rst DESTINATION ${TULIP_PYTHON_FOLDER}/../)
-ENDIF(TULIP_ACTIVATE_PYTHON_WHEEL_TARGET)
+set_target_properties(${LibTulipCorePythonBindingsName} PROPERTIES
+  PREFIX "_"
+  OUTPUT_NAME tulip
+  LIBRARY_OUTPUT_DIRECTORY "$<1:${TULIP_PYTHON_NATIVE_FOLDER}>"
+  RUNTIME_OUTPUT_DIRECTORY "$<1:${TULIP_PYTHON_NATIVE_FOLDER}>"
+)
 
-SET_TARGET_PROPERTIES(${LibTulipCorePythonBindingsName}
-                      PROPERTIES OUTPUT_NAME tulip PREFIX "_")
+configure_file(
+  "${CMAKE_CURRENT_SOURCE_DIR}/__init__.py.in"
+  "${TULIP_PYTHON_FOLDER}/__init__.py"
+  @ONLY
+)
 
-# On MacOS, add the paths of dependencies dylibs in install rpaths of the _tulip.so binary
-# That way, the tulip module can be imported in a classical Python shell without having to
-# modify the content of the DYLD_LIBRARY_PATH environment variable
+if(TULIP_ACTIVATE_PYTHON_WHEEL_TARGET)
+  configure_file("${CMAKE_CURRENT_SOURCE_DIR}/packaging/pyproject.toml.in" "${TULIP_PYTHON_FOLDER}/../pyproject.toml" @ONLY)
+  configure_file("${CMAKE_CURRENT_SOURCE_DIR}/packaging/setup.py" "${TULIP_PYTHON_FOLDER}/../setup.py" COPYONLY)
+  configure_file("${CMAKE_CURRENT_SOURCE_DIR}/packaging/README.rst" "${TULIP_PYTHON_FOLDER}/../README.rst" COPYONLY)
+endif()
 
-FILE(RELATIVE_PATH TulipLibsInstallRelPath ${TulipPythonModulesInstallDir}/tulip/native ${CMAKE_INSTALL_PREFIX}/${TulipLibInstallDir})
+# Configure install RPATH so the tulip module can be imported without LD_LIBRARY_PATH / DYLD_LIBRARY_PATH
+file(RELATIVE_PATH TulipLibsInstallRelPath "${TulipPythonModulesInstallDir}/tulip/native" "${CMAKE_INSTALL_PREFIX}/${TulipLibInstallDir}")
 
-IF(APPLE AND NOT TULIP_ACTIVATE_PYTHON_WHEEL_TARGET)
-  GET_TARGET_PROPERTY(CURRENT_INSTALL_RPATHS ${LibTulipCorePythonBindingsName} INSTALL_RPATH)
-  SET_TARGET_PROPERTIES(${LibTulipCorePythonBindingsName} PROPERTIES INSTALL_RPATH "${CURRENT_INSTALL_RPATHS};@loader_path/${TulipLibsInstallRelPath};@loader_path/../../../../Frameworks")
-ELSEIF(LINUX AND NOT TULIP_ACTIVATE_PYTHON_WHEEL_TARGET)
-  GET_TARGET_PROPERTY(CURRENT_INSTALL_RPATHS ${LibTulipCorePythonBindingsName} INSTALL_RPATH)
-  SET_TARGET_PROPERTIES(${LibTulipCorePythonBindingsName} PROPERTIES INSTALL_RPATH "${CURRENT_INSTALL_RPATHS}:$ORIGIN/${TulipLibsInstallRelPath}")
-ENDIF(APPLE AND NOT TULIP_ACTIVATE_PYTHON_WHEEL_TARGET)
+if(APPLE AND NOT TULIP_ACTIVATE_PYTHON_WHEEL_TARGET)
+  set_property(TARGET ${LibTulipCorePythonBindingsName} APPEND PROPERTY
+    INSTALL_RPATH "@loader_path/${TulipLibsInstallRelPath}" "@loader_path/../../../../Frameworks"
+  )
+elseif(LINUX AND NOT TULIP_ACTIVATE_PYTHON_WHEEL_TARGET)
+  set_property(TARGET ${LibTulipCorePythonBindingsName} APPEND PROPERTY
+    INSTALL_RPATH "$ORIGIN/${TulipLibsInstallRelPath}"
+  )
+endif()
 
-TARGET_LINK_LIBRARIES(${LibTulipCorePythonBindingsName} PUBLIC ${LibTulipCoreName})
-# When building Python wheel for MacOS, don't link the C extension module with the Python library
-# and use dynamic lookup for retrieving its symbols.
-# That way, we can produce a C extension module that can be imported through the Python interpreter
-# provided by Apple with the System and the one provided by Python.org
-IF(APPLE AND TULIP_ACTIVATE_PYTHON_WHEEL_TARGET)
-  SET_TARGET_PROPERTIES(${LibTulipCorePythonBindingsName} PROPERTIES LINK_FLAGS "-undefined dynamic_lookup")
-ENDIF(APPLE AND TULIP_ACTIVATE_PYTHON_WHEEL_TARGET)
+# On macOS wheel builds, allow dynamic lookup of Python symbols across Python.org and system Python
+if(APPLE AND TULIP_ACTIVATE_PYTHON_WHEEL_TARGET)
+  target_link_options(${LibTulipCorePythonBindingsName} PRIVATE "LINKER:-undefined,dynamic_lookup")
+endif()
 
-TULIP_INSTALL_PYTHON_FILES(tulip ${TULIP_PYTHON_FOLDER}/__init__.py)
-TULIP_INSTALL_PYTHON_FILES(tulip/native ${LibTulipCorePythonBindingsName})
+tulip_install_python_files(tulip "${TULIP_PYTHON_FOLDER}/__init__.py")
+tulip_install_python_files(tulip/native ${LibTulipCorePythonBindingsName})
 
+if(NOT TULIP_BUILD_CORE_ONLY)
+  install(FILES "${CMAKE_CURRENT_BINARY_DIR}/build/tulip.api"
+    DESTINATION "${TulipShareInstallDir}/apiFiles"
+    COMPONENT tulip_python
+  )
 
-IF(NOT TULIP_BUILD_CORE_ONLY)
-  INSTALL(FILES ${CMAKE_CURRENT_BINARY_DIR}/build/tulip.api DESTINATION ${TulipShareInstallDir}/apiFiles COMPONENT tulip_python)
-ENDIF(NOT TULIP_BUILD_CORE_ONLY)
+  set(_python_api_file "${CMAKE_CURRENT_BINARY_DIR}/build/Python-${PYTHON_VERSION}.api")
+  add_custom_command(
+    OUTPUT "${_python_api_file}"
+    COMMAND "${Python_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/gen_python_api.py" "${_python_api_file}"
+    DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/gen_python_api.py"
+    COMMENT "Generating Python-${PYTHON_VERSION}.api for code completion"
+    VERBATIM
+  )
+  add_custom_target(generate_python_api ALL DEPENDS "${_python_api_file}")
 
-SET_DIRECTORY_PROPERTIES(PROPERTIES ADDITIONAL_CLEAN_FILES "build;tulip_module;BooleanProperty.sip;ColorProperty.sip;DoubleProperty.sip;IntegerProperty.sip;LayoutProperty.sip;SizeProperty.sip;StringProperty.sip")
+  install(FILES "${_python_api_file}"
+    DESTINATION "${TulipShareInstallDir}/apiFiles"
+    COMPONENT tulip_python
+  )
+endif()
+
+set_directory_properties(PROPERTIES ADDITIONAL_CLEAN_FILES
+  "build;tulip_module;BooleanProperty.sip;ColorProperty.sip;DoubleProperty.sip;IntegerProperty.sip;LayoutProperty.sip;SizeProperty.sip;StringProperty.sip"
+)

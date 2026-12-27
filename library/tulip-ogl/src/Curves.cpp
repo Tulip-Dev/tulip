@@ -18,7 +18,6 @@
  */
 #include <vector>
 #include <cstring>
-#include <GL/glew.h>
 #include <tulip/Vector.h>
 #include <tulip/Curves.h>
 #include <tulip/GlTextureManager.h>

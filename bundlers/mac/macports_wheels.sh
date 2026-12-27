@@ -11,7 +11,7 @@ export COLUMNS=80
 pushd /tmp
 
 # install python supported versions
-for version in 3.11.9 3.12.10 3.13.17 3.14.10 3.15.2
+for version in 3.11.9 3.12.10 3.13.17 3.14.11 3.15.3
 do
   # download installer
   curl -LO https://www.python.org/ftp/python/${version}/python-${version}-macos11.pkg

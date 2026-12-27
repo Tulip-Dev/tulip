@@ -21,8 +21,7 @@
 #ifndef Tulip_GLVERTEXARRAYMANAGER_H
 #define Tulip_GLVERTEXARRAYMANAGER_H
 
-#include <tulip/OpenGlIncludes.h>
-
+#include <glad/gl.h>
 #include <tulip/Coord.h>
 #include <tulip/Color.h>
 #include <tulip/Observable.h>

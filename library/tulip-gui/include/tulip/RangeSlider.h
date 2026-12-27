@@ -88,7 +88,8 @@ private:
   Q_PROPERTY(int lowerPosition READ lowerPosition WRITE setLowerPosition)
   Q_PROPERTY(int upperPosition READ upperPosition WRITE setUpperPosition)
 
-  void initStyleOption(QStyleOptionSlider *option, RangeHandle handle = UpperHandle) const;
+  void initStyleOption(QStyleOptionSlider *option) const override;
+  void initStyleOption(QStyleOptionSlider *option, RangeHandle handle) const;
   int pick(const QPoint &pt) const {
     return orientation() == Qt::Horizontal ? pt.x() : pt.y();
   }

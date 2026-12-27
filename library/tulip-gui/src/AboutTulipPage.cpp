@@ -24,6 +24,7 @@
 #if defined(__clang__)
 #pragma clang diagnostic pop
 #endif
+
 #include <ogdf/basic/internal/config.h>
 #include <tulip/AboutTulipPage.h>
 #include <tulip/TlpQtTools.h>
@@ -63,7 +64,7 @@ AboutTulipPage::AboutTulipPage(QWidget *parent)
       "  <li> <b> Qt </b> " +
       tlpStringToQString(qVersion()) +
       ": <a href=\"https://www.qt.io\" style=\"color:" HTML_LINK_COLOR ";\">www.qt.io</a></li>"
-      "  <li> <b> OpenGL </b> " + QString::number(OpenGlConfigManager::getOpenGLVersion()) +
+      "  <li> <b> OpenGL </b> " + QString::number(OpenGlConfigManager::getOpenGLVersion()) + " (" + QGuiApplication::platformName() + ")"+
       ": <a href=\"https://www.opengl.org\" style=\"color:" HTML_LINK_COLOR
       ";\">www.opengl.org</a> </li>"
       "<li><b>OGDF</b> v" +

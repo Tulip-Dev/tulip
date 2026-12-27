@@ -20,8 +20,7 @@
 #ifndef THRESHOLDINTERACTOR_H_
 #define THRESHOLDINTERACTOR_H_
 
-#include <tulip/OpenGlIncludes.h>
-
+#include <glad/gl.h>
 #include "EditColorScaleInteractor.h"
 
 #include <tulip/GlComposite.h>

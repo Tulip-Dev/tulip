@@ -1,73 +1,92 @@
-SET(TULIP_GUI_SIP_FILES
-    Interactor.sip
-    Module.sip
-    View.sip
-    GlMainView.sip
-    NodeLinkDiagramComponent.sip
-    TulipGui.sip
-    ColorScalesManager.sip
-    CACHE INTERNAL ""
+set(TULIP_GUI_SIP_FILES
+  "${CMAKE_CURRENT_SOURCE_DIR}/Interactor.sip"
+  "${CMAKE_CURRENT_SOURCE_DIR}/Module.sip"
+  "${CMAKE_CURRENT_SOURCE_DIR}/View.sip"
+  "${CMAKE_CURRENT_SOURCE_DIR}/GlMainView.sip"
+  "${CMAKE_CURRENT_SOURCE_DIR}/NodeLinkDiagramComponent.sip"
+  "${CMAKE_CURRENT_SOURCE_DIR}/TulipGui.sip"
+  "${CMAKE_CURRENT_SOURCE_DIR}/ColorScalesManager.sip"
+  CACHE INTERNAL ""
 )
 
-SET(TULIPGUI_BINDINGS_DIR ${CMAKE_CURRENT_BINARY_DIR}/build/_tulipgui)
-SET(TULIP_GUI_PYTHON_BINDINGS_SRC
-    ${TULIPGUI_BINDINGS_DIR}/sip_tulipguipart0.cpp
-    ${TULIPGUI_BINDINGS_DIR}/sip_tulipguipart1.cpp
-    ${TULIPGUI_BINDINGS_DIR}/sip_tulipguipart2.cpp
-    ${TULIPGUI_BINDINGS_DIR}/sip_tulipguipart3.cpp
+set(TULIPGUI_BINDINGS_DIR "${CMAKE_CURRENT_BINARY_DIR}/build/_tulipgui")
+set(_sip_gui_parts 0 1 2 3)
+list(TRANSFORM _sip_gui_parts PREPEND "${TULIPGUI_BINDINGS_DIR}/sip_tulipguipart")
+list(TRANSFORM _sip_gui_parts APPEND ".cpp")
+
+configure_file(
+  "${CMAKE_CURRENT_SOURCE_DIR}/pyproject.toml.in"
+  "${CMAKE_CURRENT_BINARY_DIR}/pyproject.toml"
+  @ONLY
 )
 
-configure_file(${CMAKE_CURRENT_SOURCE_DIR}/pyproject.toml.in ${CMAKE_CURRENT_BINARY_DIR}/pyproject.toml @ONLY)
-
-ADD_CUSTOM_COMMAND(OUTPUT ${TULIP_GUI_PYTHON_BINDINGS_SRC}
-COMMAND ${SIP_BUILD} --verbose --protected-is-public --concatenate 4 --api-dir=${CMAKE_CURRENT_BINARY_DIR}
-  COMMENT "Generating Python Bindings and API file for libtulip-gui"
-  DEPENDS ${TULIP_GUI_SIP_FILES} ${TULIP_SIP_FILES} VERBATIM)
-
-TULIP_DISABLE_COMPILER_WARNINGS_PYTHON()
-
-Python_add_library(${LibTulipGUIPythonBindingsName} MODULE WITH_SOABI ${TULIP_GUI_PYTHON_BINDINGS_SRC})
-QTX_SET_INCLUDES_AND_DEFINITIONS()
-
-TARGET_COMPILE_DEFINITIONS(${LibTulipGUIPythonBindingsName} PUBLIC "protected=public")
-TARGET_COMPILE_DEFINITIONS(${LibTulipGUIPythonBindingsName} PUBLIC "SIP_PROTECTED_IS_PUBLIC")
-TARGET_COMPILE_DEFINITIONS(${LibTulipGUIPythonBindingsName} PUBLIC "DYNAMIC_ANNOTATIONS_ENABLED=1")
-TARGET_INCLUDE_DIRECTORIES(${LibTulipGUIPythonBindingsName}
-    PUBLIC ${CMAKE_CURRENT_BINARY_DIR}/build/ ${Python_INCLUDE_DIRS} ${TulipGUIInclude}
-    PUBLIC ${TulipCoreBuildInclude} ${TulipCoreInclude} ${TulipPythonInclude}
+add_custom_command(
+  OUTPUT ${_sip_gui_parts} "${CMAKE_CURRENT_BINARY_DIR}/build/tulipgui.api"
+  COMMAND ${SIP_BUILD} --verbose --protected-is-public --concatenate 4 --api-dir "${CMAKE_CURRENT_BINARY_DIR}"
+  WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}"
+  DEPENDS ${TULIP_GUI_SIP_FILES} ${TULIP_SIP_FILES}
+  COMMENT "Generating Python bindings and API file for libtulip-gui"
+  VERBATIM
 )
-ADD_DEPENDENCIES(${LibTulipGUIPythonBindingsName} ${LibTulipCorePythonBindingsName})
 
-SET_TARGET_PROPERTIES(${LibTulipGUIPythonBindingsName} PROPERTIES LIBRARY_OUTPUT_DIRECTORY ${TULIPGUI_PYTHON_NATIVE_FOLDER})
-SET_TARGET_PROPERTIES(${LibTulipGUIPythonBindingsName} PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${TULIPGUI_PYTHON_NATIVE_FOLDER})
-SET_TARGET_PROPERTIES(${LibTulipGUIPythonBindingsName} PROPERTIES RUNTIME_OUTPUT_DIRECTORY_RELEASE ${TULIPGUI_PYTHON_NATIVE_FOLDER})
-SET_TARGET_PROPERTIES(${LibTulipGUIPythonBindingsName} PROPERTIES RUNTIME_OUTPUT_DIRECTORY_MINSIZEREL ${TULIPGUI_PYTHON_NATIVE_FOLDER})
-SET_TARGET_PROPERTIES(${LibTulipGUIPythonBindingsName} PROPERTIES RUNTIME_OUTPUT_DIRECTORY_RELWITHDEBINFO ${TULIPGUI_PYTHON_NATIVE_FOLDER})
-SET_TARGET_PROPERTIES(${LibTulipGUIPythonBindingsName} PROPERTIES RUNTIME_OUTPUT_DIRECTORY_DEBUG ${TULIPGUI_PYTHON_NATIVE_FOLDER})
+Python_add_library(${LibTulipGUIPythonBindingsName} MODULE WITH_SOABI ${_sip_gui_parts})
 
-configure_file(${CMAKE_CURRENT_SOURCE_DIR}/__init__.py.in ${TULIPGUI_PYTHON_FOLDER}/__init__.py @ONLY)
+target_compile_definitions(${LibTulipGUIPythonBindingsName} PRIVATE
+  "protected=public"
+  "SIP_PROTECTED_IS_PUBLIC"
+  "DYNAMIC_ANNOTATIONS_ENABLED=1"
+)
 
-SET_TARGET_PROPERTIES(${LibTulipGUIPythonBindingsName}
-                      PROPERTIES OUTPUT_NAME tulipgui PREFIX "_")
+target_compile_options(${LibTulipGUIPythonBindingsName} PRIVATE -w)
 
-FILE(RELATIVE_PATH TulipLibsInstallRelPath ${TulipPythonModulesInstallDir}/tulipgui/native ${CMAKE_INSTALL_PREFIX}/${TulipLibInstallDir})
+target_include_directories(${LibTulipGUIPythonBindingsName} PRIVATE
+  "${CMAKE_CURRENT_BINARY_DIR}/build"
+  ${TulipGUIInclude}
+  ${TulipCoreBuildInclude}
+  ${TulipCoreInclude}
+  ${TulipPythonInclude}
+)
 
-# # On MacOS, add the paths of dependencies dylibs in install rpaths of the _tulipgui.so binary
-# # That way, the tulipgui module can be imported in a classical Python shell without having to
-# # modify the content of the DYLD_LIBRARY_PATH environment variable
-IF(APPLE)
-  GET_TARGET_PROPERTY(CURRENT_INSTALL_RPATHS ${LibTulipGUIPythonBindingsName} INSTALL_RPATH)
-  SET_TARGET_PROPERTIES(${LibTulipGUIPythonBindingsName} PROPERTIES INSTALL_RPATH "${CURRENT_INSTALL_RPATHS};@loader_path/${TulipLibsInstallRelPath}/;@loader_path/../../../../Frameworks")
-ELSEIF(LINUX)
-  GET_TARGET_PROPERTY(CURRENT_INSTALL_RPATHS ${LibTulipGUIPythonBindingsName} INSTALL_RPATH)
-  SET_TARGET_PROPERTIES(${LibTulipGUIPythonBindingsName} PROPERTIES INSTALL_RPATH "${CURRENT_INSTALL_RPATHS}:$ORIGIN/${TulipLibsInstallRelPath}")
-ENDIF(APPLE)
+add_dependencies(${LibTulipGUIPythonBindingsName} ${LibTulipCorePythonBindingsName})
 
-TARGET_LINK_LIBRARIES(${LibTulipGUIPythonBindingsName} PUBLIC ${LibTulipCoreName} ${LibTulipGUIName})
+target_link_libraries(${LibTulipGUIPythonBindingsName} PRIVATE
+  ${LibTulipCoreName}
+  ${LibTulipGUIName}
+  SIP::SIP
+)
 
-TULIP_INSTALL_PYTHON_FILES(tulipgui ${TULIPGUI_PYTHON_FOLDER}/__init__.py)
-TULIP_INSTALL_PYTHON_FILES(tulipgui/native ${LibTulipGUIPythonBindingsName})
+set_target_properties(${LibTulipGUIPythonBindingsName} PROPERTIES
+  PREFIX "_"
+  OUTPUT_NAME tulipgui
+  LIBRARY_OUTPUT_DIRECTORY "$<1:${TULIPGUI_PYTHON_NATIVE_FOLDER}>"
+  RUNTIME_OUTPUT_DIRECTORY "$<1:${TULIPGUI_PYTHON_NATIVE_FOLDER}>"
+)
 
-INSTALL(FILES ${CMAKE_CURRENT_BINARY_DIR}/build/tulipgui.api DESTINATION ${TulipShareInstallDir}/apiFiles COMPONENT tulip_python)
+configure_file(
+  "${CMAKE_CURRENT_SOURCE_DIR}/__init__.py.in"
+  "${TULIPGUI_PYTHON_FOLDER}/__init__.py"
+  @ONLY
+)
 
-SET_DIRECTORY_PROPERTIES(PROPERTIES ADDITIONAL_CLEAN_FILES "build;tulipgui_module")
+# Configure install RPATH so the tulipgui module can be imported without LD_LIBRARY_PATH / DYLD_LIBRARY_PATH
+file(RELATIVE_PATH TulipLibsInstallRelPath "${TulipPythonModulesInstallDir}/tulipgui/native" "${CMAKE_INSTALL_PREFIX}/${TulipLibInstallDir}")
+
+if(APPLE)
+  set_property(TARGET ${LibTulipGUIPythonBindingsName} APPEND PROPERTY
+    INSTALL_RPATH "@loader_path/${TulipLibsInstallRelPath}" "@loader_path/../../../../Frameworks"
+  )
+elseif(LINUX)
+  set_property(TARGET ${LibTulipGUIPythonBindingsName} APPEND PROPERTY
+    INSTALL_RPATH "$ORIGIN/${TulipLibsInstallRelPath}"
+  )
+endif()
+
+tulip_install_python_files(tulipgui "${TULIPGUI_PYTHON_FOLDER}/__init__.py")
+tulip_install_python_files(tulipgui/native ${LibTulipGUIPythonBindingsName})
+
+install(FILES "${CMAKE_CURRENT_BINARY_DIR}/build/tulipgui.api"
+  DESTINATION "${TulipShareInstallDir}/apiFiles"
+  COMPONENT tulip_python
+)
+
+set_directory_properties(PROPERTIES ADDITIONAL_CLEAN_FILES "build;tulipgui_module")

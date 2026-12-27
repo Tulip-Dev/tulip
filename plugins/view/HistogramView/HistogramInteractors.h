@@ -21,7 +21,7 @@
 #define HISTOGRAMINTERACTORS_H_
 
 #include <tulip/InteractorViewExplorer.h>
-#include "../../utils/PluginNames.h"
+#include <PluginNames.h>
 
 namespace tlp {
 

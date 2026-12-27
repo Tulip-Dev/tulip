@@ -17,11 +17,12 @@
  *
  */
 
+#include <tulip/GlMainWidget.h>
+#include <tulip/QtGlSceneZoomAndPanAnimator.h>
+
 #include <QApplication>
 #include <QTimeLine>
 
-#include <tulip/QtGlSceneZoomAndPanAnimator.h>
-#include <tulip/GlMainWidget.h>
 
 namespace tlp {
 

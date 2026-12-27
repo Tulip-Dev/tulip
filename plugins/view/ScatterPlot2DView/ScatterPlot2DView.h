@@ -27,9 +27,7 @@
 #include <tulip/BoundingBox.h>
 #include <tulip/Coord.h>
 
-#include <tulip/OpenGlIncludes.h>
-
-#include "../../utils/PluginNames.h"
+#include <PluginNames.h>
 
 class QGraphicsProxyWidget;
 

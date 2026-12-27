@@ -23,7 +23,6 @@
 #include <cassert>
 #include <list>
 #include <set>
-#include <tuple>
 #include <vector>
 
 #include <tulip/tulipconf.h>
