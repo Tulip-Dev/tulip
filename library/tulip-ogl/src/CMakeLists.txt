@@ -78,9 +78,6 @@ endif()
 target_include_directories(${LibTulipOGLName}
   PUBLIC
     $<BUILD_INTERFACE:${TulipOGLInclude}>
-  PRIVATE
-    "${Tess2Include}"
-    "${FTGLInclude}"
 )
 
 target_link_libraries(${LibTulipOGLName}
@@ -90,6 +87,7 @@ target_link_libraries(${LibTulipOGLName}
   INTERFACE OpenGL::GL
   PRIVATE
     ${FTGLLibrary}
+    ${Tess2Library}
     Freetype::Freetype
     utf8cpp::utf8cpp
 )

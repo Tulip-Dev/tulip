@@ -1,7 +1,3 @@
-INCLUDE_DIRECTORIES(${CMAKE_CURRENT_SOURCE_DIR}/..)
-
-TULIP_DISABLE_COMPILER_WARNINGS()
-
 SET(ANTLR_SRCS
   ANTLRUtil.cpp
   ASTFactory.cpp
@@ -34,5 +30,7 @@ SET(ANTLR_SRCS
   TreeParser.cpp)
 
 ADD_LIBRARY(antlr STATIC ${ANTLR_SRCS})
+target_compile_options(antlr PRIVATE -w)
+target_include_directories(antlr PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/..")
 # allow the static library to be used to build shared libs
 SET_TARGET_PROPERTIES(antlr PROPERTIES POSITION_INDEPENDENT_CODE ON)

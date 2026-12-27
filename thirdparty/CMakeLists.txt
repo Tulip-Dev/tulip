@@ -1,5 +1,3 @@
-TULIP_DISABLE_COMPILER_WARNINGS()
-
 ADD_CORE_FILES(CMakeLists.txt
                utf8-cpp/source/utf8.h
                utf8-cpp/source/utf8/checked.h

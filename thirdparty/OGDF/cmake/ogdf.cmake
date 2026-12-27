@@ -100,6 +100,8 @@ file(GLOB_RECURSE ogdf_headers include/ogdf/*.h)
 
 file(STRINGS cmake/ogdf_files_for_tlp.txt ogdf_sources)
 add_library(OGDF "${ogdf_sources}")
+target_compile_options(OGDF PRIVATE -w)
+
 SET_TARGET_PROPERTIES(OGDF PROPERTIES POSITION_INDEPENDENT_CODE ON)
 set_property(TARGET OGDF PROPERTY VERSION ${PROJECT_VERSION})
 target_link_libraries(OGDF PUBLIC COIN)

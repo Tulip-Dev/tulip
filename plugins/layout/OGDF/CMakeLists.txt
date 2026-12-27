@@ -25,9 +25,10 @@ OGDFPlanarizationLayout.cpp
 OGDFNodeRespecter.cpp
 )
 
-TULIP_DISABLE_COMPILER_WARNINGS()
+
 
 ADD_LIBRARY(OGDFPlugins-${Tulip_VERSION} SHARED ${PLUGINS_SRCS})
+target_compile_options(OGDFPlugins-${Tulip_VERSION} PRIVATE -w)
 TARGET_INCLUDE_DIRECTORIES(OGDFPlugins-${Tulip_VERSION} PUBLIC ${OGDFInclude} ${CMAKE_CURRENT_SOURCE_DIR})
 TARGET_LINK_LIBRARIES(OGDFPlugins-${Tulip_VERSION} ${LibTulipCoreName} ${OGDFLibrary})
 
