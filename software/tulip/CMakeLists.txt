@@ -14,8 +14,6 @@ QT_WRAP_CPP(tulip
 TARGET_INCLUDE_DIRECTORIES(tulip PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include/)
 target_link_libraries(tulip PRIVATE
   crash_handling
-  ${LibTulipCoreName}
-  ${LibTulipOGLName}
   ${LibTulipGUIName}
   Qt6::Widgets
 )

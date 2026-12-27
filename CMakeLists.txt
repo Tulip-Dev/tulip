@@ -155,53 +155,66 @@ endif()
 
 ## ========================================================
 ## CORE ONLY
-## this used to have a minimal build of Tulip without
-## any of the opengl, qt or python components
+## Minimal build of Tulip without OpenGL, Qt, or documentation
 ## ========================================================
-SET(TULIP_BUILD_CORE_ONLY OFF CACHE BOOL "Do you want a minimal build of Tulip (no OpenGL rendering, no Qt gui, no documentation) ? [ON|OFF]")
+option(TULIP_BUILD_CORE_ONLY "Build minimal Tulip (no OpenGL rendering, no Qt GUI, no documentation)" OFF)
 
-IF(TULIP_BUILD_CORE_ONLY AND LINUX)
-# the macro ADD_CORE_FILES will be used
-# to collect the files needed to build a minimal Tulip
-# in the directory pointed by CMAKE_CURRENT_SOURCE_DIR
-  MACRO(ADD_CORE_FILES files)
-    SET(CURRENT_SOURCE_DIR ".")
-    IF(${CMAKE_CURRENT_SOURCE_DIR} STRGREATER ${PROJECT_SOURCE_DIR})
-      EXECUTE_PROCESS(COMMAND echo -n ${CMAKE_CURRENT_SOURCE_DIR}
-                      COMMAND sed "s,${PROJECT_SOURCE_DIR}/,,"
-                      OUTPUT_VARIABLE CURRENT_SOURCE_DIR)
-    ENDIF()
-    IF(${files} STREQUAL ".")
-      SET(ENV{CORE_FILES} "$ENV{CORE_FILES} \$(find ${CURRENT_SOURCE_DIR} -path \"*/.svn\" -prune -o -type f -print)")
-    ELSE()
-      FOREACH(core_file ${ARGV})
-        SET(ENV{CORE_FILES} "$ENV{CORE_FILES} ${CURRENT_SOURCE_DIR}/${core_file}")
-      ENDFOREACH()
-    ENDIF()
-  ENDMACRO()
-  ADD_CORE_FILES(CMakeLists.txt cmake/cmake_uninstall.cmake.in cmake/TULIPConfig.cmake)
-# the macro ADD_CORE_DIRECTORY_EXCEPT will be used
-# to exclude the files not needed to build a minimal Tulip
-# in the directory pointed by CMAKE_CURRENT_SOURCE_DIR
-  MACRO(ADD_CORE_DIRECTORY_EXCEPT files)
-    SET(CURRENT_SOURCE_DIR ".")
-    IF(${CMAKE_CURRENT_SOURCE_DIR} STRGREATER ${PROJECT_SOURCE_DIR})
-      EXECUTE_PROCESS(COMMAND echo -n ${CMAKE_CURRENT_SOURCE_DIR}
-                      COMMAND sed "s,${PROJECT_SOURCE_DIR}/,,"
-                      OUTPUT_VARIABLE CURRENT_SOURCE_DIR)
-    ENDIF()
-    SET(find_command "\$(find ${CURRENT_SOURCE_DIR} -path \"*/.svn\" -prune -o -type f")
-    FOREACH(exclude_file ${ARGV})
-      SET(find_command "${find_command} -a ! -name \"${exclude_file}\"")
-    ENDFOREACH()
-    SET(ENV{CORE_FILES} "$ENV{CORE_FILES} ${find_command} -print)")
-  ENDMACRO()
-ELSE()
-  MACRO(ADD_CORE_FILES files)
-  ENDMACRO()
-  MACRO(ADD_CORE_DIRECTORY_EXCEPT files)
-  ENDMACRO()
-ENDIF()
+define_property(GLOBAL PROPERTY TULIP_CORE_FILES
+  BRIEF_DOCS "List of files required for a minimal Tulip core build"
+  FULL_DOCS "Relative file paths collected across subdirectories for archiving minimal core sources"
+)
+
+if(TULIP_BUILD_CORE_ONLY)
+  function(add_core_files)
+    set(_collected)
+
+    foreach(_entry IN LISTS ARGN)
+      if("${_entry}" STREQUAL ".")
+        set(_target_path "${CMAKE_CURRENT_SOURCE_DIR}")
+      else()
+        set(_target_path "${CMAKE_CURRENT_SOURCE_DIR}/${_entry}")
+      endif()
+
+      if(IS_DIRECTORY "${_target_path}")
+        file(GLOB_RECURSE _matched RELATIVE "${PROJECT_SOURCE_DIR}" "${_target_path}/*")
+        list(FILTER _matched EXCLUDE REGEX "(^|/)(\\.git|\\.svn)/")
+        list(APPEND _collected ${_matched})
+      elseif(_entry MATCHES "[*?]")
+        file(GLOB _matched RELATIVE "${PROJECT_SOURCE_DIR}" "${_target_path}")
+        list(FILTER _matched EXCLUDE REGEX "(^|/)(\\.git|\\.svn)/")
+        list(APPEND _collected ${_matched})
+      elseif(EXISTS "${_target_path}")
+        cmake_path(RELATIVE_PATH _target_path BASE_DIRECTORY "${PROJECT_SOURCE_DIR}" OUTPUT_VARIABLE _rel_file)
+        list(APPEND _collected "${_rel_file}")
+      else()
+        message(AUTHOR_WARNING "add_core_files: path not found '${_target_path}'")
+      endif()
+    endforeach()
+
+    set_property(GLOBAL APPEND PROPERTY TULIP_CORE_FILES ${_collected})
+  endfunction()
+
+
+  function(add_core_directory_except)
+    file(GLOB_RECURSE _collected RELATIVE "${PROJECT_SOURCE_DIR}" "${CMAKE_CURRENT_SOURCE_DIR}/*")
+    list(FILTER _matched EXCLUDE REGEX "(^|/)\\.git/")
+
+    foreach(_exclude_pattern IN LISTS ARGN)
+      list(FILTER _collected EXCLUDE REGEX "(^|/)${_exclude_pattern}$")
+    endforeach()
+
+    set_property(GLOBAL APPEND PROPERTY TULIP_CORE_FILES ${_collected})
+  endfunction()
+
+  add_core_files(CMakeLists.txt cmake/cmake_uninstall.cmake.in cmake/TULIPConfig.cmake.in)
+else()
+  function(add_core_files)
+  endfunction()
+
+  function(add_core_directory_except)
+  endfunction()
+endif()
+
 
   SET(TULIP_PYTHON_ROOT_FOLDER ${CMAKE_BINARY_DIR}/library/tulip-python/bindings/tulip-core/tulip_module)
   SET(TULIP_PYTHON_FOLDER ${TULIP_PYTHON_ROOT_FOLDER}/tulip)
@@ -530,22 +543,17 @@ IF(NOT TULIP_BUILD_CORE_ONLY)
 
   ELSE(NOT TULIP_BUILD_CORE_ONLY)
 
-    IF(LINUX)
-      # generate script to make a tar archive of minimal set of tulip core files
-      SET(make_tar_file ${PROJECT_BINARY_DIR}/tar-tulip-${Tulip_VERSION}-corefiles.sh)
-      EXECUTE_PROCESS(COMMAND rm ${make_tar_file} OUTPUT_QUIET ERROR_QUIET)
-      EXECUTE_PROCESS(COMMAND echo "#!/bin/sh
-if [ $# -eq 0 ]; then
-TAR_FILE=${PROJECT_BINARY_DIR}/tulip-${Tulip_VERSION}-corefiles.tar.gz
-else
-TAR_FILE=$1
-fi
-cd ${PROJECT_SOURCE_DIR}
-tar zcvf \${TAR_FILE} $ENV{CORE_FILES}
-echo archive \${TAR_FILE} successfully generated" OUTPUT_FILE ${make_tar_file})
+  get_property(_core_files_list GLOBAL PROPERTY TULIP_CORE_FILES)
+  list(REMOVE_DUPLICATES _core_files_list)
 
-    MESSAGE(STATUS "${make_tar_file} successfully generated")
-  ENDIF(LINUX)
+  add_custom_target(tar_core_files
+    COMMAND "${CMAKE_COMMAND}" -E tar cfz
+    "${PROJECT_BINARY_DIR}/tulip-${Tulip_VERSION}-corefiles.tar.gz"
+    -- ${_core_files_list}
+    WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
+    COMMENT "Generating tulip-${Tulip_VERSION}-corefiles.tar.gz archive"
+    VERBATIM
+  )
 
 ENDIF(NOT TULIP_BUILD_CORE_ONLY)
 
