@@ -141,11 +141,11 @@ int main(int argc, char **argv) {
   QSurfaceFormat::setDefaultFormat(defaultFormat);
 
   QApplication tulip(argc, argv);
-  tulip.setApplicationName("@PROJECT_NAME@");
+  tulip.setApplicationName(PROJECT_NAME);
   tulip.setApplicationVersion(TULIP_VERSION);
 
   QCommandLineParser parser;
-  parser.setApplicationDescription("@PROJECT_DESCRIPTION@");
+  parser.setApplicationDescription(PROJECT_DESCRIPTION);
   parser.addHelpOption();
   parser.addVersionOption();
   parser.addPositionalArgument("FILE", "a Tulip project file to open. The perspective to use will be read from the project "

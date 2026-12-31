@@ -1,7 +1,5 @@
-configure_file(${CMAKE_CURRENT_SOURCE_DIR}/src/main.cpp.in ${CMAKE_CURRENT_BINARY_DIR}/main.cpp @ONLY)
-
 SET(SRCS
-  ${CMAKE_CURRENT_BINARY_DIR}/main.cpp
+  src/main.cpp
   src/TulipPerspectiveMainWindow.cpp
 )
 
@@ -9,6 +7,11 @@ qt_add_executable(tulip ${SRCS})
 
 QT_WRAP_CPP(tulip
   include/TulipPerspectiveMainWindow.h
+)
+
+target_compile_definitions(tulip PRIVATE
+  PROJECT_NAME="${PROJECT_NAME}"
+  PROJECT_DESCRIPTION="${PROJECT_DESCRIPTION}"
 )
 
 TARGET_INCLUDE_DIRECTORIES(tulip PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include/)
