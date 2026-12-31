@@ -1,4 +1,4 @@
-# This file is part of Tulip (https://tulip.labri.fr)
+# This file is part of Tulip (https://labri.fr)
 #
 # Authors: David Auber and the Tulip development Team
 # from LaBRI, University of Bordeaux
@@ -20,32 +20,44 @@ __version__ = "@Tulip_VERSION@"
 __email__ = 'tulipdev@labri.fr'
 __status__ = 'Production'
 
-import os.path
-import sys
-import platform
-
-
-_tulipGuiNativeLibsPath = '%s/native/' % os.path.dirname(__file__)
-_tulipGuiPluginsPath = '%s/plugins/' % os.path.dirname(__file__)
-
-sys.path.append(_tulipGuiNativeLibsPath)
 import os
+import platform
+import sys
 
-if platform.system() == 'Windows':
-    os.environ['PATH'] = '%s../../../;%s' % (
-        _tulipGuiNativeLibsPath, os.environ['PATH'])
-    for p in os.environ['PATH'].split(";"):
-        if os.path.exists(p):
-            os.add_dll_directory(p)
-
+import tulip
 from tulip import tlp
 
-import _tulipgui # noqa
+_currentDir = os.path.dirname(os.path.abspath(__file__))
+_tulipGuiNativeLibsPath = os.path.join(_currentDir, 'native')
+_tulipGuiPluginsPath = os.path.join(_currentDir, 'plugins')
 
-sys.path.pop()
+# Keep references to os.add_dll_directory() handles so they stay active
+_dll_directories = []
+
+if platform.system() == 'Windows':
+    _candidate_dirs = [
+        _tulipGuiNativeLibsPath,
+        os.path.abspath(os.path.join(_tulipGuiNativeLibsPath, '..', '..', '..')),
+        os.path.join(os.path.dirname(os.path.abspath(tulip.__file__)), 'native'),
+    ] + os.environ.get('PATH', '').split(';')
+
+    for p in _candidate_dirs:
+        if p and os.path.isdir(p):
+            try:
+                _dll_directories.append(os.add_dll_directory(p))
+            except OSError:
+                pass
+
+sys.path.append(_tulipGuiNativeLibsPath)
+try:
+    import _tulipgui  # noqa: E402
+finally:
+    sys.path.pop()
+
 
 class tlpgui(_tulipgui.tlpgui):
     pass
 
-# load python plugins from the python/tulipgui/plugins directory (interactors for instance)
+
+# Load python plugins from the python/tulipgui/plugins directory (interactors for instance)
 tlp.loadTulipPluginsFromDir(_tulipGuiPluginsPath)
