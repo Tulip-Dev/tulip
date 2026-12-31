@@ -39,16 +39,23 @@
 // Including the shifted versions of the old seed makes sure that, even if hash_value() has a fairly
 // small range of values,
 // differences will soon be spread across all the bits.
-namespace std {
-template <class T>
-inline void tlp_hash_combine(std::size_t &seed, const T &v) {
-  hash<T> hasher;
-  seed ^= hasher(v) + 0x9e3779b9 + (seed << 6) + (seed >> 2);
-}
-} // namespace std
-
 namespace tlp {
-extern TLP_SCOPE const char PATH_DELIMITER;
+template <class T>
+constexpr void tlp_hash_combine(std::size_t &seed, const T &v) noexcept(noexcept(std::hash<T>{}(v))) {
+  seed ^= std::hash<T>{}(v) + 0x9e3779b9 + (seed << 6) + (seed >> 2);
+}
+
+template <class T, class... Rest>
+constexpr void tlp_hash_combine(std::size_t &seed, const T &v, const Rest &...rest) noexcept {
+  tlp_hash_combine(seed, v);
+  (tlp_hash_combine(seed, rest), ...); // Fold expression C++17
+}
+
+#ifdef _WIN32
+inline constexpr char PATH_DELIMITER = ';';
+#else
+inline constexpr char PATH_DELIMITER = ':';
+#endif
 extern TLP_SCOPE std::string TulipLibDir;
 extern TLP_SCOPE std::string TulipPluginsPath;
 extern TLP_SCOPE std::string TulipBitmapDir;
@@ -93,16 +100,7 @@ inline std::string demangleTlpClassName(const char *className) {
 }
 
 /**
- * @brief Returns an istream to read from a gzipped file (uses gzstream lib).
- * The stream has to be deleted after use.
- * @param name The name of the file to read from.
- * @param open_mode The mode to open the file with. Defaults to std::ios::in.
- * @return istream gzipped input stream from a file.
- */
-TLP_SCOPE std::istream *getIgzstream(const std::string &name, int open_mode = std::ios::in);
-
-/**
- * @brief Returns an ostream to write to a gzipped file (uses gzstream lib).
+ * @brief Returns an ostream to write to a gzipped file (uses zstr lib).
  * The stream has to be deleted after use.
  * @warning Don't forget to check the stream with ios::bad()!
  * @param name The name of the file to write to.
@@ -160,8 +158,8 @@ TLP_SCOPE double randomDouble(double max = 1.0);
 TLP_SCOPE bool pathExist(const std::string &pathname);
 
 /**
- * @brief Cross-platform function to get an input file stream. Its purpose is to support
- * paths on windows platform containing non-ascii characters.
+ * @brief Cross-platform function to get an input file stream from a plain file or
+ * a gzipped file.
  * @param filename an utf-8 encoded string containing the path of the file to open for performing
  * input operations
  * @param open_mode the stream opening mode flags (bitwise combination of std::ios_base::openmode

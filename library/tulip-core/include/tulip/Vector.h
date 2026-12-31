@@ -493,7 +493,7 @@ size_t hash_vector(const tlp::VECTOR &v) {
   size_t seed = 0;
 
   for (size_t i = 0; i < SIZE; ++i) {
-    tlp_hash_combine(seed, v[i]);
+    tlp::tlp_hash_combine(seed, v[i]);
   }
 
   return seed;

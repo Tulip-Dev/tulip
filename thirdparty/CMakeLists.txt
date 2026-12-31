@@ -5,9 +5,10 @@ ADD_CORE_FILES(CMakeLists.txt
                utf8-cpp/source/utf8/unchecked.h
                utf8-cpp/source/utf8/cpp11.h
                utf8-cpp/source/utf8/cpp17.h
+               zstr/src/zstr.hpp
+               zstr/src/strict_fstream.hpp
 )
 
-ADD_SUBDIRECTORY(gzstream)
 ADD_SUBDIRECTORY(OGDF)
 ADD_SUBDIRECTORY(antlr)
 ADD_SUBDIRECTORY(xdkbibtex)

@@ -61,26 +61,15 @@ bool errorTrap(void *buf = nullptr) {
 }
 
 bool TLPBImport::importFile() {
-  std::istream *is = nullptr;
-  bool gzip(false);
-
-  for (auto ext = ++extensions.begin(); ext != extensions.end(); ++ext) {
-    if (filename.rfind(*ext) == (filename.length() - (*ext).length())) {
-      is = tlp::getIgzstream(filename);
-      gzip = true;
-      break;
-    }
-  }
-
-  if (!gzip)
-    is = tlp::getInputFileStream(filename, std::ifstream::in | std::ifstream::binary);
+  std::istream *is = tlp::getInputFileStream(filename, std::ios::in | std::ios::binary);
 
   // check for open stream failure
-  if (is->fail()) {
+  if (!is || is->fail()) {
     std::stringstream ess;
     ess << "Unable to open " << filename << ": " << tlp::getStrError();
     pluginProgress->setError(ess.str());
-    return (delete is, errorTrap());
+    delete is;
+    return errorTrap();
   }
 
   pluginProgress->showPreview(false);

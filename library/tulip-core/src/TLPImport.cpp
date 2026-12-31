@@ -16,10 +16,6 @@
  * See the GNU General Public License for more details.
  *
  */
-#include <fstream>
-#include <string>
-#include <vector>
-
 #include <tulip/GraphImpl.h>
 #include <tulip/BooleanProperty.h>
 #include <tulip/ColorProperty.h>
@@ -31,6 +27,12 @@
 #include <tulip/SizeProperty.h>
 #include <tulip/StringProperty.h>
 #include <tulip/TLPParser.h>
+
+#include <fstream>
+#include <string>
+#include <vector>
+#include <filesystem>
+#include <system_error>
 
 #define TLP "tlp"
 #define AUTHOR "author"
@@ -968,35 +970,15 @@ public:
     bool result;
 
     if (data.empty()) {
-      bool gzip(false);
-
-      for (auto ext = ++extensions.begin(); ext != extensions.end(); ++ext) {
-        if (filename.rfind(*ext) == (filename.length() - (*ext).length())) {
-          gzip = true;
-          // we first open a "standard" stream to retrieve the original size
-          // of the file compressed with gzip.
-          // The uncompressed file size (modulo 2^32) is stored
-          // in the last four bytes of th gzipped file.
-          // This is unreliable if the original file size
-          // was greater than 4GB (which is pretty rare for TLP files ...)
-          input = tlp::getInputFileStream(filename, std::ifstream::binary);
-          if (input->fail())
-            break;
-          input->seekg(-4, input->end);
-          input->read(reinterpret_cast<char *>(&size), 4);
-          delete input;
-
-          input = tlp::getIgzstream(filename);
-          break;
-        }
+      input = tlp::getInputFileStream(filename, std::ifstream::in | std::ifstream::binary);
+      if (input->fail()) {
+        delete input;
+        return false;
       }
 
-      if (!gzip)
-        input = tlp::getInputFileStream(filename, std::ifstream::in |
-                                                      // consider file as binary
-                                                      // to avoid pb using tellg
-                                                      // on the input stream
-                                                      std::ifstream::binary);
+      //get file size
+      std::error_code ec;
+      size = static_cast<int>(std::filesystem::file_size(std::filesystem::u8path(filename), ec));
 
       // check for open stream failure
       if (input->fail()) {
@@ -1007,12 +989,6 @@ public:
         return false;
       }
 
-      if (!gzip) {
-        // get file size
-        input->seekg(0, std::ios::end);
-        size = input->tellg();
-        input->seekg(0, std::ios::beg);
-      }
     } else {
       size = data.size();
       tmpss = new std::stringstream;
