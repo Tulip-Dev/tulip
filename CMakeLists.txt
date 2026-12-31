@@ -319,8 +319,6 @@ ENDIF(NOT TULIP_BUILD_CORE_ONLY)
 ## ========================================================
 ## Include and library paths
 ## ========================================================
-SET(GZStreamInclude ${PROJECT_SOURCE_DIR}/thirdparty/gzstream/)
-SET(GZStreamLibrary gzstream)
 IF(NOT TULIP_BUILD_CORE_ONLY)
   SET(FTGLInclude ${PROJECT_SOURCE_DIR}/thirdparty/ftgl/)
   SET(FTGLLibrary ftgl)
