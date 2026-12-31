@@ -4,20 +4,21 @@
 #   Sphinx_VERSION
 #   SPHINX_EXECUTABLE
 
-set(_sphinx_hints)
-if(Python_EXECUTABLE)
-  cmake_path(GET Python_EXECUTABLE PARENT_PATH _py_bin_dir)
-  if(WIN32)
-    list(APPEND _sphinx_hints "${_py_bin_dir}/Scripts" "${_py_bin_dir}")
-  else()
-    list(APPEND _sphinx_hints "${_py_bin_dir}" "$ENV{HOME}/.local/bin")
-  endif()
+if(NOT Python_EXECUTABLE)
+  message(FATAL_ERROR "FindSphinx requires Python_EXECUTABLE to be set.")
 endif()
+
+execute_process(
+  COMMAND "${Python_EXECUTABLE}" -c
+  "import os, sys, sysconfig; dirs = [sysconfig.get_path('scripts'), sysconfig.get_path('scripts', 'nt_user'), os.path.join(os.path.dirname(sys.executable), 'Scripts')]; print(';'.join(d.replace(os.sep, '/') for d in dirs if d))"
+  OUTPUT_VARIABLE _py_scripts_dirs
+  OUTPUT_STRIP_TRAILING_WHITESPACE
+)
 
 find_program(SPHINX_EXECUTABLE
   NAMES sphinx-build sphinx-build3
-  HINTS ${_sphinx_hints}
-  PATHS /usr/share/sphinx/scripts/python3
+  HINTS ${_py_scripts_dirs}
+  NO_DEFAULT_PATH
   DOC "Sphinx documentation generator"
 )
 

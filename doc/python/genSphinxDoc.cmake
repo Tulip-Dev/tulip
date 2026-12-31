@@ -9,10 +9,10 @@ if(WIN32)
   "${TULIP_BUILD_DIR}/library/tulip-ogl/src"
   "${TULIP_BUILD_DIR}/library/tulip-ogdf/src"
   "${TULIP_BUILD_DIR}/library/tulip-python/src"
-  "${TULIP_BUILD_DIR}/thirdparty/gzstream"
   "${TULIP_BUILD_DIR}/thirdparty/ftgl"
   "${TULIP_BUILD_DIR}/thirdparty/OGDF"
   "${TULIP_BUILD_DIR}/thirdparty/libtess2"
+  "${TULIP_BUILD_DIR}/thirdparty/glad"
   ${CMAKE_LIBRARY_PATH}
   "${QT_BIN_DIR}"
  )
