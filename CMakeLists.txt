@@ -418,7 +418,7 @@ ADD_SUBDIRECTORY(library)
 ADD_SUBDIRECTORY(plugins)
 IF(NOT TULIP_BUILD_CORE_ONLY)
     ADD_SUBDIRECTORY(doc)
-    install(DIRECTORY textures/ DESTINATION ${TulipBitmapInstallDir}/ COMPONENT tulip_textures
+    install(DIRECTORY textures/ DESTINATION ${TulipBitmapInstallDir} COMPONENT tulip_textures
         PATTERN "headerlogo.bmp" EXCLUDE)
     ADD_SUBDIRECTORY(externalplugins)
     ADD_SUBDIRECTORY(software)
