@@ -21,7 +21,6 @@
 #ifndef PLUGINLIBLOADER_H
 #define PLUGINLIBLOADER_H
 
-#include <set>
 #include <string>
 
 #include <tulip/tulipconf.h>
@@ -113,6 +112,8 @@ private:
   PluginLibraryLoader() {}
   static bool initPluginDir(PluginLoader *loader, bool recursive = false,
                             const std::string &userPluginsPath = "");
+  static void loadFromSingleDir(const std::string &dir, PluginLoader *loader, bool recursive = false,
+                                const std::string &userLocalPath = {});
   static std::string _message;
   static std::string _pluginPath;
   static std::string _currentPluginLibrary;

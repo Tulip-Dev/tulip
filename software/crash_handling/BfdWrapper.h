@@ -20,11 +20,6 @@
 #ifndef BFDWRAPPER_H_
 #define BFDWRAPPER_H_
 
-#ifdef __MINGW32__
-#include <windows.h>
-#include <stdint.h>
-#endif
-
 #include <cstdlib>
 #include <cstdio>
 #include <cstdarg>

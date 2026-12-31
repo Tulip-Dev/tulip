@@ -104,7 +104,9 @@ std::string getTulipLibDir() {
   if (libPath.empty()) {
     return {};
   }
-  return (libPath.parent_path() / ".." / TULIP_INSTALL_LIBDIR_STR).generic_u8string();
+  return (libPath.parent_path() / ".." / TULIP_INSTALL_LIBDIR_STR)
+      .lexically_normal()
+      .generic_u8string();
 }
 } // namespace
 
@@ -135,29 +137,31 @@ void tlp::initTulipLib(const char *appDirPath) {
 
   namespace fs = std::filesystem;
 
-  // we use curDir to ease debugging
-  // Tulip..Dir global variables may be invisible
-  // when using gdb
+         // we use curDir to ease debugging
+         // Tulip..Dir global variables may be invisible
+         // when using gdb
   std::string curDir;
   const char *getEnvTlp = std::getenv("TLP_DIR");
 
   if (getEnvTlp == nullptr) {
     if (appDirPath) {
       // one dir up to initialize the lib dir
-      curDir = (fs::u8path(appDirPath).parent_path() / TULIP_INSTALL_LIBDIR_STR).generic_u8string();
+      curDir = (fs::u8path(appDirPath).parent_path() / TULIP_INSTALL_LIBDIR_STR)
+                   .lexically_normal()
+                   .generic_u8string();
     } else {
       // if no appDirPath is provided, retrieve dynamically the Tulip lib dir
       curDir = getTulipLibDir();
     }
   } else {
-    curDir = fs::u8path(getEnvTlp).generic_u8string();
+    curDir = fs::u8path(getEnvTlp).lexically_normal().generic_u8string();
   }
 
-  // ensure it is '/' terminated
+         // ensure it is '/' terminated
   if (!curDir.empty() && curDir.back() != '/')
     curDir += '/';
 
-  // check that TulipLibDir exists
+         // check that TulipLibDir exists
   bool tlpDirSet = (getEnvTlp != nullptr);
   bool throwExOnCheck = appDirPath != nullptr;
   TulipLibDir = curDir;
@@ -175,33 +179,35 @@ void tlp::initTulipLib(const char *appDirPath) {
     TulipPluginsPath = TulipLibDir + "tulip";
   }
 
-  // one dir up to initialize the share dir
-  fs::path libDirPath = fs::u8path(TulipLibDir).parent_path(); // strips trailing '/'
-  curDir = (libDirPath.parent_path() / "share/tulip/").generic_u8string();
+         // one dir up to initialize the share dir
+  fs::path libDirPath = fs::u8path(TulipLibDir).lexically_normal().parent_path();
+  curDir = (libDirPath.parent_path() / "share/tulip/").lexically_normal().generic_u8string();
 
 #ifndef _WIN32
   // special case for Debian when Tulip install prefix is /usr
   // as libraries are installed in <prefix>/lib/<arch>
   if (!pathExist(curDir)) {
-    curDir = (libDirPath.parent_path().parent_path() / "share/tulip/").generic_u8string();
+    curDir = (libDirPath.parent_path().parent_path() / "share/tulip/")
+    .lexically_normal()
+        .generic_u8string();
   }
 #endif
 
-  // register our exit handler enabling exit detection
+         // register our exit handler enabling exit detection
   registerTulipExitHandler();
 
-  // check that TulipShareDir exists
+         // check that TulipShareDir exists
   TulipShareDir = curDir;
   checkDirectory(TulipShareDir, tlpDirSet, throwExOnCheck);
 
-  // check that TulipBitmapDir exists
+         // check that TulipBitmapDir exists
   TulipBitmapDir = TulipShareDir + "bitmaps/";
   checkDirectory(TulipBitmapDir, tlpDirSet, throwExOnCheck);
 
-  // initialize serializers
+         // initialize serializers
   initTypeSerializers();
 
-  // initialize pseudo random number generator seed
+         // initialize pseudo random number generator seed
   initRandomSequence();
 }
 

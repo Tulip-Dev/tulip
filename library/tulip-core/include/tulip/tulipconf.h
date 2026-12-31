@@ -21,7 +21,8 @@
 #ifndef TULIPCONF_H
 #define TULIPCONF_H
 
-#include <cstddef>
+#include <string>
+#include <ostream>
 
 /**
  * @brief this file contains various helper macros and functions to have a true cross-platform
@@ -33,58 +34,45 @@
 #define STRINGIFY_INTERNAL(PARAM) #PARAM
 
 // some useful typedefs
-typedef unsigned int uint;
-typedef unsigned char uchar;
+using uint = unsigned int;
+using uchar = unsigned char;
 
-#define _DEPRECATED __attribute__((deprecated))
-#define _DEPRECATED_TYPEDEF(type, deprecated_type) typedef type deprecated_type _DEPRECATED
+#define _DEPRECATED [[deprecated]]
+#define _DEPRECATED_TYPEDEF(type, deprecated_type) using deprecated_type [[deprecated]] = type
+
 
 // WIN32 specific defines: dllimport and dllexport stuff
 #ifdef _WIN32
-#ifdef DLL_TULIP
-#define TLP_SCOPE __declspec(dllexport)
+#  ifdef DLL_TULIP
+#    define TLP_SCOPE __declspec(dllexport)
+#  else
+#    define TLP_SCOPE __declspec(dllimport)
+#  endif
+
+#  ifdef DLL_TULIP_GL
+#    define TLP_GL_SCOPE __declspec(dllexport)
+#  else
+#    define TLP_GL_SCOPE __declspec(dllimport)
+#  endif
+
+#  ifdef DLL_TULIP_QT
+#    define TLP_QT_SCOPE __declspec(dllexport)
+#  else
+#    define TLP_QT_SCOPE __declspec(dllimport)
+#  endif
+
+#  ifdef DLL_TULIP_PYTHON
+#    define TLP_PYTHON_SCOPE __declspec(dllexport)
+#  else
+#    define TLP_PYTHON_SCOPE __declspec(dllimport)
+#  endif
 #else
-#define TLP_SCOPE __declspec(dllimport)
-#endif
-#endif
-#ifndef TLP_SCOPE
-#define TLP_SCOPE
+#  define TLP_SCOPE
+#  define TLP_GL_SCOPE
+#  define TLP_QT_SCOPE
+#  define TLP_PYTHON_SCOPE
 #endif
 
-#ifdef _WIN32
-#ifdef DLL_TULIP_GL
-#define TLP_GL_SCOPE __declspec(dllexport)
-#else
-#define TLP_GL_SCOPE __declspec(dllimport)
-#endif
-#endif
-#ifndef TLP_GL_SCOPE
-#define TLP_GL_SCOPE
-#endif
-
-#ifdef _WIN32
-#ifdef DLL_TULIP_QT
-#define TLP_QT_SCOPE __declspec(dllexport)
-#else
-#define TLP_QT_SCOPE __declspec(dllimport)
-#endif
-#endif
-#ifndef TLP_QT_SCOPE
-#define TLP_QT_SCOPE
-#endif
-
-#ifdef _WIN32
-#ifdef DLL_TULIP_PYTHON
-#define TLP_PYTHON_SCOPE __declspec(dllexport)
-#else
-#define TLP_PYTHON_SCOPE __declspec(dllimport)
-#endif
-#endif
-#ifndef TLP_PYTHON_SCOPE
-#define TLP_PYTHON_SCOPE
-#endif
-
-#include <ostream>
 
 namespace tlp {
 /**

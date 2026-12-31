@@ -48,10 +48,6 @@
 
 #include <iostream>
 
-#ifdef WIN32
-#include <windows.h>
-#endif
-
 #ifdef interface
 #undef interface
 #endif
